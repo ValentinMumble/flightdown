@@ -14,7 +14,7 @@ import {SortiePhotos} from '../components/SortiePhotos';
 import {TelemetryPacks} from '../components/TelemetryPacks';
 import {InvertedRing, PackRows, packTimes} from '../components/PackTimes';
 import {daysBetween, formatAirtime, formatDay, formatTimer, plural, today} from '../model/format';
-import {airtime, loggedTimes, sortSorties} from '../model/stats';
+import {airtime, loggedTimes, sessionLength, sortSorties} from '../model/stats';
 import {readTelemetry} from '../model/telemetry';
 import {addFlips, describeFlips, packOf} from '../model/insights';
 import {packDebrief} from '../model/cockpit';
@@ -176,6 +176,12 @@ export function SortiePage() {
                   </span>
                 </div>
               </div>
+              {sessionLength(sortie) !== null && (
+                <div title="From the first log's start to the last one's end, the time between packs included">
+                  <div className="figure-label">Session</div>
+                  <div className="figure-value">{formatAirtime(sessionLength(sortie) ?? 0, true)}</div>
+                </div>
+              )}
               <div>
                 <div className="figure-label">Packs</div>
                 <div className="figure-value">

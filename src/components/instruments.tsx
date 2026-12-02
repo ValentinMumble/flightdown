@@ -1,6 +1,6 @@
 import {useEffect, useId, useState, type ReactNode} from 'react';
 import type {GearGone, HeliStatus} from '../types';
-import {formatAirtime} from '../model/format';
+import {formatAirtime, formatNumber} from '../model/format';
 import {INVERTED} from './PackTimes';
 
 /** An instrument on the panel: a bezel with its name along the top. */
@@ -320,6 +320,67 @@ export function Dial({
       />
       <circle cx={50} cy={50} r={4.4} className="dial-hub" />
       <circle cx={50} cy={50} r={1.5} className="dial-pin" />
+    </svg>
+  );
+}
+
+/** The blade dial's scale, degrees of pitch either side of flat. */
+const BLADE_TICKS = [-15, -10, -5, 0, 5, 10, 15];
+
+/**
+ * The main blade seen from its tip: its profile, leading edge to the left, turned to its actual pitch against the rotor
+ * plane (the dashed line), the scale read at the leading edge, as a dial beside the replay's. Positive pitch lifts the
+ * leading edge; negative pitch (inverted flight) dips it, drawn in `invertedColor`.
+ */
+export function BladeDial({degrees, color, invertedColor}: {degrees: number; color: string; invertedColor: string}) {
+  const shown = Math.max(-20, Math.min(20, degrees));
+  const readout = `${degrees > 0 ? '+' : ''}${formatNumber(degrees, 1)}°`;
+  return (
+    <svg viewBox="0 0 100 100" className="dial-face" role="img" aria-label={`Blade pitch: ${readout}`}>
+      <circle cx={50} cy={50} r={48} className="stick-gate" />
+      <circle cx={50} cy={50} r={45.5} className="dial-lip" />
+      <line x1={24} y1={50} x2={90} y2={50} className="blade-plane" />
+      {BLADE_TICKS.map(tick => {
+        // The leading edge's side: nine o'clock, up the dial as the pitch rises; the trailing edge's mirrors it.
+        const lead = -90 + tick;
+        const trail = 90 + tick;
+        const major = tick % 10 === 0;
+        const spot = around(50, 33, lead);
+        return (
+          <g key={tick}>
+            {[lead, trail].map(angle => {
+              const outer = around(50, 41, angle);
+              const inner = around(50, major ? 35.5 : 38, angle);
+              return (
+                <line
+                  key={angle}
+                  x1={outer.x}
+                  y1={outer.y}
+                  x2={inner.x}
+                  y2={inner.y}
+                  className={major ? 'dial-tick major' : 'dial-tick'}
+                />
+              );
+            })}
+            {major && (
+              <text x={spot.x + 1} y={spot.y} className={tick === 0 ? 'dial-number key' : 'dial-number'}>
+                {tick > 0 ? `+${tick}` : tick}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      <path
+        d="M28 50 C28 47.2 33 45.6 41 45.6 L72 49.4 L72 50.6 L41 54.4 C33 54.4 28 52.8 28 50 Z"
+        fill={degrees < 0 ? invertedColor : color}
+        transform={`rotate(${shown} 50 50)`}
+        className="blade-profile"
+      />
+      <circle cx={50} cy={50} r={1.5} className="dial-pin" />
+      <rect x={32} y={75.5} width={36} height={13} rx={2.5} className="dial-window" />
+      <text x={50} y={82.3} className="dial-readout">
+        {readout}
+      </text>
     </svg>
   );
 }

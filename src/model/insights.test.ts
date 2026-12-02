@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {packResistance, switchMarks} from './insights';
+import {bladeAngles, packResistance, switchMarks} from './insights';
 
 describe('packResistance', () => {
   it('reads how far the volts fall an amp over the whole flight, while the pack drains under it', () => {
@@ -28,5 +28,17 @@ describe('switchMarks', () => {
       {start: 0.2, end: 0.6},
       {start: 1.0, end: 1.2},
     ]);
+  });
+});
+
+describe('bladeAngles', () => {
+  it('reads the blade pitch from the collective output, positive the way the heli hovers', () => {
+    // A reversed channel (the M2 EVO's): under load with the stick up, CH6 sits under 1500.
+    const series = {
+      id: 'blade',
+      time: [0, 1, 2, 3],
+      channels: {current: [8, 8, 8, 8], throttle: [70, 70, 70, -80], ch6: [1372, 1244, 1500, 1756]},
+    };
+    expect(bladeAngles(series)).toEqual([3, 6, 0, -6]);
   });
 });

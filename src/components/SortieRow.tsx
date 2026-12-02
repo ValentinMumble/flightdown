@@ -3,7 +3,7 @@ import {Activity, Camera, House, Wrench} from 'lucide-react';
 import type {Sortie} from '../types';
 import {useStore} from '../data/store';
 import {sortiePhotos, useAlbum} from '../data/album';
-import {airtime, loggedTimes} from '../model/stats';
+import {airtime, loggedTimes, sessionLength} from '../model/stats';
 import {daysBetween, formatAirtime, formatDay, formatTimer, fromDay, today} from '../model/format';
 import {useSeriesColor} from './colors';
 import {weatherEmoji, weatherTitle} from '../model/pastWeather';
@@ -78,6 +78,10 @@ export function FlightStrip({
       <span className="strip-cell strip-time">
         <small>Air</small>
         <b>{formatAirtime(airtime(sortie))}</b>
+        {/* Its session at the field, the time between packs included, from its logs. */}
+        {sessionLength(sortie) !== null && (
+          <small className="strip-session">of {formatAirtime(sessionLength(sortie) ?? 0)}</small>
+        )}
       </span>
       <span className="strip-cell strip-end">
         <CrashPill crashes={sortie.crashes} />

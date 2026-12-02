@@ -7,7 +7,7 @@ import {availablePower} from '../../model/cockpit';
 import {INVERTED} from '../PackTimes';
 import {batteryAt, usedMah} from '../../model/battery';
 import {formatNumber, formatTimer} from '../../model/format';
-import {Dial, type DialBand} from '../instruments';
+import {BladeDial, Dial, type DialBand} from '../instruments';
 
 const SIZE = 150;
 /** The trail behind each stick: this many seconds, a point every tenth of one. */
@@ -312,6 +312,17 @@ export function StickReplay({
               </figcaption>
             </figure>
           )}
+          {channels.blade?.length ? (
+            <figure className="stick dial blade">
+              <BladeDial degrees={at('blade', second)} color="#e8eef5" invertedColor={INVERTED} />
+              <figcaption>
+                <b>Blade pitch</b>
+                <span style={at('blade', second) < 0 ? {color: INVERTED} : undefined}>
+                  {at('blade', second) < -0.5 ? 'inverted pitch' : at('blade', second) > 0.5 ? 'upright pitch' : 'flat'}
+                </span>
+              </figcaption>
+            </figure>
+          ) : null}
           <figure className="stick attitude">
             <div className="adi" aria-hidden>
               <div className="adi-ball" style={{transform: ball}}>

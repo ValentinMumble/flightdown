@@ -15,6 +15,7 @@ import {activeSpan, CHANNELS, type Channel} from '../../model/telemetry';
 import {
   describeFlips,
   flipCounts,
+  bladeAngles,
   invertedStretches,
   switchMarks,
   telemetryInsights,
@@ -29,15 +30,20 @@ import {cautions, exceedances} from '../../model/cockpit';
 import {CautionPanel, EventList, EventStrip} from './FlightMonitor';
 
 /** Avionics colours, a sensor each, as on a multi-function display. */
-const TRACE: Partial<Record<Channel, string>> = {
+/** A lane: a sensor of the log, or the blade pitch read from its collective output. */
+type Lane = Channel | 'blade';
+const LANES: Record<Lane, {label: string; unit: string}> = {...CHANNELS, blade: {label: 'Blade pitch', unit: '°'}};
+
+const TRACE: Partial<Record<Lane, string>> = {
   voltage: '#3ddc84',
   current: '#ffb020',
   capacity: '#e45bff',
   rssi: '#49cfe6',
   throttle: '#e8eef5',
+  blade: '#ff7a59',
 };
 
-const ORDER: Channel[] = ['voltage', 'current', 'capacity', 'rssi', 'throttle'];
+const ORDER: Lane[] = ['voltage', 'current', 'capacity', 'rssi', 'throttle', 'blade'];
 
 /** Below this the radio lost the voltage for a sample. */
 const NO_VOLTAGE = 0.5;
@@ -53,8 +59,12 @@ const MARK = '#5ec8e5';
 const FLIP_MARK = {back: '↶', front: '↷', left: '⟲', right: '⟳'} as const;
 
 /** A sensor's value as the radio shows it: volts to the hundredth, amps to the tenth, the rest whole. */
-const reading = (channel: Channel, value: number) =>
-  channel === 'voltage' ? value.toFixed(2) : channel === 'current' ? value.toFixed(1) : String(Math.round(value));
+const reading = (channel: Lane, value: number) =>
+  channel === 'voltage'
+    ? value.toFixed(2)
+    : channel === 'current' || channel === 'blade'
+      ? value.toFixed(1)
+      : String(Math.round(value));
 
 /**
  * One pack's log as a flight data recorder: a thin lane a sensor, stacked on one time axis, each with its own scale
@@ -102,13 +112,16 @@ export function TelemetryCharts({
   const [whole, setWhole] = useState(false);
   // The samples drawn: the flight only, unless the whole log is asked for. Times stay the log's own.
   const shown = useMemo(() => {
-    if (!span || whole) return series;
-    const keep = series.time.map(second => second >= span.from && second <= span.to);
+    // The blade pitch beside the sensors, from the collective output over the whole log.
+    const blade = bladeAngles(series);
+    const lanes = blade ? {...series, channels: {...series.channels, blade}} : series;
+    if (!span || whole) return lanes;
+    const keep = lanes.time.map(second => second >= span.from && second <= span.to);
     return {
-      ...series,
-      time: series.time.filter((_, index) => keep[index]),
+      ...lanes,
+      time: lanes.time.filter((_, index) => keep[index]),
       channels: Object.fromEntries(
-        Object.entries(series.channels).map(([key, values]) => [key, values.filter((_, index) => keep[index])]),
+        Object.entries(lanes.channels).map(([key, values]) => [key, values.filter((_, index) => keep[index])]),
       ),
     };
   }, [series, span, whole]);
@@ -224,7 +237,7 @@ export function TelemetryCharts({
       <div className="telemetry-lanes" ref={lanes}>
         <EventStrip events={events} first={first} last={last} />
         {channels.map((channel, index) => {
-          const {label, unit} = CHANNELS[channel];
+          const {label, unit} = LANES[channel];
           const stroke = TRACE[channel] ?? '#e8eef5';
           const last = index === channels.length - 1;
           const values = (shown.channels[channel] ?? []).filter(value => channel !== 'voltage' || value >= NO_VOLTAGE);
@@ -262,7 +275,7 @@ export function TelemetryCharts({
                     <YAxis
                       tickLine={false}
                       axisLine={false}
-                      domain={channel === 'voltage' ? ['auto', 'auto'] : [0, 'auto']}
+                      domain={channel === 'voltage' || channel === 'blade' ? ['auto', 'auto'] : [0, 'auto']}
                       width={34}
                       tickCount={3}
                       tickFormatter={(value: number) => String(Math.round(value * 10) / 10)}

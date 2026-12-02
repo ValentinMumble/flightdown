@@ -37,10 +37,10 @@ export interface StandInTuning {
 }
 
 /**
- * Tuned by replaying every 2026 log on the physics fitted to the M2 EVO's calibration flight (1.9° hover pitch, 300°/s
- * at full stick, the FBL answering the stick in a straight line: an expo scored worse). All 26 of the M2 EVO's packs
- * fly to the end (none crashed for real), 187 of their 197 turns made (tail at 420°/s); the K110S's two real crashes come back within 2 s
- * once the stand-in lets go before them (`LET_CRASH`). `npm run replay` scores it again on every log.
+ * Tuned by replaying every 2026 log on the physics fitted to each heli's calibration flights (the FBL answering the
+ * stick in a straight line: an expo scored worse). On 2 Dec 2026, 31 of the M2 EVO's 32 packs fly to the end (none
+ * crashed for real), 249 of their 274 turns made; the K110S's sim crashes all come within 3 s of a real one, once the
+ * stand-in lets go before them (`LET_CRASH`). `npm run replay` scores it again on every log.
  */
 export const STAND_IN: StandInTuning = {
   attitudeLag: 0.3,
@@ -90,9 +90,12 @@ const QUIET = 0.25;
 /** A push of the stick longer than this (s) is not a flip or roll. */
 const LONGEST = 10;
 const FULL = 0.5;
+/** Past this the stick pushes firmly one way: a run that then pushes firmly another way is two manoeuvres. */
+const TURNING = 0.4;
 
 /**
- * The log's flips and rolls, from its sticks: each push of the cyclic (from rest back to rest, past half stick) that
+ * The log's flips and rolls, from its sticks: each push of the cyclic (from rest back to rest, or until it pushes firmly
+ * another way, past half stick) that
  * would turn the heli three quarters of a turn or more at `rate` (rad/s at full stick). The real heli came out of each
  * upright, so it made a whole number of turns: the nearest to what the stick asked at the sim's rate.
  */
@@ -105,16 +108,9 @@ export function stickManoeuvres(
   const rate = params.cyclicRate;
   const found: Manoeuvre[] = [];
   const end = series.time[series.time.length - 1] ?? 0;
-  let run = {from: series.time[0] ?? 0, pitch: 0, roll: 0, peak: 0};
-  for (let second = run.from; second <= end; second += dt) {
-    const {pitch, roll} = controlsAt(second);
-    const size = Math.max(Math.abs(pitch), Math.abs(roll));
-    if (size >= QUIET) {
-      run.pitch += pitch * rate * dt;
-      run.roll += roll * rate * dt;
-      run.peak = Math.max(run.peak, size);
-      continue;
-    }
+  let run = {from: series.time[0] ?? 0, pitch: 0, roll: 0, peak: 0, heading: ''};
+  // A push of the stick ends at rest, or where it turns firmly another way (back to back flips and rolls, 2 Dec 2026).
+  const close = (second: number) => {
     // Longer than a manoeuvre: the stick held with the heli down (after a crash), or a slow drift of it.
     // A long push with the collective never below zero kept the real heli upright (a flip that long goes inverted).
     const upright = second - run.from > 3 && lowest(controlsAt, run.from, second) > -0.15;
@@ -138,7 +134,24 @@ export function stickManoeuvres(
           rate: (rate * made) / turns,
         });
     }
-    run = {from: second, pitch: 0, roll: 0, peak: 0};
+    run = {from: second, pitch: 0, roll: 0, peak: 0, heading: ''};
+  };
+  for (let second = run.from; second <= end; second += dt) {
+    const {pitch, roll} = controlsAt(second);
+    const size = Math.max(Math.abs(pitch), Math.abs(roll));
+    if (size < QUIET) {
+      close(second);
+      continue;
+    }
+    // The way the stick pushes, once firmly: its main axis and sign.
+    if (size >= TURNING) {
+      const heading = Math.abs(pitch) >= Math.abs(roll) ? `pitch${Math.sign(pitch)}` : `roll${Math.sign(roll)}`;
+      if (run.heading && heading !== run.heading) close(second);
+      run.heading = heading;
+    }
+    run.pitch += pitch * rate * dt;
+    run.roll += roll * rate * dt;
+    run.peak = Math.max(run.peak, size);
   }
   return found;
 }
@@ -251,6 +264,9 @@ export function untilCut(cuts: number[], second: number, ahead = 8): number | nu
   return next !== undefined && next - second <= ahead ? next - second : null;
 }
 
+/** The next manoeuvre this close (s), the stand-in keeps the heli on the side it is: the manoeuvre starts from there. */
+const BETWEEN = 0.6;
+
 /** Before the log cuts the motor, the stand-in lets the heli down a slope: so high (m) a second before the cut. */
 const GLIDE = 0.5;
 /** It sets the collective itself to touch down this long before the cut, s. */
@@ -314,8 +330,10 @@ export function standIn(
 
   // The attitude it wants: level (upside down, finishing a flip nearer that way), leaning back towards the pad past
   // `reach`, and against the drift.
-  // Inverted with the log's collective negative, the pilot was flying inverted: it levels the heli upside down.
-  const inverted = up.y < 0 && (hanging || logged.collective < -0.05);
+  // Inverted with the log's collective negative, the pilot was flying inverted: it levels the heli upside down. So it
+  // does in the moment between two manoeuvres, whatever the collective: the next one starts from that side (2 Dec 2026).
+  const between = upcoming !== null && upcoming < BETWEEN;
+  const inverted = up.y < 0 && (hanging || between || logged.collective < -0.05);
   // The way it wants the thrust: up, leaning back towards the pad and against the drift; the mast along it upright,
   // against it inverted (the blades then push down the mast).
   const want = scratch.want.set(0, 1, 0);

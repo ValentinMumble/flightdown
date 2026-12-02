@@ -68,6 +68,20 @@ describe('the stand-in pilot', () => {
     expect(found[0].from).toBeCloseTo(1, 1);
   });
 
+  it('reads back to back flips with no rest between them as two', () => {
+    const series = {time: [0, 6], channels: {}} as unknown as TelemetrySeries;
+    // A back flip, then straight into a front flip: the stick goes from full back to full forward without resting.
+    const controlsAt = (second: number): Controls => ({
+      ...logged,
+      pitch: second >= 1 && second < 2.2 ? -1 : second >= 2.2 && second < 3.4 ? 1 : 0,
+    });
+    const found = stickManoeuvres(series, controlsAt, params);
+    expect(found.map(({axis, way, turns}) => ({axis, way, turns}))).toEqual([
+      {axis: 'pitch', way: -1, turns: 1},
+      {axis: 'pitch', way: 1, turns: 1},
+    ]);
+  });
+
   it('flies a flip to one whole turn, whatever the stick held', () => {
     const flip = {from: 1, to: 2.5, axis: 'pitch' as const, way: -1 as const, turns: 1, rate: params.cyclicRate / 1.25};
     const state = flying(12);

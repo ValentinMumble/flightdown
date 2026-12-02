@@ -18,7 +18,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   by their buttons (flights, last flown, resistance, tiring or worn against their first reading and the freshest
   pack's) beside what changed on the radio since the last flight (edge-tx's commits).
 - **Sorties:** every sortie as a flight strip (today's and yesterday's say so), a month at a time, the airtime shown on
-  an hour meter (each sortie's page has its own, with its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
+  an hour meter, with the session's length (first log to last) under it (each sortie's page has its own, with its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
   parts, places and days; filter by heli, spot, crashes, a broken part, sorties with a radio log or flown indoors
   (behind one Filters button on a phone).
 - **Photos:** they stay in Apple Photos, in an iCloud shared album with its public website on (its link goes in
@@ -32,11 +32,11 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   disarmed and armed again on that pack; with volts in the log, a file starting at rest where the one before stopped
   is that pack flown on, one starting higher a fresh pack; one row pinned under the top bar, so another pack is
   one tap away from anywhere in the charts), each pack's volts at rest once landed typed in or stepped under them (Enter to the
-  next, the charge they mean beside; what the K110S, with no telemetry, has), and for the chosen pack: voltage, current, signal and
-  throttle as lanes of one recorder (each reads out at the cursor; the flight only, the quiet start and end cut, or the
+  next, the charge they mean beside; what the K110S, with no telemetry, has), and for the chosen pack: voltage, current, signal,
+  throttle and the blade pitch (in degrees, from the collective output, negative inverted) as lanes of one recorder (each reads out at the cursor; the flight only, the quiet start and end cut, or the
   whole log; its exceedances marked along the top; crashes marked by a tap at their moment, a red line across the
   lanes; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's SB marks numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle, power and battery
-  dials (the power with a mark for what the pack could still give before a cell drops to 3.3 V, from its resistance;
+  dials, a blade pitch dial (the blade's profile turned to its actual angle against the rotor plane) (the power with a mark for what the pack could still give before a cell drops to 3.3 V, from its resistance;
   the battery from its charge at rest when plugged in, less the mAh used) and an attitude ball (banked and pitched by
   the sticks, turned over through each flip the way they took it, the small heli fixed in its middle), then a caution
   panel (LOW VOLT, HIGH AMP, DEEP, LINK, NOT FULL, PACK WORN, STRIKE, RESCUE, INVERTED, each lit amber, red or green
@@ -90,8 +90,9 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
 - **Hangar:** the flight line and the helis that left (stamped sold or lost), the radio (and whether its clock runs an hour ahead, as it keeps summer time) and other gear (a tab), packs and their
   cycles (each pack numbered for good, with its button and the day it died: a new pack can take a dead one's button,
   the dead one keeps its logs and charts; a pack moved to another button keeps its logs on the old one), their health over
-  time under them, heli by heli (each pack's resistance and trend, then its resistance, mAh a flight and lowest cell,
-  flight by flight), notes. Helis and packs keep the day they were bought, helis and radios
+  time under them, heli by heli, a card a pack (fresh, tiring, worn or dead; its resistance a cell flight by flight
+  against the tiring and worn lines, the flights left before it is worn, its mAh a flight and lowest cell first to
+  latest), notes. Helis and packs keep the day they were bought, helis and radios
   their price, helis their class, rotor size and weight (under the maker and model). Each heli has a data plate page (its personal bests: in a pack the longest in the air, inverted, flips, flip chain and current; in a day the most
   airtime and packs; in a row the clean packs and flying days; each part's time since it last broke there, against how long it
   lasts) and its own chart colour (picked in its form). Helis, radios, packs and

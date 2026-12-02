@@ -1,0 +1,198 @@
+import {useMemo} from 'react';
+import {CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import type {Sortie} from '../../types';
+import {useStore} from '../../data/store';
+import {packRecords} from '../../model/packs';
+import {packHealth, type PackHealth} from '../../model/cockpit';
+import {formatDay, formatNumber} from '../../model/format';
+import {useChartInk} from '../colors';
+
+/** A pack's state, by its resistance against its first reading or the freshest live pack's. */
+type State = 'fresh' | 'tiring' | 'worn' | 'dead' | 'unread';
+const PILL: Record<State, string> = {
+  fresh: 'good',
+  tiring: 'caution',
+  worn: 'critical',
+  dead: 'label',
+  unread: 'label',
+};
+const WORD: Record<State, string> = {
+  fresh: 'Fresh',
+  tiring: 'Tiring',
+  worn: 'Worn',
+  dead: 'Dead',
+  unread: 'No readings',
+};
+
+/** First → latest of a measure, or the one value, or a dash. */
+function span(values: number[], shown: (value: number) => string) {
+  if (!values.length) return '–';
+  if (values.length === 1) return shown(values[0]);
+  return `${shown(values[0])} → ${shown(values[values.length - 1])}`;
+}
+
+/** One pack: its state, its resistance a flight against the tiring and worn lines, and how it is going. */
+function PackCard({health, freshest}: {health: PackHealth; freshest: number}) {
+  const ink = useChartInk();
+  const {record, trend, flightsLeft} = health;
+  const {first, latest, readings} = record;
+  const change = first && latest ? latest / first : null;
+  const againstFreshest = !record.pack.dead && latest && Number.isFinite(freshest) ? latest / freshest : null;
+  const wear = Math.max(change ?? 1, againstFreshest ?? 1);
+  const state: State = record.pack.dead
+    ? 'dead'
+    : !readings.length
+      ? 'unread'
+      : wear >= 2
+        ? 'worn'
+        : wear >= 1.5
+          ? 'tiring'
+          : 'fresh';
+  const data = readings.map((value, index) => ({flight: index + 1, value}));
+  const top = first ? Math.max(2.1 * first, ...readings) : 0;
+
+  return (
+    <article className={`card health-card ${record.pack.dead ? 'dead' : ''}`}>
+      <header className="health-card-head">
+        <span className="health-card-name">{record.label}</span>
+        <span className={`pill ${PILL[state]}`}>{WORD[state]}</span>
+      </header>
+      <div className="health-card-sub muted">
+        {record.flights} {record.flights === 1 ? 'flight' : 'flights'}
+        {record.last && ` · last ${formatDay(record.last, {weekday: false})}`}
+        {record.pack.dead && ` · dead ${formatDay(record.pack.dead, {weekday: false})}`}
+      </div>
+      {readings.length ? (
+        <>
+          <div className="health-card-hero">
+            <b className="tabular">{formatNumber(latest ?? 0, 0)} mΩ</b>
+            <span className="muted">
+              a cell
+              {wear > 1.05 && ` · ×${formatNumber(wear, 1)} ${wear === change ? 'its first' : 'the freshest'}`}
+            </span>
+          </div>
+          <div
+            className="health-card-chart"
+            role="img"
+            aria-label={`${record.label}: ${readings.map(value => Math.round(value)).join(', ')} mΩ a cell, flight by flight`}
+          >
+            <ResponsiveContainer>
+              <LineChart data={data} margin={{top: 6, right: 4, bottom: 0, left: 4}}>
+                <CartesianGrid vertical={false} stroke={ink.grid} />
+                <XAxis dataKey="flight" type="number" domain={[1, Math.max(2, data.length)]} hide />
+                <YAxis domain={[0, top]} hide />
+                {first && (
+                  <ReferenceLine
+                    y={first * 1.5}
+                    stroke="var(--caution)"
+                    strokeDasharray="3 3"
+                    strokeOpacity={0.7}
+                    label={{value: 'tiring', position: 'insideTopLeft', fontSize: 10, fill: ink.axis}}
+                  />
+                )}
+                {first && (
+                  <ReferenceLine
+                    y={first * 2}
+                    stroke="var(--warning)"
+                    strokeDasharray="3 3"
+                    strokeOpacity={0.7}
+                    label={{value: 'worn', position: 'insideTopLeft', fontSize: 10, fill: ink.axis}}
+                  />
+                )}
+                <Tooltip
+                  cursor={{stroke: ink.axis}}
+                  content={({active, payload}) => {
+                    const point = payload?.[0]?.payload as {flight: number; value: number} | undefined;
+                    if (!active || !point) return null;
+                    return (
+                      <div className="tooltip">
+                        <div className="tooltip-title">Flight {point.flight}</div>
+                        <div className="tooltip-row">
+                          <span>Resistance</span>
+                          <b>{formatNumber(point.value, 0)} mΩ</b>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Line
+                  dataKey="value"
+                  stroke="var(--accent)"
+                  strokeOpacity={record.pack.dead ? 0.4 : 1}
+                  strokeWidth={2}
+                  dot={{r: 3, fill: 'var(--accent)', stroke: ink.surface, strokeWidth: 2}}
+                  activeDot={{r: 5}}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </>
+      ) : (
+        <div className="health-card-empty muted">
+          Its logs read no resistance (no current sensor): its volts once landed tell its charge instead.
+        </div>
+      )}
+      <dl className="health-card-figures">
+        <div>
+          <dt>Worn in</dt>
+          <dd>
+            {record.pack.dead || !readings.length
+              ? '–'
+              : flightsLeft === null
+                ? trend === null
+                  ? 'too few flights'
+                  : 'steady'
+                : `~${flightsLeft} ${flightsLeft === 1 ? 'flight' : 'flights'}`}
+          </dd>
+        </div>
+        <div>
+          <dt>mAh a flight</dt>
+          <dd>{span(record.mahs, value => formatNumber(value))}</dd>
+        </div>
+        <div>
+          <dt>Lowest cell</dt>
+          <dd>{span(record.lows, value => `${formatNumber(value, 2)} V`)}</dd>
+        </div>
+      </dl>
+    </article>
+  );
+}
+
+/**
+ * Each pack's health as its own card (small multiples, so packs never tangle on one chart): its state in words, its
+ * resistance a cell flight by flight against the lines where it is tiring (1.5× its first) and worn (2×), the flights
+ * left at its trend, and its mAh a flight and lowest cell from first to latest. The live packs first, the dead after.
+ */
+export function PackCards({sorties}: {sorties: Sortie[]}) {
+  const {doc} = useStore();
+  const rows = useMemo(
+    () =>
+      packRecords(sorties, doc.batteries)
+        .filter(record => record.flights > 0)
+        .map(packHealth)
+        .sort(
+          (left, right) =>
+            Number(Boolean(left.record.pack.dead)) - Number(Boolean(right.record.pack.dead)) ||
+            left.record.label.localeCompare(right.record.label),
+        ),
+    [sorties, doc.batteries],
+  );
+  if (!rows.length)
+    return <div className="muted">No pack flown with its button pressed yet: give packs buttons in the Hangar.</div>;
+  // The freshest live pack's resistance: a pack far past it is worn, even one that started out high.
+  const freshest = Math.min(
+    ...rows.filter(row => !row.record.pack.dead && row.record.latest).map(row => row.record.latest!),
+  );
+  return (
+    <div className="health-cards">
+      {rows.map(health => (
+        <PackCard
+          key={`${health.record.battery.id}#${health.record.pack.number}`}
+          health={health}
+          freshest={freshest}
+        />
+      ))}
+    </div>
+  );
+}

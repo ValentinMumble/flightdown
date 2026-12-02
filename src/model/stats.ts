@@ -15,6 +15,19 @@ export function loggedTimes(sortie: Sortie): number[] | null {
   return packs.map(pack => pack.files.reduce((sum, file) => sum + (file.flying ?? 0), 0));
 }
 
+/**
+ * A sortie's session at the field, s: from its first log's start to its last log's end, the time on the ground between
+ * packs included; null without logs that say when they started.
+ */
+export function sessionLength(sortie: Sortie): number | null {
+  const spans = sortie.telemetry.flatMap(log => {
+    const start = log.start ? Date.parse(log.start) : NaN;
+    return Number.isNaN(start) ? [] : [{start, end: start + log.duration * 1000}];
+  });
+  if (!spans.length) return null;
+  return (Math.max(...spans.map(span => span.end)) - Math.min(...spans.map(span => span.start))) / 1000;
+}
+
 /** A sortie's time in the air: its logs' when they cover every pack, else its packs times its timer. */
 export const airtime = (sortie: Sortie) => {
   const logged = loggedTimes(sortie);

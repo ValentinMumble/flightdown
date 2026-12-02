@@ -650,6 +650,16 @@
   color: var(--ink);
 }
 
+/* The session at the field under the air time: plain words, not a label. */
+.strip-cell .strip-session {
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
 .strip-end {
   align-items: flex-start;
   gap: 4px;
@@ -690,6 +700,10 @@
 
   .strip-time small {
     display: none;
+  }
+
+  .strip-time .strip-session {
+    display: block;
   }
 
   .flight-strip > span {
@@ -1227,4 +1241,81 @@
 }
 .pack-link:hover {
   text-decoration-color: currentColor;
+}
+
+/* Pack health, a card a pack (small multiples): its state, its resistance a flight against the tiring and worn lines,
+   and its figures. */
+.health-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.health-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+
+.health-card.dead {
+  opacity: 0.6;
+}
+
+.health-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.health-card-name {
+  font-weight: 600;
+}
+
+.health-card-sub {
+  font-size: 0.75rem;
+}
+
+.health-card-hero {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.health-card-hero b {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.health-card-chart {
+  height: 72px;
+}
+
+.health-card-empty {
+  font-size: 0.8125rem;
+}
+
+.health-card-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 0;
+}
+
+.health-card-figures dt {
+  font-family: var(--display);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.health-card-figures dd {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }

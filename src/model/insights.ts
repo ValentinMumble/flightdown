@@ -98,6 +98,21 @@ export function invertedStretches(series: TelemetrySeries): {start: number; seco
   });
 }
 
+/** The blade pitch at full collective output (CH6 at 512 µs from 1500), degrees: ±8° at 70 %, ±11° at 90 % (K110S). */
+export const BLADE_MAX = 12;
+
+/**
+ * The main blades' pitch at each sample, degrees, from the collective output (CH6): positive the way the heli hovers
+ * (hoverSide), negative the other (inverted); null without CH6 or a hover to tell the way.
+ */
+export function bladeAngles(series: TelemetrySeries): number[] | null {
+  const pitch = series.channels.ch6;
+  const upright = hoverSide(series);
+  if (!pitch?.length || !upright) return null;
+  // `|| 0`: a flat blade reads 0, not -0.
+  return pitch.map(value => Math.round(((upright * (value - 1500)) / 512) * BLADE_MAX * 10) / 10 || 0);
+}
+
 /**
  * The marks a calibration flight for the sim left (SB down to start one, up to end it; SB does nothing else on the
  * M2 EVO or the K110S): from each switch down to its next sample up, numbered in the order flown.
