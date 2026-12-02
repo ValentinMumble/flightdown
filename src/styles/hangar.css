@@ -269,3 +269,8 @@
   margin-left: 6px;
   font-size: 0.6875rem;
 }
+
+/* A kind of pack whose every pack died: in the Dead section, faded. */
+.battery-card.dead {
+  opacity: 0.6;
+}

@@ -88,7 +88,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   the logs, volts sagging). Free flight to start with, and two drills: hover in a box over the pad in each facing, and
   soft landings graded by touchdown speed, and autorotations (cut the motor past 5 m, land on the rotor's spin).
 - **Hangar:** the flight line and the helis that left (stamped sold or lost), the radio (and whether its clock runs an hour ahead, as it keeps summer time) and other gear (a tab), packs and their
-  cycles (each pack numbered for good, with its button and the day it died: a new pack can take a dead one's button,
+  cycles (the kinds whose every pack died in a Dead section under them; each pack numbered for good, with its button and the day it died: a new pack can take a dead one's button,
   the dead one keeps its logs and charts; a pack moved to another button keeps its logs on the old one), their health over
   time under them, heli by heli, a card a pack (fresh, tiring, worn or dead; its resistance a cell flight by flight
   against the tiring and worn lines, the flights left before it is worn, its mAh a flight and lowest cell first to

@@ -443,66 +443,72 @@ function Batteries() {
   const batteries = useMemo(() => [...doc.batteries].sort(packOrder(doc.helis)), [doc.batteries, doc.helis]);
   // Packs flown of each kind: by their buttons in the logs, else shared out (kindFlights).
   const flights = useMemo(() => kindFlights(doc.sorties, doc.batteries), [doc.sorties, doc.batteries]);
+  // The kinds with a pack still holding a charge (or none counted yet); those whose every pack died, apart.
+  const live = batteries.filter(battery => !battery.packs.length || livePacks(battery).length > 0);
+  const dead = batteries.filter(battery => battery.packs.length > 0 && !livePacks(battery).length);
+  const card = (battery: (typeof batteries)[number]) => {
+    const cycles = battery.packs.length ? (flights.get(battery.id) ?? 0) / battery.packs.length : 0;
+    const deadCount = battery.packs.length - livePacks(battery).length;
+    const onButtons = livePacks(battery).filter(pack => pack.button);
+    return (
+      <button
+        key={battery.id}
+        className={`card battery-card ${livePacks(battery).length || !battery.packs.length ? '' : 'dead'}`}
+        onClick={() => open(<BatteryForm battery={battery} />)}
+      >
+        {battery.photo ? (
+          <div className="battery-photo">
+            <HeliPhoto url={battery.photo} alt={battery.name} />
+          </div>
+        ) : (
+          <div className="battery-icon">
+            <BatteryCharging size={22} />
+          </div>
+        )}
+        <div className="heli-name">{battery.name}</div>
+        <div className="muted" style={{fontSize: '0.8125rem'}}>
+          {battery.packs.length} × {battery.cells}S {formatNumber(battery.capacity)} mAh
+          {deadCount ? <span className="battery-dead"> · {deadCount} dead</span> : null}
+          {battery.bought && ` · bought ${formatDay(battery.bought, {weekday: false, year: true})}`}
+        </div>
+        <div className="figures" style={{marginTop: 10}}>
+          <Figure label="Cycles each">≈ {formatRate(cycles)}</Figure>
+          <Figure label="Charge at 1C">{formatNumber(battery.capacity / 1000, 1)} A</Figure>
+          <Figure label="Pack">{formatNumber(battery.cells * 3.7, 1)} V</Figure>
+        </div>
+        <div className="chips" style={{marginTop: 10}}>
+          {onButtons.length ? (
+            <span className="pill label">{onButtons.map(pack => `#${pack.number} on ${pack.button}`).join(' · ')}</span>
+          ) : null}
+          {battery.heliIds.map(id => (
+            <span key={id} className="pill">
+              <HeliDot heli={heli(id)} /> {heli(id)?.name}
+            </span>
+          ))}
+        </div>
+      </button>
+    );
+  };
   return (
     <>
       <div className="section-head">
-        <h2 className="section-title">Packs · {doc.batteries.length}</h2>
+        <h2 className="section-title">Packs · {live.length}</h2>
         <button className="button small solid" onClick={() => open(<BatteryForm />)}>
           <Plus size={14} /> Add packs
         </button>
       </div>
-      {doc.batteries.length ? (
-        <div className="grid grid-auto">
-          {batteries.map(battery => {
-            const cycles = battery.packs.length ? (flights.get(battery.id) ?? 0) / battery.packs.length : 0;
-            const dead = battery.packs.length - livePacks(battery).length;
-            const onButtons = livePacks(battery).filter(pack => pack.button);
-            return (
-              <button
-                key={battery.id}
-                className="card battery-card"
-                onClick={() => open(<BatteryForm battery={battery} />)}
-              >
-                {battery.photo ? (
-                  <div className="battery-photo">
-                    <HeliPhoto url={battery.photo} alt={battery.name} />
-                  </div>
-                ) : (
-                  <div className="battery-icon">
-                    <BatteryCharging size={22} />
-                  </div>
-                )}
-                <div className="heli-name">{battery.name}</div>
-                <div className="muted" style={{fontSize: '0.8125rem'}}>
-                  {battery.packs.length} × {battery.cells}S {formatNumber(battery.capacity)} mAh
-                  {dead ? <span className="battery-dead"> · {dead} dead</span> : null}
-                  {battery.bought && ` · bought ${formatDay(battery.bought, {weekday: false, year: true})}`}
-                </div>
-                <div className="figures" style={{marginTop: 10}}>
-                  <Figure label="Cycles each">≈ {formatRate(cycles)}</Figure>
-                  <Figure label="Charge at 1C">{formatNumber(battery.capacity / 1000, 1)} A</Figure>
-                  <Figure label="Pack">{formatNumber(battery.cells * 3.7, 1)} V</Figure>
-                </div>
-                <div className="chips" style={{marginTop: 10}}>
-                  {onButtons.length ? (
-                    <span className="pill label">
-                      {onButtons.map(pack => `#${pack.number} on ${pack.button}`).join(' · ')}
-                    </span>
-                  ) : null}
-                  {battery.heliIds.map(id => (
-                    <span key={id} className="pill">
-                      <HeliDot heli={heli(id)} /> {heli(id)?.name}
-                    </span>
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      {live.length ? (
+        <div className="grid grid-auto">{live.map(card)}</div>
       ) : (
         <div className="panel">
           <Empty emoji="🔋">No packs yet. Add them to count their cycles from the packs you log.</Empty>
         </div>
+      )}
+      {dead.length > 0 && (
+        <>
+          <h2 className="section-title section-head">Dead · {dead.length}</h2>
+          <div className="grid grid-auto">{dead.map(card)}</div>
+        </>
       )}
       <Suspense fallback={<div className="muted">Reading the packs…</div>}>
         <PackHealthView />
