@@ -32,12 +32,12 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   disarmed and armed again on that pack; with volts in the log, a file starting at rest where the one before stopped
   is that pack flown on, one starting higher a fresh pack; one row pinned under the top bar, so another pack is
   one tap away from anywhere in the charts), each pack's volts at rest once landed typed in or stepped under them (Enter to the
-  next, the charge they mean beside; what the K110S, with no telemetry, has), and for the chosen pack: voltage, current, signal,
-  throttle and the blade pitch (in degrees, from the collective output, negative inverted) as lanes of one recorder (each reads out at the cursor; the flight only, the quiet start and end cut, or the
+  next, the charge they mean beside; what the K110S, with no telemetry, has), and for the chosen pack: voltage, current, signal and
+  throttle as lanes of one recorder (each reads out at the cursor; the flight only, the quiet start and end cut, or the
   whole log; its exceedances marked along the top; crashes marked by a tap at their moment, a red line across the
-  lanes; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's SB marks numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle, power and battery
-  dials, a blade pitch dial (the blade's profile turned to its actual angle against the rotor plane) (the power with a mark for what the pack could still give before a cell drops to 3.3 V, from its resistance;
-  the battery from its charge at rest when plugged in, less the mAh used) and an attitude ball (banked and pitched by
+  lanes; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's SB marks numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle and power
+  dials, the pack as a tank emptying (its % left written on it, the mAh left under), a blade pitch dial (the blade's profile turned to its pitch against the rotor plane, drawn 3× so a few degrees show, the readout in true degrees) (the power with a mark for what the pack could still give before a cell drops to 3.3 V, from its resistance;
+  the tank from the pack's charge at rest when plugged in, less the mAh used, else its voltage) and an attitude ball (banked and pitched by
   the sticks, turned over through each flip the way they took it, the small heli fixed in its middle), then a caution
   panel (LOW VOLT, HIGH AMP, DEEP, LINK, NOT FULL, PACK WORN, STRIKE, RESCUE, INVERTED, each lit amber, red or green
   with why), its figures, what the log says (the pack ran flat, how much of it was used, sag per cell, when 80 % was

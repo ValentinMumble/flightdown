@@ -7,7 +7,7 @@ import {availablePower} from '../../model/cockpit';
 import {INVERTED} from '../PackTimes';
 import {batteryAt, usedMah} from '../../model/battery';
 import {formatNumber, formatTimer} from '../../model/format';
-import {BladeDial, Dial, type DialBand} from '../instruments';
+import {BladeDial, Dial, TankGauge} from '../instruments';
 
 const SIZE = 150;
 /** The trail behind each stick: this many seconds, a point every tenth of one. */
@@ -116,14 +116,6 @@ function powerScale(peak: number) {
   const step = [10, 20, 50, 100, 200, 500].find(size => Math.ceil(peak / size) <= 6) ?? 1000;
   return {step, max: Math.max(1, Math.ceil(peak / step)) * step};
 }
-
-/** The battery dial reads like a fuel gauge: empty, half, full. */
-const FUEL: Record<number, string> = {0: 'E', 50: '½', 100: 'F'};
-const BATTERY_BANDS: DialBand[] = [
-  {to: 20, tone: 'warning'},
-  {to: 40, tone: 'caution'},
-  {to: 100, tone: 'good'},
-];
 
 /**
  * The flight played back: the two sticks moving as they did, from the radio's log (mode 2: throttle and rudder on the
@@ -234,7 +226,7 @@ export function StickReplay({
     if (flip.rolled) rolledOver += done;
     else flippedOver += done;
   }
-  const ball = `perspective(400px) rotateZ(${-(rolledOver + roll)}deg) rotateX(${flippedOver}deg) translateY(${-tilt * PITCH_PX}px)`;
+  const ball = `perspective(400px) rotateZ(${-(rolledOver + roll)}deg) rotateX(${flippedOver}deg) translateY(calc(${-tilt * PITCH_PX} * var(--u)))`;
   // The power drawn now, and what the pack could still give before a cell drops to 3.3 V.
   const amps = at('current', second);
   const volts = at('voltage', second);
@@ -293,21 +285,14 @@ export function StickReplay({
             </figure>
           ) : null}
           {battery && (
-            <figure className="stick dial">
-              <Dial
-                value={battery.left}
-                max={100}
-                step={25}
-                color={battery.left < 20 ? '#ff8a7a' : battery.left < 40 ? '#f0b85a' : '#7ee0a0'}
-                readout={`${formatNumber(battery.left)} %`}
-                label="Battery"
-                number={at => FUEL[at] ?? null}
-                bands={BATTERY_BANDS}
-              />
+            <figure className="stick dial tank">
+              <TankGauge left={battery.left} mahLeft={battery.mahLeft} />
               <figcaption>
-                <b>Battery</b>
+                <b>Pack</b>
                 <span>
-                  {battery.source === 'capacity' ? `${formatNumber(battery.mahLeft ?? 0)} mAh left` : 'from voltage'}
+                  {battery.source === 'capacity' && spent !== null
+                    ? `${formatNumber(spent)} of ${formatNumber(capacity ?? 0)} mAh used`
+                    : 'from its voltage'}
                 </span>
               </figcaption>
             </figure>
@@ -331,7 +316,10 @@ export function StickReplay({
                   <span
                     key={degrees}
                     className="adi-rung"
-                    style={{top: `calc(50% - ${degrees * PITCH_PX}px)`, width: Math.abs(degrees) === 10 ? 30 : 48}}
+                    style={{
+                      top: `calc(50% - ${degrees * PITCH_PX} * var(--u))`,
+                      width: `calc(${Math.abs(degrees) === 10 ? 30 : 48} * var(--u))`,
+                    }}
                   />
                 ))}
                 <span className="adi-pointer" />

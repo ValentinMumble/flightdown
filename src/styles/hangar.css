@@ -150,9 +150,11 @@
  * symbol (it turns violet while inverted).
  */
 .adi {
+  /* Its pixel, so the ball scales whole: 1px drawn at 140 px wide; the replay's row sets it from the room it has. */
+  --u: 1px;
   position: relative;
-  width: 140px;
-  height: 140px;
+  width: calc(140 * var(--u));
+  height: calc(140 * var(--u));
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid var(--bezel-strong);
@@ -161,10 +163,10 @@
 
 .adi-ball {
   position: absolute;
-  left: -70px;
-  top: -70px;
-  width: 280px;
-  height: 280px;
+  left: calc(-70 * var(--u));
+  top: calc(-70 * var(--u));
+  width: calc(280 * var(--u));
+  height: calc(280 * var(--u));
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--accent) 7%, var(--panel-2)) 50%,
@@ -192,11 +194,11 @@
 .adi-pointer {
   position: absolute;
   left: 50%;
-  top: 73px;
+  top: calc(73 * var(--u));
   transform: translateX(-50%);
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 7px solid var(--accent);
+  border-left: calc(5 * var(--u)) solid transparent;
+  border-right: calc(5 * var(--u)) solid transparent;
+  border-top: calc(7 * var(--u)) solid var(--accent);
 }
 
 .adi-scale {
@@ -219,8 +221,8 @@
 /* Named in full: the sticks' own rule (.stick svg, and the phone's) would size it like a stick box. */
 .stick.attitude .adi-heli svg {
   display: block;
-  width: 70px;
-  height: 70px;
+  width: calc(70 * var(--u));
+  height: calc(70 * var(--u));
 }
 
 .stick.attitude .adi-scale {

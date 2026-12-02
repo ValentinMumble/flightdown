@@ -324,12 +324,92 @@ export function Dial({
   );
 }
 
+/** The tank's inside, in the dial's 100 × 100 box: from its top to its bottom, and its sides. */
+const TANK = {top: 19, bottom: 66, left: 31, right: 61};
+
+/**
+ * The pack as a tank emptying (`left`, %): its level falling as the pack is used, green, then amber under 40 %
+ * and red under 20 %, as the battery dial; the share left written across it, marks at empty, half and full beside it,
+ * the mAh left in the window under (or "by volts" when only its voltage tells).
+ */
+export function TankGauge({left, mahLeft}: {left: number; mahLeft?: number}) {
+  const clip = useId();
+  const share = Math.max(0, Math.min(1, left / 100));
+  const height = TANK.bottom - TANK.top;
+  const level = TANK.bottom - share * height;
+  const tone = share < 0.2 ? 'warning' : share < 0.4 ? 'caution' : 'good';
+  const marks = [
+    {at: 0, text: 'E'},
+    {at: 0.25, text: null},
+    {at: 0.5, text: '½'},
+    {at: 0.75, text: null},
+    {at: 1, text: 'F'},
+  ];
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      className="dial-face"
+      role="img"
+      aria-label={`Pack: ${Math.round(left)} % left${mahLeft !== undefined ? `, ${formatNumber(mahLeft)} mAh` : ''}`}
+    >
+      <circle cx={50} cy={50} r={48} className="stick-gate" />
+      <circle cx={50} cy={50} r={45.5} className="dial-lip" />
+      {/* The fuel, cut to the shell's rounded inside. */}
+      <clipPath id={clip}>
+        <rect x={TANK.left} y={TANK.top} width={TANK.right - TANK.left} height={height} rx={3} />
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <rect
+          x={TANK.left}
+          y={level}
+          width={TANK.right - TANK.left}
+          height={TANK.bottom - level}
+          className={`tank-fuel ${tone}`}
+        />
+        {share > 0 && share < 1 && (
+          <line x1={TANK.left} y1={level} x2={TANK.right} y2={level} className={`tank-surface ${tone}`} />
+        )}
+      </g>
+      <rect x={TANK.left} y={TANK.top} width={TANK.right - TANK.left} height={height} rx={3} className="tank-shell" />
+      {marks.map(({at, text}) => {
+        const y = TANK.bottom - at * height;
+        return (
+          <g key={at}>
+            <line
+              x1={TANK.right + 2}
+              y1={y}
+              x2={TANK.right + (text ? 6 : 4.5)}
+              y2={y}
+              className={text ? 'dial-tick major' : 'dial-tick'}
+            />
+            {text && (
+              <text x={TANK.right + 10} y={y} className="dial-number key">
+                {text}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      <text x={50} y={(TANK.top + TANK.bottom) / 2} className="tank-share">
+        {Math.round(share * 100)} %
+      </text>
+      <rect x={32} y={75.5} width={36} height={13} rx={2.5} className="dial-window" />
+      <text x={50} y={82.3} className="dial-readout">
+        {mahLeft !== undefined ? `${formatNumber(mahLeft)} mAh` : 'by volts'}
+      </text>
+    </svg>
+  );
+}
+
 /** The blade dial's scale, degrees of pitch either side of flat. */
 const BLADE_TICKS = [-15, -10, -5, 0, 5, 10, 15];
+/** The blade dial turns this many times the real pitch, its scale spread to match: a few degrees show. */
+const BLADE_GAIN = 3;
 
 /**
  * The main blade seen from its tip: its profile, leading edge to the left, turned to its actual pitch against the rotor
- * plane (the dashed line), the scale read at the leading edge, as a dial beside the replay's. Positive pitch lifts the
+ * plane (the dashed line), drawn BLADE_GAIN times larger on a scale spread to match and read at the leading edge, as a
+ * dial beside the replay's. Positive pitch lifts the
  * leading edge; negative pitch (inverted flight) dips it, drawn in `invertedColor`.
  */
 export function BladeDial({degrees, color, invertedColor}: {degrees: number; color: string; invertedColor: string}) {
@@ -342,8 +422,8 @@ export function BladeDial({degrees, color, invertedColor}: {degrees: number; col
       <line x1={24} y1={50} x2={90} y2={50} className="blade-plane" />
       {BLADE_TICKS.map(tick => {
         // The leading edge's side: nine o'clock, up the dial as the pitch rises; the trailing edge's mirrors it.
-        const lead = -90 + tick;
-        const trail = 90 + tick;
+        const lead = -90 + tick * BLADE_GAIN;
+        const trail = 90 + tick * BLADE_GAIN;
         const major = tick % 10 === 0;
         const spot = around(50, 33, lead);
         return (
@@ -373,7 +453,7 @@ export function BladeDial({degrees, color, invertedColor}: {degrees: number; col
       <path
         d="M28 50 C28 47.2 33 45.6 41 45.6 L72 49.4 L72 50.6 L41 54.4 C33 54.4 28 52.8 28 50 Z"
         fill={degrees < 0 ? invertedColor : color}
-        transform={`rotate(${shown} 50 50)`}
+        transform={`rotate(${shown * BLADE_GAIN} 50 50)`}
         className="blade-profile"
       />
       <circle cx={50} cy={50} r={1.5} className="dial-pin" />
