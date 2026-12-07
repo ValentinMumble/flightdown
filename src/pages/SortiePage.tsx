@@ -11,6 +11,8 @@ import {SortieForm} from '../components/forms/SortieForm';
 import {SpotForm} from '../components/forms/SpotForm';
 import {MiniMap} from '../components/MiniMap';
 import {SortiePhotos} from '../components/SortiePhotos';
+import {HeliPhoto} from '../components/HeliPhoto';
+import {useSeriesColor} from '../components/colors';
 import {TelemetryPacks} from '../components/TelemetryPacks';
 import {InvertedRing, PackRows, packTimes} from '../components/PackTimes';
 import {daysBetween, formatAirtime, formatDay, formatTimer, plural, today} from '../model/format';
@@ -66,6 +68,7 @@ export function SortiePage() {
   const {id} = useParams();
   const {doc, heli, spot, patch, saveSeries} = useStore();
   const {open, toast} = useOverlay();
+  const color = useSeriesColor();
   const fileInput = useRef<HTMLInputElement>(null);
   const sortie = doc.sorties.find(one => one.id === id);
   const neighbours = useMemo(() => {
@@ -229,13 +232,23 @@ export function SortiePage() {
               </div>
             )}
             {sortie.notes ? <SortieNotes text={sortie.notes} /> : <p className="muted">No notes.</p>}
-            <Link to={`/helis/${sortie.heliId}`} className="button small ghost" style={{alignSelf: 'flex-start'}}>
-              <HeliName heli={one} /> <ChevronRight size={14} />
-            </Link>
           </div>
         </Panel>
 
         <div className="span-5 stack">
+          {/* The heli flown, its photo on its colour's glow: on to its page. */}
+          <Link
+            to={`/helis/${sortie.heliId}`}
+            className="panel sortie-heli"
+            style={{['--hue' as string]: color(one?.color ?? 0)}}
+          >
+            <span className="sortie-heli-photo">
+              {one?.photo ? <HeliPhoto url={one.photo} alt={one.name} /> : '🚁'}
+            </span>
+            <span className="sortie-heli-name">
+              <HeliName heli={one} /> <ChevronRight size={14} />
+            </span>
+          </Link>
           {place &&
             (hasLocation(place) ? (
               <MiniMap spot={place} />

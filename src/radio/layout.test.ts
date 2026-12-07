@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {layoutZones, mainView, topbarZones, TOPBAR_SLOTS} from './layout';
+import {layoutZones, mainView, sizesOf, topbarZones, TOPBAR_SLOTS} from './layout';
+import {RADIOS} from './radios';
 import {readModel, registeredName, usedSwitches} from './card';
 
 const ALL = {topbar: true, flightMode: true, sliders: true, trims: true, mirrored: false};
@@ -111,5 +112,30 @@ return { name = "BattAnalog", options = _options, create = create }`;
     expect(registeredName(battAnalog)).toBe('BattAnalog');
     expect(registeredName('local app = "Timer2"\nreturn {name = app, create = create}')).toBe('Timer2');
     expect(registeredName('local name = "ArmedModel"\n____exports.name = name\nreturn ____exports')).toBe('ArmedModel');
+  });
+});
+
+describe('the GX10 screen (320 × 240), EdgeTX 2.12 sizes scaled to 0.8', () => {
+  const gx10 = RADIOS.gx10;
+
+  it('has a 36 px top bar, so the cockpit gets 320 × 204 under it', () => {
+    expect(sizesOf(gx10).topBar).toBe(36);
+    expect(mainView({...ALL, flightMode: false, sliders: false, trims: false}, gx10)).toEqual({
+      x: 0,
+      y: 36,
+      w: 320,
+      h: 204,
+    });
+  });
+
+  it('keeps the sliders, trims and flight mode in proportion', () => {
+    // A 15 px slider bar (a 13 px icon), a 6 px margin and a 17 px flight mode line.
+    expect(mainView(ALL, gx10)).toEqual({x: 36, y: 42, w: 248, h: 160});
+  });
+
+  it('has five 56 px top bar slots right of the EdgeTX button', () => {
+    expect(sizesOf(gx10).topbarSlots).toBe(5);
+    expect(topbarZones([], gx10)[0]).toEqual({x: 39, y: 2, w: 56, h: 32});
+    expect(topbarZones([], gx10)[1].x).toBe(39 + 58);
   });
 });

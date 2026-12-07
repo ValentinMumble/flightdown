@@ -3,6 +3,7 @@ import {Activity, ArrowDown, ArrowUp, Minus} from 'lucide-react';
 import {isOutput} from '../../model/telemetry';
 import {type SwitchRole} from '../../radio/roles';
 import {guessSignal, guessSwitch, signalLabel, type PackSignal} from '../../radio/widgets';
+import {RADIOS, type RadioProfile} from '../../radio/radios';
 
 // The TX16S's switches, sticks and sources as the Radio tab draws and sets them.
 
@@ -64,11 +65,13 @@ export const POSITIONS = [
 ];
 
 /**
- * The TX16S's switches where they sit, seen from the front: on each side the two on the shoulder, then the two on the
- * face. SF and SH have two positions (SH springs back).
+ * The radio's switches where they sit, seen from the front (radios.ts): on the TX16S, on each side the two on the
+ * shoulder, then the two on the face, SF and SH with two positions (SH springs back); on the GX10, the shoulder button,
+ * the two shoulder toggles, then the back switch (SA, SD, SG and SH spring back). The Radio tab sets them for its radio
+ * (setRadioControls) before drawing.
  */
-export const SIDES = {left: ['SE', 'SF', 'SA', 'SB'], right: ['SG', 'SH', 'SC', 'SD']};
-export const TWO_POSITIONS = ['SF', 'SH'];
+export let SIDES = RADIOS.tx16s.sides;
+export let TWO_POSITIONS = RADIOS.tx16s.twoPositions;
 
 /** The 6-position buttons, and what the radio reads for each: -1024 to 1024 in six steps. */
 export const BUTTONS = [1, 2, 3, 4, 5, 6];
@@ -81,14 +84,21 @@ export const buttonValue = (button: number) => Math.round(-1024 + (button - 1) *
 export const restingValue = (name: string) =>
   RESTING[name] ?? (TWO_POSITIONS.includes(name) || name === '6P' ? -1024 : 0);
 
-/** SH springs back: down only while held. */
-export const MOMENTARY = ['SH'];
+/** Switches that spring back: down only while held. */
+export let MOMENTARY = RADIOS.tx16s.momentary;
+
+/** Sets the switches above for `radio`: the Radio tab draws one radio at a time. */
+export function setRadioControls(radio: RadioProfile) {
+  SIDES = radio.sides;
+  TWO_POSITIONS = radio.twoPositions;
+  MOMENTARY = radio.momentary;
+}
 /** What a pack replayed drives again when chosen, whatever was moved by hand: the sticks, buttons and S1 knob. */
 export const FROM_THE_PACK = ['Ail', 'Ele', 'Thr', 'Rud', '6P', 'S1'];
 /** SH is the rescue switch: its cap is red. */
 export const RED_CAPS = ['SH'];
 
-/** How many ways a switch goes, as its tag says: 3-way, 2-way, or spring for SH. Empty for anything else. */
+/** How many ways a switch goes, as its tag says: 3-way, 2-way, or spring. Empty for anything else. */
 export const waysOf = (name: string) =>
   !/^S[A-H]$/.test(name) ? '' : MOMENTARY.includes(name) ? 'spring' : TWO_POSITIONS.includes(name) ? '2-way' : '3-way';
 

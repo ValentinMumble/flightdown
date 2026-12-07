@@ -18,7 +18,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   by their buttons (flights, last flown, resistance, tiring or worn against their first reading and the freshest
   pack's) beside what changed on the radio since the last flight (edge-tx's commits).
 - **Sorties:** every sortie as a flight strip (today's and yesterday's say so), a month at a time, the airtime shown on
-  an hour meter, with the session's length (first log to last) under it (each sortie's page has its own, with its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
+  an hour meter, with the session's length (first log to last) under it (each sortie's page has its own, with the heli's photo, its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
   parts, places and days; filter by heli, spot, crashes, a broken part, sorties with a radio log or flown indoors
   (behind one Filters button on a phone).
 - **Photos:** they stay in Apple Photos, in an iCloud shared album with its public website on (its link goes in
@@ -83,7 +83,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   overshoot, momentum (it keeps a lean and carries its speed, the FBL taking out most of the disc's blowback), a quick soft start, turbulence, translational lift, tail kick, a governor that sags, hold and autorotation, the
   rescue, self-level, ground effect, wind, crashes; the rotor and motor heard. The eyes see through a fixed lens (the heli
   shrinks as it goes away), with a zoom slider on the view; they step back from a heli flown too close, and turn at once
-  before it leaves the view. The TX16S's screen in a corner, its own
+  before it leaves the view. The radio's screen in a corner (the TX16S or the GX10, as picked in the Radio tab), its own
   widgets (the Cockpit, the top bar) running on the sim's flight and a simulated pack (current from the load, sized on
   the logs, volts sagging). Free flight to start with, and two drills: hover in a box over the pad in each facing, and
   soft landings graded by touchdown speed, and autorotations (cut the motor past 5 m, land on the rotor's spin).
@@ -100,7 +100,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   others are cut out in the page). Spare parts in their own tab, a group a heli: each counted on a day, each break logged since
   taking one off, how long each lasts at the rate it breaks and you fly now, and a shopping list for the minimum plus 4
   weeks; those below what to keep on the Cockpit's flight line (`SHOW_SPARES` in `src/model/parts.ts` hides them).
-- **Radio:** a tab of its own: the TX16S, running the Lua that goes on it (in the browser, with Fengari), its switches
+- **Radio:** a tab of its own: the TX16S or the GX10 (picked there; the GX10's 320 × 240 screen with EdgeTX's sizes scaled to 0.8 and its small fonts, `radios.ts`), running the Lua that goes on it (in the browser, with Fengari), its switches
   around the screen where they sit on the radio, each saying what it does on the model where it is set (`roles.ts`,
   written by hand from the model files). Model screens: the M2 EVO's and the K110S's screens as the radio draws them
   (the K110S's Pack timer counting with its throttle), from its card, every widget in its zone (EdgeTX's own ones redrawn, LVGL ones drawn from their labels, rectangles, lines,

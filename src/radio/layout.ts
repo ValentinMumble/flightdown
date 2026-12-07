@@ -1,8 +1,10 @@
 import type {LayoutOptions} from './card';
+import {RADIOS, type RadioProfile} from './radios';
 
 /**
- * Where EdgeTX 2.12 puts a screen's widgets on the TX16S (480 × 272), from its source: each layout's zones in 60ths of
- * the main view, and the main view what the top bar, the sliders, the trims and the flight mode leave of the screen.
+ * Where EdgeTX 2.12 puts a screen's widgets, from its source: each layout's zones in 60ths of the main view, and the main
+ * view what the top bar, the sliders, the trims and the flight mode leave of the screen. Sizes are the TX16S's (480 ×
+ * 272), scaled for a smaller radio as EdgeTX scales them (radios.ts: the GX10 at 0.8).
  */
 
 export interface Rect {
@@ -12,18 +14,31 @@ export interface Rect {
   h: number;
 }
 
-const SCREEN = {width: 480, height: 272};
-/** The bars of the side and bottom sliders, and the trims: a 15 px icon and a pixel each side. */
-const SLIDER_BAR = 17;
-const FONT_HEIGHT = 21;
-export const TOP_BAR = 45;
-/** The margin round the main view once a slider, trim or the flight mode shows. */
-const MARGIN = 8;
-const TOPBAR_LEFT = 47;
-const TOPBAR_SLOT = 74;
-const TOPBAR_GAP = 2;
-const TOPBAR_INSET = 3;
-export const TOPBAR_SLOTS = Math.floor((SCREEN.width - TOPBAR_LEFT - 1 + TOPBAR_SLOT / 2) / TOPBAR_SLOT);
+/** The sizes the layouts are made of, on `radio`. */
+export function sizesOf(radio: RadioProfile = RADIOS.tx16s) {
+  const scale = radio.scale;
+  const topBar = scale(45);
+  const slot = radio.topbarSlot;
+  const left = scale(47);
+  return {
+    screen: radio.screen,
+    /** The bars of the side and bottom sliders, and the trims: a 15 px icon (scaled to an odd size) and a pixel each side. */
+    sliderBar: (scale(15) & 0xfffe) + 1 + 2,
+    fontHeight: scale(21),
+    topBar,
+    /** The margin round the main view once a slider, trim or the flight mode shows. */
+    margin: scale(8),
+    topbarLeft: left,
+    topbarSlot: slot,
+    topbarGap: scale(2),
+    topbarInset: scale(3),
+    topbarSlots: Math.floor((radio.screen.width - left - 1 + slot / 2) / slot),
+  };
+}
+
+const TX16S = sizesOf();
+export const TOP_BAR = TX16S.topBar;
+export const TOPBAR_SLOTS = TX16S.topbarSlots;
 
 /** Each layout's zones: x, y, width, height in 60ths, in the order the model file numbers them. */
 export const LAYOUTS: Record<string, [number, number, number, number][]> = {
@@ -133,36 +148,38 @@ export const LAYOUTS: Record<string, [number, number, number, number][]> = {
 const part = (size: number, sixtieths: number) => Math.trunc((size * sixtieths) / 60);
 
 /**
- * The main view of a TX16S (side sliders, bottom sliders and the 6-position buttons): what is left once the shown
- * decorations take their room.
+ * The main view (side sliders, bottom sliders and the 6-position buttons): what is left once the shown decorations take
+ * their room.
  */
-export function mainView(options: LayoutOptions): Rect {
+export function mainView(options: LayoutOptions, radio?: RadioProfile): Rect {
+  const sizes = sizesOf(radio);
   let x = 0;
-  let w = SCREEN.width;
+  let w = sizes.screen.width;
   let bottom = 0;
   if (options.sliders) {
-    x += SLIDER_BAR;
-    w -= 2 * SLIDER_BAR;
-    bottom = SLIDER_BAR;
+    x += sizes.sliderBar;
+    w -= 2 * sizes.sliderBar;
+    bottom = sizes.sliderBar;
   }
   if (options.trims) {
-    x += SLIDER_BAR;
-    w -= 2 * SLIDER_BAR;
-    bottom += options.flightMode ? FONT_HEIGHT : SLIDER_BAR;
+    x += sizes.sliderBar;
+    w -= 2 * sizes.sliderBar;
+    bottom += options.flightMode ? sizes.fontHeight : sizes.sliderBar;
   } else if (options.flightMode) {
-    bottom += FONT_HEIGHT;
+    bottom += sizes.fontHeight;
   }
-  let zone = {x, y: 0, w, h: SCREEN.height - bottom};
+  let zone = {x, y: 0, w, h: sizes.screen.height - bottom};
   if (options.sliders || options.trims || options.flightMode) {
-    zone = {x: zone.x + MARGIN, y: MARGIN, w: zone.w - 2 * MARGIN, h: zone.h - 2 * MARGIN};
+    const margin = sizes.margin;
+    zone = {x: zone.x + margin, y: margin, w: zone.w - 2 * margin, h: zone.h - 2 * margin};
   }
-  if (options.topbar) zone = {...zone, y: zone.y + TOP_BAR, h: zone.h - TOP_BAR};
+  if (options.topbar) zone = {...zone, y: zone.y + sizes.topBar, h: zone.h - sizes.topBar};
   return zone;
 }
 
 /** A layout's zones on the screen, mirrored when the screen is set so. An unknown layout is one full zone. */
-export function layoutZones(layout: string, options: LayoutOptions): Rect[] {
-  const view = mainView(options);
+export function layoutZones(layout: string, options: LayoutOptions, radio?: RadioProfile): Rect[] {
+  const view = mainView(options, radio);
   return (LAYOUTS[layout] ?? LAYOUTS.Layout1x1).map(([left, top, wide, tall]) => {
     const w = part(view.w, wide);
     const across = part(view.w, left);
@@ -176,14 +193,15 @@ export function layoutZones(layout: string, options: LayoutOptions): Rect[] {
 }
 
 /** The top bar's widget slots, right of the EdgeTX button; a widget may span several (`widths`). */
-export function topbarZones(widths: number[] = []): Rect[] {
+export function topbarZones(widths: number[] = [], radio?: RadioProfile): Rect[] {
+  const sizes = sizesOf(radio);
   const zones: Rect[] = [];
-  let x = TOPBAR_LEFT + 1;
-  for (let index = 0; index < TOPBAR_SLOTS; index += 1) {
+  let x = sizes.topbarLeft + 1;
+  for (let index = 0; index < sizes.topbarSlots; index += 1) {
     const span = Math.max(1, widths[index] ?? 1);
-    const w = Math.min((span - 1) * (TOPBAR_SLOT + TOPBAR_GAP) + TOPBAR_SLOT, SCREEN.width - x);
-    zones.push({x, y: TOPBAR_INSET, w, h: TOP_BAR - 2 * TOPBAR_INSET});
-    x += span * (TOPBAR_SLOT + TOPBAR_GAP);
+    const w = Math.min((span - 1) * (sizes.topbarSlot + sizes.topbarGap) + sizes.topbarSlot, sizes.screen.width - x);
+    zones.push({x, y: sizes.topbarInset, w, h: sizes.topBar - 2 * sizes.topbarInset});
+    x += span * (sizes.topbarSlot + sizes.topbarGap);
   }
   return zones;
 }

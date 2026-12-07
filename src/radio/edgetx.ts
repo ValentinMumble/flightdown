@@ -1,13 +1,15 @@
 /**
- * A RadioMaster TX16S screen in the browser: the EdgeTX Lua calls a widget makes (lcd, Bitmap, getValue, getTime...)
+ * A RadioMaster TX16S or GX10 screen in the browser (radios.ts): the EdgeTX Lua calls a widget makes (lcd, Bitmap, getValue, getTime...)
  * drawn on a canvas the size of the radio's screen. The widget's Lua runs as it is, in Fengari (Lua in JavaScript).
  *
  * It follows the radio (EdgeTX 2.12) where drawing depends on it: coordinates are cut to whole pixels, angles start at
  * 12 o'clock and go clockwise, an arc whose start and end land on the same angle (0 to 360) draws nothing, and a resized
  * picture is fitted and centred in the size asked. Fonts are close, not exact.
  */
+import {RADIOS, type RadioProfile} from './radios';
 
-export const SCREEN = {width: 480, height: 272};
+/** The TX16S's screen: a Radio made without a profile is one. */
+export const SCREEN = RADIOS.tx16s.screen;
 
 /**
  * Cockpit, the radio's theme (FM2M Concrete's greys with a dark top bar, edge-tx's cockpit_theme.py), and EdgeTX's
@@ -63,9 +65,6 @@ const FLAG = {
   PREC2: 0x2000,
 };
 
-/** Each font's height in pixels on the TX16S, by its number: standard, bold, tiny, small, mid, double, XXL. */
-const FONT_SIZES = [16, 16, 9, 13, 24, 32, 64];
-
 const hex = (rgb: number) => `#${rgb.toString(16).padStart(6, '0')}`;
 const whole = Math.trunc;
 
@@ -100,7 +99,8 @@ export interface RadioInputs {
  */
 export class Radio {
   readonly context: CanvasRenderingContext2D;
-  zone = {x: 0, y: 0, w: SCREEN.width, h: SCREEN.height};
+  zone: {x: number; y: number; w: number; h: number};
+  readonly profile: RadioProfile;
   /** Pictures the widget can open, by the name it opens them with. */
   readonly images = new Map<string, CanvasImageSource & {width: number; height: number}>();
   /** A widget's own Lua files, by their path on the card (/WIDGETS/LibGUI/libgui.lua), for loadScript. */
@@ -118,8 +118,10 @@ export class Radio {
 
   private inputs: RadioInputs;
 
-  constructor(canvas: HTMLCanvasElement, inputs: RadioInputs) {
+  constructor(canvas: HTMLCanvasElement, inputs: RadioInputs, profile: RadioProfile = RADIOS.tx16s) {
     this.inputs = inputs;
+    this.profile = profile;
+    this.zone = {x: 0, y: 0, w: profile.screen.width, h: profile.screen.height};
     const context = canvas.getContext('2d');
     if (!context) throw new Error('No canvas');
     this.context = context;
@@ -142,7 +144,16 @@ export class Radio {
   }
 
   constants() {
-    return {...FLAG, ...this.names, LCD_W: SCREEN.width, LCD_H: SCREEN.height};
+    return {...FLAG, ...this.names, LCD_W: this.profile.screen.width, LCD_H: this.profile.screen.height};
+  }
+
+  /** What getVersion() names the radio, and lvgl.LCD_SCALE. */
+  target() {
+    return this.profile.target;
+  }
+
+  lcdScale() {
+    return this.profile.lcdScale;
   }
 
   RGB(red: number, green?: number, blue?: number) {
@@ -470,7 +481,7 @@ export class Radio {
   // Text.
   private font(flags = 0) {
     const font = ((flags ?? 0) >> 8) & 0xf;
-    const size = FONT_SIZES[font] ?? 16;
+    const size = this.profile.fonts[font] ?? this.profile.fonts[0];
     return {size, css: `${font === 1 ? 700 : 500} ${size}px Roboto, "Helvetica Neue", Arial, sans-serif`};
   }
 
@@ -734,7 +745,7 @@ function loadScript(path, mode, env)
 end
 function getUsage() return 10 end
 function getFieldInfo(name) return {id = 0, name = tostring(name), desc = tostring(name), unit = 0} end
-function getVersion() return '2.12.5', 'tx16s', 2, 12, 5, 'EdgeTX' end
+function getVersion() return '2.12.5', host:target(), 2, 12, 5, 'EdgeTX' end
 function getSourceName(source) return tostring(source) end
 function model.getSensor(index) return nil end
 function setTelemetryValue() return true end
@@ -748,7 +759,7 @@ FONT_6, FONT_8, FONT_12, FONT_16, FONT_24, FONT_38 = TINSIZE, SMLSIZE, 0, MIDSIZ
 -- LVGL (a widget with useLvgl), as far as the card's widgets use it: lvgl.build gives labels, rectangles, lines,
 -- triangles, circles, images and boxes whose properties may be functions, read again at each refresh; they are drawn
 -- with the lcd calls after the widget's refresh, a box's children inside it. Rounded corners are drawn square.
-lvgl = {LCD_SCALE = 1}
+lvgl = {LCD_SCALE = host:lcdScale()}
 local building
 function lvgl.clear() if building then building.objects = {} end end
 function lvgl.build(objects)

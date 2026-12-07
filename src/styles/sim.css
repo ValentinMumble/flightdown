@@ -266,13 +266,17 @@
   color: var(--ink);
 }
 
-/* The TX16S's screen in a corner of the view, at its own shape. */
+/* The radio's screen in a corner of the view, at its own shape; the GX10's 2.8" smaller than the TX16S's 4.3". */
 .sim-radio {
   position: absolute;
   right: 12px;
   bottom: 12px;
   width: min(52%, 600px);
   pointer-events: none;
+}
+
+.sim-radio.gx10 {
+  width: min(36%, 400px);
 }
 
 .sim-radio canvas {

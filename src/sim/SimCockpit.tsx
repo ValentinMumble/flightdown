@@ -1,5 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
-import {Radio, SCREEN, startLua, type RadioInputs} from '../radio/edgetx';
+import {Radio, startLua, type RadioInputs} from '../radio/edgetx';
+import {radioOf} from '../radio/radios';
+import {readJson} from '../data/storage';
 import {ModelTimers} from '../radio/timers';
 import {
   drawBuiltin,
@@ -19,14 +21,18 @@ import {isLowered, RATES} from './input';
 
 const message = (error: unknown) => String((error as Error)?.message ?? error);
 
+/** The radio the Radio tab draws (its choice, kept in this browser): the sim shows the same one. */
+const chosenRadio = () => radioOf(readJson<Record<string, string>>('flightdown.radio')?.radio);
+
 /**
- * The TX16S's screen in the sim: the model's first screen, as the radio draws it (the top bar and the Cockpit, its own
+ * The radio's screen in the sim (the TX16S or the GX10, as chosen in the Radio tab): the model's first screen, as the radio draws it (the top bar and the Cockpit, its own
  * Lua from the edge-tx card), reading the sim's flight from `feed` 20 times a second, as the radio refreshes its
  * widgets. `model` is the model's name on the radio (M2 EVO, K110S).
  */
 export default function SimCockpit({model: name, feed}: {model: string; feed: {current: SimFeed}}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [problem, setProblem] = useState('');
+  const [profile] = useState(chosenRadio);
 
   useEffect(() => {
     const element = canvas.current;
@@ -45,7 +51,7 @@ export default function SimCockpit({model: name, feed}: {model: string; feed: {c
       },
       model: {name: '', bitmap: ''},
     };
-    const radio = new Radio(element, inputs);
+    const radio = new Radio(element, inputs, profile);
 
     const setUp = async () => {
       const [runner, {card}] = await Promise.all([startLua(radio), readCard()]);
@@ -85,7 +91,7 @@ export default function SimCockpit({model: name, feed}: {model: string; feed: {c
         // No picture: the widget gets nil, as on a radio without the file.
       }
       const placed: Placed[] = [];
-      for (const {rect, zone: slot, id} of placeScreen(shown, 0)) {
+      for (const {rect, zone: slot, id} of placeScreen(shown, 0, profile)) {
         const base = {id, widget: slot.widget, rect, options: slot.options};
         if (isBuiltin(slot.widget)) {
           placed.push({...base, kind: 'builtin'});
@@ -107,7 +113,7 @@ export default function SimCockpit({model: name, feed}: {model: string; feed: {c
       if (stopped) return;
       const chrome = shown.screens[0]?.options ?? null;
       timer = window.setInterval(() => {
-        drawChrome(radio.context, chrome);
+        drawChrome(radio.context, chrome, undefined, profile);
         for (const item of placed) {
           radio.zone = {...item.rect};
           if (item.kind === 'lua' && !item.problem) {
@@ -126,11 +132,16 @@ export default function SimCockpit({model: name, feed}: {model: string; feed: {c
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [name, feed]);
+  }, [name, feed, profile]);
 
   return (
-    <div className="sim-radio">
-      <canvas ref={canvas} width={SCREEN.width} height={SCREEN.height} aria-label="The radio's screen" />
+    <div className={`sim-radio ${profile.kind}`}>
+      <canvas
+        ref={canvas}
+        width={profile.screen.width}
+        height={profile.screen.height}
+        aria-label="The radio's screen"
+      />
       {problem && <span className="sim-radio-problem">{problem}</span>}
     </div>
   );

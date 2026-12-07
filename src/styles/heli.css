@@ -142,6 +142,46 @@
   }
 }
 
+/* The heli flown on a sortie: its photo on its colour's glow, as on its data plate, its name under it. */
+.sortie-heli {
+  display: grid;
+  overflow: hidden;
+  padding: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.sortie-heli-photo {
+  position: relative;
+  min-height: 170px;
+  background:
+    radial-gradient(70% 80% at 50% 50%, color-mix(in srgb, var(--hue) 40%, transparent), transparent 70%), #05070b;
+  display: grid;
+  place-items: center;
+  font-size: 4rem;
+}
+
+.sortie-heli-photo img {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.7));
+}
+
+.sortie-heli-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-weight: 600;
+}
+
+.sortie-heli:hover .sortie-heli-name {
+  color: var(--accent);
+}
+
 .sortie-notes {
   font-size: 0.9375rem;
   line-height: 1.55;

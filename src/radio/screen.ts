@@ -1,6 +1,7 @@
 import {EDGETX_WIDGETS, type Card, type CardModel, type CardOption, type CardZone, type LayoutOptions} from './card';
-import {layoutZones, mainView, TOP_BAR, topbarZones, type Rect} from './layout';
-import {SCREEN, THEME, type Radio, type WidgetOption, type WidgetRunner} from './edgetx';
+import {layoutZones, mainView, sizesOf, topbarZones, type Rect} from './layout';
+import {THEME, type Radio, type WidgetOption, type WidgetRunner} from './edgetx';
+import type {RadioProfile} from './radios';
 import {radioFile} from './widgets';
 
 /**
@@ -62,17 +63,21 @@ export function optionLines(radio: Radio, declared: WidgetOption[], values: Card
 }
 
 /** The zones of a model's screen (or its top bar) with the widget each holds. */
-export function placeScreen(model: CardModel, screen: number): {rect: Rect; zone: CardZone; id: string}[] {
+export function placeScreen(
+  model: CardModel,
+  screen: number,
+  radio?: RadioProfile,
+): {rect: Rect; zone: CardZone; id: string}[] {
   const page = model.screens[screen];
   const placed: {rect: Rect; zone: CardZone; id: string}[] = [];
   if (!page || page.options.topbar) {
-    const slots = topbarZones(model.topbarWidths);
+    const slots = topbarZones(model.topbarWidths, radio);
     for (const zone of model.topbar) {
       if (slots[zone.index]) placed.push({rect: slots[zone.index], zone, id: `top-${zone.index}`});
     }
   }
   if (page) {
-    const rects = layoutZones(page.layout, page.options);
+    const rects = layoutZones(page.layout, page.options, radio);
     for (const zone of page.zones) {
       if (rects[zone.index]) placed.push({rect: rects[zone.index], zone, id: `zone-${zone.index}`});
     }
@@ -237,7 +242,17 @@ const hex = (rgb: number) => `#${rgb.toString(16).padStart(6, '0')}`;
  * The screen around the widgets: the theme's background, the top bar with the EdgeTX button, and the sliders, trims and
  * flight mode a layout shows, as plain bars.
  */
-export function drawChrome(context: CanvasRenderingContext2D, options: LayoutOptions | null, flightMode = 'Normal') {
+export function drawChrome(
+  context: CanvasRenderingContext2D,
+  options: LayoutOptions | null,
+  flightMode = 'Normal',
+  radio?: RadioProfile,
+) {
+  const sizes = sizesOf(radio);
+  const SCREEN = sizes.screen;
+  const TOP_BAR = sizes.topBar;
+  // The TX16S's sizes below, scaled on a smaller radio as EdgeTX scales them.
+  const k = TOP_BAR / 45;
   context.save();
   context.fillStyle = hex(THEME.COLOR_THEME_SECONDARY3);
   context.fillRect(0, 0, SCREEN.width, SCREEN.height);
@@ -248,13 +263,15 @@ export function drawChrome(context: CanvasRenderingContext2D, options: LayoutOpt
     context.fillRect(0, 0, SCREEN.width, TOP_BAR);
     // The EdgeTX button, as the radio draws it: the logo in the theme's FOCUS, the top bar's height, its right side an
     // arrow's point, EDGE small over a big TX in PRIMARY2 (measured on EdgeTX 2.12's simulator).
+    context.save();
+    context.scale(k, k);
     context.fillStyle = hex(THEME.COLOR_THEME_FOCUS);
     context.beginPath();
     context.moveTo(0, 0);
     context.lineTo(36, 0);
-    context.lineTo(44.5, TOP_BAR / 2);
-    context.lineTo(36, TOP_BAR);
-    context.lineTo(0, TOP_BAR);
+    context.lineTo(44.5, 45 / 2);
+    context.lineTo(36, 45);
+    context.lineTo(0, 45);
     context.closePath();
     context.fill();
     context.fillStyle = hex(THEME.COLOR_THEME_PRIMARY2);
@@ -264,10 +281,11 @@ export function drawChrome(context: CanvasRenderingContext2D, options: LayoutOpt
     context.fillText('EDGE', 19.5, 17, 29);
     context.font = '700 25px Roboto, Arial, sans-serif';
     context.fillText('TX', 19.5, 37, 28);
+    context.restore();
     context.textAlign = 'left';
     context.textBaseline = 'middle';
   }
-  const view = mainView(shown);
+  const view = mainView(shown, radio);
   const top = shown.topbar ? TOP_BAR : 0;
   const bar = (x: number, y: number, w: number, h: number) => {
     context.fillStyle = hex(THEME.COLOR_THEME_SECONDARY2);
@@ -280,25 +298,25 @@ export function drawChrome(context: CanvasRenderingContext2D, options: LayoutOpt
   };
   const bottom = SCREEN.height;
   if (shown.sliders) {
-    bar(4, top + 10, 9, view.h + 8);
-    bar(SCREEN.width - 13, top + 10, 9, view.h + 8);
-    bar(40, bottom - 15, 150, 9);
-    bar(SCREEN.width - 190, bottom - 15, 150, 9);
+    bar(4 * k, top + 10 * k, 9 * k, view.h + 8 * k);
+    bar(SCREEN.width - 13 * k, top + 10 * k, 9 * k, view.h + 8 * k);
+    bar(40 * k, bottom - 15 * k, 150 * k, 9 * k);
+    bar(SCREEN.width - 190 * k, bottom - 15 * k, 150 * k, 9 * k);
   }
   if (shown.trims) {
-    const left = shown.sliders ? 21 : 4;
-    bar(left, top + 10, 9, view.h + 8);
-    bar(SCREEN.width - left - 9, top + 10, 9, view.h + 8);
-    const row = bottom - (shown.sliders ? 32 : 15);
-    bar(40, row, 150, 9);
-    bar(SCREEN.width - 190, row, 150, 9);
+    const left = (shown.sliders ? 21 : 4) * k;
+    bar(left, top + 10 * k, 9 * k, view.h + 8 * k);
+    bar(SCREEN.width - left - 9 * k, top + 10 * k, 9 * k, view.h + 8 * k);
+    const row = bottom - (shown.sliders ? 32 : 15) * k;
+    bar(40 * k, row, 150 * k, 9 * k);
+    bar(SCREEN.width - 190 * k, row, 150 * k, 9 * k);
   }
   if (shown.flightMode) {
     context.fillStyle = hex(THEME.COLOR_THEME_PRIMARY1);
-    context.font = '500 13px Roboto, Arial, sans-serif';
+    context.font = `500 ${Math.round(13 * k)}px Roboto, Arial, sans-serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillText(flightMode, SCREEN.width / 2, bottom - (shown.sliders ? 28 : 11));
+    context.fillText(flightMode, SCREEN.width / 2, bottom - (shown.sliders ? 28 : 11) * k);
     context.textAlign = 'left';
   }
   context.restore();

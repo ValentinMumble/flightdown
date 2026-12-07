@@ -8,7 +8,8 @@ import {cutout} from '../components/HeliPhoto';
 import {buttonPack, joinSeries, sortiePacks} from '../model/packs';
 import {formatDay, formatTimer, plural} from '../model/format';
 import {buttonOf} from '../model/telemetry';
-import {Radio, SCREEN, startLua, type RadioInputs, type WidgetOption, type WidgetRunner} from '../radio/edgetx';
+import {Radio, startLua, type RadioInputs, type WidgetOption, type WidgetRunner} from '../radio/edgetx';
+import {RADIOS, type RadioKind, type RadioProfile} from '../radio/radios';
 import {ModelTimers} from '../radio/timers';
 import {channelOutput, mixSource, outputIndex} from '../radio/mixer';
 import {describeLogic} from '../radio/logic';
@@ -18,7 +19,7 @@ import {RadioKnob} from '../components/RadioKnob';
 import {RadioStick} from '../components/RadioStick';
 import type {Card, CardModel} from '../radio/card';
 import {switchRole} from '../radio/roles';
-import {mainView, TOP_BAR} from '../radio/layout';
+import {mainView, sizesOf} from '../radio/layout';
 import {
   drawBuiltin,
   drawChrome,
@@ -48,6 +49,7 @@ import {
   sourceKey,
   guessFor,
   SIDES,
+  setRadioControls,
   BUTTONS,
   buttonValue,
   restingValue,
@@ -61,19 +63,25 @@ type Mode = 'screen' | 'widget';
 /** What the tab shows: a mode, or the model's screens with its logic or its idle ups under them. */
 type Shown = Mode | 'logic' | 'idle';
 
-/** Zones a widget can sit in on the TX16S, measured from EdgeTX: the M2 EVO's first. */
 const ALL_DECORATIONS = {topbar: true, flightMode: true, sliders: true, trims: true, mirrored: false};
-const VIEW = mainView(ALL_DECORATIONS);
-/** The main view with the top bar only, no sliders, trims or flight mode: the M2 EVO's cockpit screen. */
-const BARE = mainView({...ALL_DECORATIONS, flightMode: false, sliders: false, trims: false});
-const ZONES = [
-  {key: 'top-left', label: 'Layout 2 + 1, top left', width: VIEW.w / 2, height: Math.trunc(VIEW.h / 2)},
-  {key: 'right', label: 'Layout 2 + 1, right', width: VIEW.w / 2, height: VIEW.h},
-  {key: 'view', label: 'Whole main view', width: VIEW.w, height: VIEW.h},
-  {key: 'bare', label: 'Main view, top bar only (the cockpit)', width: BARE.w, height: BARE.h},
-  {key: 'full', label: 'Full screen', width: SCREEN.width, height: SCREEN.height},
-  {key: 'topbar', label: 'Top bar slot', width: 74, height: TOP_BAR - 6},
-];
+/** Zones a widget can sit in on the radio, measured from EdgeTX: the M2 EVO's first. */
+function zonesOf(radio: RadioProfile) {
+  const view = mainView(ALL_DECORATIONS, radio);
+  // The main view with the top bar only, no sliders, trims or flight mode: the M2 EVO's cockpit screen.
+  const bare = mainView({...ALL_DECORATIONS, flightMode: false, sliders: false, trims: false}, radio);
+  const sizes = sizesOf(radio);
+  return {
+    view,
+    zones: [
+      {key: 'top-left', label: 'Layout 2 + 1, top left', width: view.w / 2, height: Math.trunc(view.h / 2)},
+      {key: 'right', label: 'Layout 2 + 1, right', width: view.w / 2, height: view.h},
+      {key: 'view', label: 'Whole main view', width: view.w, height: view.h},
+      {key: 'bare', label: 'Main view, top bar only (the cockpit)', width: bare.w, height: bare.h},
+      {key: 'full', label: 'Full screen', width: radio.screen.width, height: radio.screen.height},
+      {key: 'topbar', label: 'Top bar slot', width: sizes.topbarSlot, height: sizes.topBar - 2 * sizes.topbarInset},
+    ],
+  };
+}
 const SPEEDS = ['1', '2', '4'];
 
 const PREFERENCES = 'flightdown.radio';
@@ -94,7 +102,16 @@ const message = (error: unknown) => String((error as Error)?.message ?? error);
  * goes on the radio, in a zone of its size, with its Lua to edit. Both read the switches set here, or a logged pack
  * replayed through them.
  */
-export default function RadioView() {
+export default function RadioView({
+  radio: profile = RADIOS.tx16s,
+  onRadio,
+}: {
+  radio?: RadioProfile;
+  onRadio?: (kind: RadioKind) => void;
+}) {
+  setRadioControls(profile);
+  const {view: VIEW, zones: ZONES} = useMemo(() => zonesOf(profile), [profile]);
+  const sizes = sizesOf(profile);
   const {doc, loadSeries} = useStore();
   const canvas = useRef<HTMLCanvasElement>(null);
   const radio = useRef<Radio | null>(null);
@@ -260,7 +277,7 @@ export default function RadioView() {
         },
         model: {name: '', bitmap: ''},
       };
-      radio.current = new Radio(canvas.current, inputs.current);
+      radio.current = new Radio(canvas.current, inputs.current, profile);
     }
     const made = radio.current;
     let current = true;
@@ -383,7 +400,7 @@ export default function RadioView() {
     try {
       const key = `edge-tx:${shown.file}`;
       const widget = lua.load(key, code);
-      const full = zone.width >= SCREEN.width;
+      const full = zone.width >= profile.screen.width;
       const rect = full
         ? {x: 0, y: 0, w: zone.width, h: zone.height}
         : {x: VIEW.x, y: VIEW.y, w: zone.width, h: zone.height};
@@ -435,7 +452,7 @@ export default function RadioView() {
       await loadPicture(model.bitmap, async () => radioFile(`IMAGES/${model.bitmap}`));
       const next: Placed[] = [];
       const readers: Record<string, string> = {};
-      for (const {rect, zone: slot, id} of placeScreen(model, screenIndex)) {
+      for (const {rect, zone: slot, id} of placeScreen(model, screenIndex, profile)) {
         const base = {id, widget: slot.widget, rect, options: slot.options};
         if (isBuiltin(slot.widget)) {
           next.push({...base, kind: 'builtin'});
@@ -500,13 +517,13 @@ export default function RadioView() {
       state.last = now;
 
       const {context} = screenRadio;
-      drawChrome(context, state.chrome);
+      drawChrome(context, state.chrome, undefined, profile);
       if (state.outline) {
         context.save();
         context.fillStyle = '#a0a0a0';
         context.font = '500 14px Roboto, Arial, sans-serif';
         context.textBaseline = 'middle';
-        context.fillText(inputs.current?.model.name ?? '', 54, TOP_BAR / 2);
+        context.fillText(inputs.current?.model.name ?? '', sizes.topbarLeft + 7, sizes.topBar / 2);
         context.restore();
       }
       for (const item of state.placed) {
@@ -731,7 +748,7 @@ export default function RadioView() {
         <div
           className={['radio-buttons', buttons.followed && 'from-pack'].filter(Boolean).join(' ')}
           role="group"
-          aria-label="6-position buttons"
+          aria-label={profile.buttons}
         >
           {showKnob && <RadioKnob name="S1" value={sourceNow('S1').value} onChange={turnKnob} />}
           {showButtons && (
@@ -771,8 +788,13 @@ export default function RadioView() {
         <div className="radio-switches left" aria-label="Left switches">
           {side.left.map(name => control(name, isUnused(name)))}
         </div>
-        <div className="radio-screen">
-          <canvas ref={canvas} width={SCREEN.width} height={SCREEN.height} aria-label="The radio's screen" />
+        <div className={`radio-screen ${profile.kind}`}>
+          <canvas
+            ref={canvas}
+            width={profile.screen.width}
+            height={profile.screen.height}
+            aria-label="The radio's screen"
+          />
           {showSticks && (
             <div className="radio-sticks">
               <RadioStick label="Left stick" across={axis('Rud')} up={axis('Thr', false)} onChange={moveStick} />
@@ -786,6 +808,14 @@ export default function RadioView() {
       </div>
 
       <div className="radio-bar">
+        {onRadio && (
+          <Segmented<RadioKind>
+            label="Radio"
+            value={profile.kind}
+            onChange={onRadio}
+            options={Object.values(RADIOS).map(one => ({value: one.kind, label: one.name}))}
+          />
+        )}
         <Segmented<Shown>
           label="Show"
           value={mode === 'widget' ? 'widget' : logic ? 'logic' : idle ? 'idle' : 'screen'}

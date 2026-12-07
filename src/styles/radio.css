@@ -242,11 +242,16 @@
   color: var(--muted);
 }
 
+/* The GX10's 2.8" screen beside the TX16S's 4.3": drawn at its size against it. */
+.radio-screen.gx10 canvas {
+  max-width: 65%;
+  margin: 0 auto;
+}
+
 .radio-screen canvas {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 480 / 272;
   image-rendering: pixelated;
   border-radius: 12px;
   border: 6px solid #050607;

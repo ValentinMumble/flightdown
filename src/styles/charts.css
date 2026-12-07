@@ -167,6 +167,7 @@
 
 .heli-band .heli-photo.cut,
 .data-plate-photo .heli-photo.cut,
+.sortie-heli-photo .heli-photo.cut,
 .flight-line-photo .heli-photo.cut {
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
 }
@@ -189,6 +190,7 @@
 
 .heli-band:has(.plain),
 .data-plate-photo:has(.plain),
+.sortie-heli-photo:has(.plain),
 .flight-line-photo:has(.plain),
 .gone-thumb:has(.plain) {
   background: radial-gradient(90% 90% at 50% 45%, #ffffff, #d9e0e8);
