@@ -38,8 +38,8 @@ export interface StandInTuning {
 
 /**
  * Tuned by replaying every 2026 log on the physics fitted to each heli's calibration flights (the FBL answering the
- * stick in a straight line: an expo scored worse). On 2 Dec 2026, 31 of the M2 EVO's 32 packs fly to the end (none
- * crashed for real), 249 of their 274 turns made; the K110S's sim crashes all come within 3 s of a real one, once the
+ * stick in a straight line: an expo scored worse). On 7 Dec 2026, 35 of the M2 EVO's 36 packs fly to the end (none
+ * crashed for real), 297.5 of their 330.5 turns made; the K110S's sim crashes all come within 3 s of a real one, once the
  * stand-in lets go before them (`LET_CRASH`). `npm run replay` scores it again on every log.
  */
 export const STAND_IN: StandInTuning = {
@@ -216,8 +216,11 @@ export class FlipGuide {
     this.wanted = Math.min(goal, this.wanted + share * now.rate * dt);
     if (this.doneAt === null && this.turned >= goal - LET_GO) this.doneAt = second;
     if (this.doneAt !== null) {
-      // Done: the stand-in takes it from a moment after, to level it.
-      return {controls: {...controls, [now.axis]: 0}, manoeuvre: second - this.doneAt < 0.2};
+      // Done: the stand-in takes it from a moment after, to level it. Done before the real heli was (its stick still on),
+      // the log's other cyclic axis is still the pilot's touch on that flip: held too, it would roll the sim heli over.
+      const other = now.axis === 'pitch' ? 'roll' : 'pitch';
+      const held = second <= now.to ? {[other]: 0} : {};
+      return {controls: {...controls, ...held, [now.axis]: 0}, manoeuvre: second - this.doneAt < 0.2};
     }
     // The real heli's turn at this moment: its stick, at its own rate, and a correction for how far behind or ahead the
     // sim heli is, so it goes round in step (the log's collective then lands at the same point of the flip).
