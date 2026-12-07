@@ -90,8 +90,8 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
 - **Hangar:** the flight line and the helis that left (stamped sold or lost), the radio (and whether its clock runs an hour ahead, as it keeps summer time) and other gear (a tab), packs and their
   cycles (the kinds whose every pack died in a Dead section under them; each pack numbered for good, with its button and the day it died: a new pack can take a dead one's button,
   the dead one keeps its logs and charts; a pack moved to another button keeps its logs on the old one), their health over
-  time under them, heli by heli, a card a pack (fresh, tiring, worn or dead; its resistance a cell flight by flight
-  against the tiring and worn lines, the flights left before it is worn, its mAh a flight and lowest cell first to
+  time under them, heli by heli, a card a pack (fresh, tiring, worn or dead; its resistance a cell flight by flight,
+  every card on one scale, against amber tiring and red worn bands, the flights left before it is worn, its mAh a flight and lowest cell first to
   latest), notes. Helis and packs keep the day they were bought, helis and radios
   their price, helis their class, rotor size and weight (under the maker and model). Each heli has a data plate page (its personal bests: in a pack the longest in the air, inverted, flips, flip chain and current; in a day the most
   airtime and packs; in a row the clean packs and flying days; each part's time since it last broke there, against how long it

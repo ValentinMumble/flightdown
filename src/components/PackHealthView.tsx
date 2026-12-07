@@ -18,7 +18,7 @@ function HeliPacks({heli}: {heli: Heli}) {
         <Panel
           className="span-12"
           label="Each pack"
-          note="Its resistance a cell, flight by flight: it climbs as a pack ages, 1.5× its first is tiring, 2× worn"
+          note="Its resistance a cell, flight by flight, every pack on one scale: it climbs as a pack ages. 1.5× its first or the freshest pack's is tiring (amber), 2× worn (red)"
         >
           <PackCards sorties={sorties} />
         </Panel>

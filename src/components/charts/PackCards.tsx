@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import type {Sortie} from '../../types';
 import {useStore} from '../../data/store';
 import {packRecords} from '../../model/packs';
@@ -31,8 +31,15 @@ function span(values: number[], shown: (value: number) => string) {
   return `${shown(values[0])} → ${shown(values[values.length - 1])}`;
 }
 
-/** One pack: its state, its resistance a flight against the tiring and worn lines, and how it is going. */
-function PackCard({health, freshest}: {health: PackHealth; freshest: number}) {
+/** Where a reading sits against a pack's base: fresh, tiring (1.5×) or worn (2×), and the colour that says it. */
+const zoneOf = (value: number, base: number) => (value >= 2 * base ? 'worn' : value >= 1.5 * base ? 'tiring' : 'fresh');
+const ZONE_INK = {fresh: 'var(--accent)', tiring: 'var(--caution)', worn: 'var(--warning)'};
+
+/**
+ * One pack: its state, its resistance a flight against the tiring and worn bands, and how it is going. `top` is the
+ * scale every card of the heli shares, so a high pack sits visibly higher than a fresh one.
+ */
+function PackCard({health, freshest, top}: {health: PackHealth; freshest: number; top: number}) {
   const ink = useChartInk();
   const {record, trend, flightsLeft} = health;
   const {first, latest, readings} = record;
@@ -49,7 +56,8 @@ function PackCard({health, freshest}: {health: PackHealth; freshest: number}) {
           ? 'tiring'
           : 'fresh';
   const data = readings.map((value, index) => ({flight: index + 1, value}));
-  const top = first ? Math.max(2.1 * first, ...readings) : 0;
+  // The bands start from what the state is judged against: its first reading, or the freshest live pack's if lower.
+  const base = first ? (againstFreshest !== null ? Math.min(first, freshest) : first) : 0;
 
   return (
     <article className={`card health-card ${record.pack.dead ? 'dead' : ''}`}>
@@ -77,27 +85,44 @@ function PackCard({health, freshest}: {health: PackHealth; freshest: number}) {
             aria-label={`${record.label}: ${readings.map(value => Math.round(value)).join(', ')} mΩ a cell, flight by flight`}
           >
             <ResponsiveContainer>
-              <LineChart data={data} margin={{top: 6, right: 4, bottom: 0, left: 4}}>
-                <CartesianGrid vertical={false} stroke={ink.grid} />
+              <LineChart data={data} margin={{top: 4, right: 4, bottom: 4, left: 4}}>
                 <XAxis dataKey="flight" type="number" domain={[1, Math.max(2, data.length)]} hide />
-                <YAxis domain={[0, top]} hide />
-                {first && (
-                  <ReferenceLine
-                    y={first * 1.5}
-                    stroke="var(--caution)"
-                    strokeDasharray="3 3"
-                    strokeOpacity={0.7}
-                    label={{value: 'tiring', position: 'insideTopLeft', fontSize: 10, fill: ink.axis}}
-                  />
-                )}
-                {first && (
-                  <ReferenceLine
-                    y={first * 2}
-                    stroke="var(--warning)"
-                    strokeDasharray="3 3"
-                    strokeOpacity={0.7}
-                    label={{value: 'worn', position: 'insideTopLeft', fontSize: 10, fill: ink.axis}}
-                  />
+                <YAxis domain={[0, top]} hide allowDataOverflow />
+                {base > 0 && (
+                  <>
+                    <ReferenceArea
+                      y1={1.5 * base}
+                      y2={2 * base}
+                      fill="var(--caution)"
+                      fillOpacity={0.1}
+                      stroke="none"
+                    />
+                    <ReferenceArea y1={2 * base} y2={top} fill="var(--warning)" fillOpacity={0.12} stroke="none" />
+                    <ReferenceLine
+                      y={1.5 * base}
+                      stroke="var(--caution)"
+                      strokeDasharray="3 3"
+                      strokeOpacity={0.8}
+                      label={{
+                        value: `tiring ${formatNumber(1.5 * base, 0)}`,
+                        position: 'insideBottomRight',
+                        fontSize: 10,
+                        fill: ink.muted,
+                      }}
+                    />
+                    <ReferenceLine
+                      y={2 * base}
+                      stroke="var(--warning)"
+                      strokeDasharray="3 3"
+                      strokeOpacity={0.8}
+                      label={{
+                        value: `worn ${formatNumber(2 * base, 0)}`,
+                        position: 'insideBottomRight',
+                        fontSize: 10,
+                        fill: ink.muted,
+                      }}
+                    />
+                  </>
                 )}
                 <Tooltip
                   cursor={{stroke: ink.axis}}
@@ -117,11 +142,21 @@ function PackCard({health, freshest}: {health: PackHealth; freshest: number}) {
                 />
                 <Line
                   dataKey="value"
-                  stroke="var(--accent)"
-                  strokeOpacity={record.pack.dead ? 0.4 : 1}
+                  stroke={ink.label}
+                  strokeOpacity={record.pack.dead ? 0.4 : 0.7}
                   strokeWidth={2}
-                  dot={{r: 3, fill: 'var(--accent)', stroke: ink.surface, strokeWidth: 2}}
-                  activeDot={{r: 5}}
+                  dot={({cx, cy, payload, index}) => (
+                    <circle
+                      key={index}
+                      cx={cx}
+                      cy={cy}
+                      r={index === data.length - 1 ? 5 : 3.5}
+                      fill={ZONE_INK[zoneOf((payload as {value: number}).value, base)]}
+                      stroke={ink.surface}
+                      strokeWidth={2}
+                    />
+                  )}
+                  activeDot={{r: 6}}
                   isAnimationActive={false}
                 />
               </LineChart>
@@ -161,7 +196,8 @@ function PackCard({health, freshest}: {health: PackHealth; freshest: number}) {
 
 /**
  * Each pack's health as its own card (small multiples, so packs never tangle on one chart): its state in words, its
- * resistance a cell flight by flight against the lines where it is tiring (1.5× its first) and worn (2×), the flights
+ * resistance a cell flight by flight on one scale for all, against the bands where it is tiring (1.5× its first or the
+ * freshest pack's, whichever is lower) and worn (2×), each dot in its band's colour, the flights
  * left at its trend, and its mAh a flight and lowest cell from first to latest. The live packs first, the dead after.
  */
 export function PackCards({sorties}: {sorties: Sortie[]}) {
@@ -184,6 +220,9 @@ export function PackCards({sorties}: {sorties: Sortie[]}) {
   const freshest = Math.min(
     ...rows.filter(row => !row.record.pack.dead && row.record.latest).map(row => row.record.latest!),
   );
+  // One scale for every card: the highest reading, with room above the freshest pack's worn line.
+  const readings = rows.flatMap(row => row.record.readings);
+  const top = 1.08 * Math.max(...readings, Number.isFinite(freshest) ? 2.2 * freshest : 0, 1);
   return (
     <div className="health-cards">
       {rows.map(health => (
@@ -191,6 +230,7 @@ export function PackCards({sorties}: {sorties: Sortie[]}) {
           key={`${health.record.battery.id}#${health.record.pack.number}`}
           health={health}
           freshest={freshest}
+          top={top}
         />
       ))}
     </div>
