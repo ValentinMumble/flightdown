@@ -22,7 +22,7 @@ export interface RadioState {
   ele: number;
   rud: number;
   thr: number;
-  /** Armed (SA down), and throttle hold off (SF up): the motor runs with both. */
+  /** Armed (SF down), and throttle hold off (SB up): the motor runs with both (the GX10's switches, gx10_switches.py). */
   armed: boolean;
   motor: boolean;
   /** 1 to 3, on SE (up, middle, down). */
@@ -45,10 +45,10 @@ export function radioSource(state: RadioState, name: string): number {
       return Math.round(state.rud * FULL);
     case 'Thr':
       return Math.round(state.thr * FULL);
-    // Armed: SA down (the M2 EVO's since 12 Nov 2026, the K110S's from the start).
-    case 'SA':
-      return state.armed ? DOWN : UP;
+    // Armed: SF down (SA down on the TX16S).
     case 'SF':
+      return state.armed ? DOWN : UP;
+    case 'SB':
       return state.motor ? UP : DOWN;
     case 'SE':
       return state.idleUp === 1 ? UP : state.idleUp === 2 ? MIDDLE : DOWN;

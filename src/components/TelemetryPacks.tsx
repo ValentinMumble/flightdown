@@ -356,6 +356,7 @@ export function TelemetryPacks({
             series={series}
             mAh={used}
             pack={flightPack}
+            start={flight.start}
             packs={named ? [] : packs}
             ohms={ohms}
             wear={wear}

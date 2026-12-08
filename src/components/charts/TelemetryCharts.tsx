@@ -67,6 +67,7 @@ export function TelemetryCharts({
   series,
   mAh,
   pack,
+  start,
   packs = [],
   summary,
   details,
@@ -79,6 +80,8 @@ export function TelemetryCharts({
   /** The mAh the pack used, for the notes. */
   mAh?: number;
   pack?: {cells?: number; capacity?: number};
+  /** When the log started (ISO, radio time): which radio's switches it kept. */
+  start?: string;
   /** Every pack size the heli flies (mAh). */
   packs?: number[];
   /** The pack's figures, under the lanes. */
@@ -165,8 +168,8 @@ export function TelemetryCharts({
   // Each turn over (flips and rolls, or half of one): a band across every lane, its way marked on the top one.
   const turns = useMemo(() => turnOvers(series), [series]);
   const flipWords = useMemo(() => describeFlips(flipCounts(series)), [series]);
-  // A calibration flight's marks (SB held down): a band across every lane, its number on the top one.
-  const marks = useMemo(() => switchMarks(series), [series]);
+  // A calibration flight's marks (SB held down, SD on the GX10): a band across every lane, its number on the top one.
+  const marks = useMemo(() => switchMarks(series, start), [series, start]);
 
   const channels = ORDER.filter(channel => shown.channels[channel]?.length);
   return (

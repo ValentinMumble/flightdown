@@ -1,11 +1,21 @@
 import {useMemo} from 'react';
-import {CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceArea,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type {Sortie} from '../../types';
 import type {PackLog} from '../../model/packs';
 import {useStore} from '../../data/store';
 import {buttonBattery, packLabel, sortiePacks} from '../../model/packs';
 import {formatDay, formatNumber, fromDay, pad} from '../../model/format';
-import {useChartInk, useSeriesColor} from '../colors';
+import {useChartInk} from '../colors';
 
 /** Packs flown before they were given buttons: one grey series, the packs when younger. */
 const BEFORE = 'Before buttons';
@@ -72,15 +82,15 @@ export function PackResistance({sorties}: {sorties: Sortie[]}) {
 }
 
 /**
- * A measure of each pack over time, a line a pack named by its 6-position button (the packs before buttons grey, a dead
- * one faded), and its first and latest under the chart: its resistance (a cell's share), the mAh a flight took, or its
- * lowest cell under load.
+ * A measure of each pack over time, a chart a pack (small multiples, all on one scale) named by its 6-position button
+ * (the packs before buttons grey, a dead one faded), its latest and change since its first on top: its resistance (a
+ * cell's share, with the tiring and worn bands from its first or the freshest live pack's, as the Hangar's cards), the
+ * mAh a flight took, or its lowest cell under load.
  */
 export function PackOverTime({sorties, measure}: {sorties: Sortie[]; measure: PackMeasure}) {
   const shown = MEASURES[measure];
   const {doc} = useStore();
   const ink = useChartInk();
-  const color = useSeriesColor();
 
   const packs = useMemo(() => {
     const byName = new Map<string, Reading[]>();
@@ -111,104 +121,146 @@ export function PackOverTime({sorties, measure}: {sorties: Sortie[]; measure: Pa
   }, [sorties, doc.batteries, shown]);
 
   if (!packs.length) return <div className="muted">{shown.empty}</div>;
-  // A colour a named pack, in a fixed order; the packs before buttons grey.
-  const colorOf = (name: string) => (name === BEFORE ? color(-1) : color(packs.findIndex(pack => pack.name === name)));
   const first = (readings: Reading[]) => readings[0].value;
   const latest = (readings: Reading[]) => readings[readings.length - 1].value;
+  // The freshest live pack's latest resistance: the bands of a live pack start from it when its own first is higher.
+  const live = packs.filter(pack => !pack.dead && pack.name !== BEFORE);
+  const freshest = live.length ? Math.min(...live.map(pack => latest(pack.readings))) : Infinity;
+  const banded = measure === 'resistance';
+  const baseOf = (pack: (typeof packs)[number]) =>
+    !banded || pack.name === BEFORE
+      ? 0
+      : pack.dead || !Number.isFinite(freshest)
+        ? first(pack.readings)
+        : Math.min(first(pack.readings), freshest);
+  // One scale for every pack, so a high one sits visibly higher.
+  const values = packs.flatMap(pack => pack.readings.map(reading => reading.value));
+  const highest = Math.max(...values, banded && Number.isFinite(freshest) ? 2.2 * freshest : 0);
+  const lowest = Math.min(...values);
+  const domain: [number, number] =
+    shown.domain[0] === 0
+      ? [0, highest * 1.08]
+      : [lowest - (highest - lowest) * 0.1, highest + (highest - lowest) * 0.1];
 
   return (
-    <>
-      <div className="chart">
-        <ResponsiveContainer>
-          <LineChart margin={{top: 10, right: 16, bottom: 0, left: -10}}>
-            <CartesianGrid vertical={false} stroke={ink.grid} />
-            <XAxis
-              dataKey="time"
-              type="number"
-              domain={['dataMin', 'dataMax']}
-              scale="time"
-              tickFormatter={(time: number) => formatDay(dayOf(time), {weekday: false})}
-              tickLine={false}
-              axisLine={{stroke: ink.axis}}
-              minTickGap={40}
-              allowDuplicatedCategory={false}
-            />
-            <YAxis
-              dataKey="value"
-              domain={shown.domain}
-              tickFormatter={shown.axis}
-              tickLine={false}
-              axisLine={false}
-              width={58}
-            />
-            <Tooltip
-              cursor={{stroke: ink.axis}}
-              content={({active, payload}) => {
-                const entry = payload?.[0];
-                const reading = entry?.payload as Reading | undefined;
-                if (!active || !entry || !reading) return null;
-                return (
-                  <div className="tooltip">
-                    <div className="tooltip-title">{formatDay(reading.day, {year: true})}</div>
-                    <div className="tooltip-row">
-                      <span>
-                        <i style={{background: String(entry.color)}} />
-                        {entry.name}
-                      </span>
-                      <b>{shown.shown(reading.value)}</b>
-                    </div>
-                  </div>
-                );
-              }}
-            />
-            {packs.map(pack => (
-              <Line
-                key={pack.name}
-                name={pack.name}
-                data={pack.readings}
-                dataKey="value"
-                stroke={colorOf(pack.name)}
-                strokeOpacity={pack.dead ? 0.4 : 1}
-                strokeWidth={2}
-                dot={{
-                  r: 4,
-                  fill: colorOf(pack.name),
-                  fillOpacity: pack.dead ? 0.4 : 1,
-                  stroke: ink.surface,
-                  strokeWidth: 2,
-                }}
-                activeDot={{r: 5}}
-                isAnimationActive={false}
-              />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-      <div className="spot-table" style={{marginTop: 12}}>
-        <div className="spot-row head">
-          <span>Pack</span>
-          <span>First</span>
-          <span>Latest</span>
-          <span>Change</span>
-        </div>
-        {packs.map(pack => (
-          <div key={pack.name} className="spot-row">
-            <span className="name with-dot">
-              <i className="dot" style={{background: colorOf(pack.name)}} />
-              <span className="name-main">{pack.name}</span>
-              <small className="name-note">
-                {pack.readings.length} {pack.readings.length === 1 ? 'flight' : 'flights'}
-                {pack.dead && ` · dead ${formatDay(pack.dead, {weekday: false})}`}
-              </small>
-            </span>
-            <span>{shown.shown(first(pack.readings))}</span>
-            <span>{shown.shown(latest(pack.readings))}</span>
-            <span>
-              {pack.readings.length > 1 ? `×${formatNumber(latest(pack.readings) / first(pack.readings), 1)}` : '–'}
-            </span>
-          </div>
-        ))}
-      </div>
-    </>
+    <div className="pack-tiles">
+      {packs.map(pack => {
+        const base = baseOf(pack);
+        const ink3 = (value: number) =>
+          base > 0 && value >= 2 * base
+            ? 'var(--warning)'
+            : base > 0 && value >= 1.5 * base
+              ? 'var(--caution)'
+              : 'var(--accent)';
+        const times = pack.readings.map(reading => reading.time);
+        const day = 24 * 3600 * 1000;
+        const span: [number, number] =
+          times.length > 1 ? [times[0], times[times.length - 1]] : [times[0] - day, times[0] + day];
+        const change = pack.readings.length > 1 ? latest(pack.readings) / first(pack.readings) : null;
+        return (
+          <section key={pack.name} className={`card pack-tile ${pack.dead ? 'dead' : ''}`}>
+            <header className="pack-tile-head">
+              <span className="pack-tile-name">{pack.name}</span>
+              <span className="pack-tile-value tabular">
+                <b>{shown.shown(latest(pack.readings))}</b>
+                {change !== null && <span className="muted"> ×{formatNumber(change, 1)}</span>}
+              </span>
+            </header>
+            <div className="pack-tile-sub muted">
+              {pack.readings.length} {pack.readings.length === 1 ? 'flight' : 'flights'} · first{' '}
+              {shown.shown(first(pack.readings))}
+              {pack.dead && ` · dead ${formatDay(pack.dead, {weekday: false})}`}
+            </div>
+            <div
+              className="pack-tile-chart"
+              role="img"
+              aria-label={`${pack.name}: ${pack.readings.map(reading => shown.shown(reading.value)).join(', ')}`}
+            >
+              <ResponsiveContainer>
+                <LineChart data={pack.readings} margin={{top: 6, right: 10, bottom: 0, left: 0}}>
+                  <CartesianGrid vertical={false} stroke={ink.grid} />
+                  <XAxis
+                    dataKey="time"
+                    type="number"
+                    domain={span}
+                    scale="time"
+                    tickFormatter={(time: number) => formatDay(dayOf(time), {weekday: false})}
+                    tickLine={false}
+                    axisLine={{stroke: ink.axis}}
+                    tick={{fontSize: 10, fill: ink.muted}}
+                    minTickGap={30}
+                    height={20}
+                  />
+                  <YAxis
+                    domain={domain}
+                    allowDataOverflow
+                    tickFormatter={shown.axis}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{fontSize: 10, fill: ink.muted}}
+                    width={50}
+                  />
+                  {base > 0 && (
+                    <>
+                      <ReferenceArea
+                        y1={1.5 * base}
+                        y2={2 * base}
+                        fill="var(--caution)"
+                        fillOpacity={0.1}
+                        stroke="none"
+                      />
+                      <ReferenceArea
+                        y1={2 * base}
+                        y2={domain[1]}
+                        fill="var(--warning)"
+                        fillOpacity={0.12}
+                        stroke="none"
+                      />
+                      <ReferenceLine y={1.5 * base} stroke="var(--caution)" strokeDasharray="3 3" strokeOpacity={0.8} />
+                      <ReferenceLine y={2 * base} stroke="var(--warning)" strokeDasharray="3 3" strokeOpacity={0.8} />
+                    </>
+                  )}
+                  <Tooltip
+                    cursor={{stroke: ink.axis}}
+                    content={({active, payload}) => {
+                      const reading = payload?.[0]?.payload as Reading | undefined;
+                      if (!active || !reading) return null;
+                      return (
+                        <div className="tooltip">
+                          <div className="tooltip-title">{formatDay(reading.day, {year: true})}</div>
+                          <div className="tooltip-row">
+                            <span>{pack.name}</span>
+                            <b>{shown.shown(reading.value)}</b>
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Line
+                    dataKey="value"
+                    stroke={pack.name === BEFORE ? ink.muted : ink.label}
+                    strokeOpacity={pack.dead ? 0.4 : 0.7}
+                    strokeWidth={2}
+                    dot={({cx, cy, payload, index}) => (
+                      <circle
+                        key={index}
+                        cx={cx}
+                        cy={cy}
+                        r={index === pack.readings.length - 1 ? 5 : 3.5}
+                        fill={pack.name === BEFORE ? ink.muted : ink3((payload as Reading).value)}
+                        stroke={ink.surface}
+                        strokeWidth={2}
+                      />
+                    )}
+                    activeDot={{r: 6}}
+                    isAnimationActive={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }

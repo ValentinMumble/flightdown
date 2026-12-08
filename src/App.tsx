@@ -37,10 +37,10 @@ const Sim = lazy(async () => ({default: (await import('./pages/Sim')).Sim}));
 const TABS = [
   {to: '/', label: 'Cockpit', icon: Gauge},
   {to: '/sorties', label: 'Sorties', icon: BookOpen},
-  {to: '/radio', label: 'Radio', icon: RadioTower},
   {to: '/hangar', label: 'Hangar', icon: Warehouse},
   {to: '/stats', label: 'Debrief', icon: Radar},
   {to: '/spots', label: 'Spots', icon: MapPin},
+  {to: '/radio', label: 'Radio', icon: RadioTower},
   {to: '/sim', label: 'Sim', icon: Gamepad2},
 ];
 

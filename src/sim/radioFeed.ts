@@ -125,9 +125,10 @@ export function simSource(
       return toRadio(feed.controls.yaw);
     case 'thr':
       return toRadio(feed.controls.collective);
-    case 'sa':
-      return feed.controls.armed === false ? UP : DOWN;
+    // Arming on SF, hold on SB: the GX10's switches (gx10_switches.py in edge-tx).
     case 'sf':
+      return feed.controls.armed === false ? UP : DOWN;
+    case 'sb':
       return (feed.controls.throttleOn ?? feed.motor) ? UP : DOWN;
     case 'se':
       return feed.idleUp === 1 ? UP : feed.idleUp === 2 ? MIDDLE : DOWN;
@@ -137,7 +138,7 @@ export function simSource(
       return feed.controls.level ? DOWN : UP;
     case 'sg':
       return isLowered(feed.controls.rates) ? UP : DOWN;
-    case 'sb':
+    case 'sa':
     case 'sd':
       return UP;
     case '6pos':

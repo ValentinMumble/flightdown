@@ -1,4 +1,4 @@
-import {useMemo} from 'react';
+import {Fragment, useMemo} from 'react';
 import type {Sortie} from '../types';
 import {Link} from 'react-router';
 import {ChevronRight} from 'lucide-react';
@@ -12,7 +12,7 @@ import {FlyingWeather} from '../components/FlyingWeather';
 import {LastSession} from '../components/LastSession';
 import {RadioChanges} from '../components/RadioChanges';
 import {useSeriesColor} from '../components/colors';
-import {ago, formatAirtime, formatDay, formatMonth, formatNumber, formatRate, plural} from '../model/format';
+import {ago, formatAirtime, formatDay, formatMonth, formatNumber, formatRate, plural, today} from '../model/format';
 import {daysSinceCrash, groupBy, monthOf, packsSinceCrash, sortSorties, streaks, totals} from '../model/stats';
 import {SHOW_SPARES, spareStock} from '../model/parts';
 import {nextPacks, packRecords, packWear, STORAGE_DAYS} from '../model/packs';
@@ -193,8 +193,14 @@ export function Home() {
                     <h3>{formatMonth(group.month, true)}</h3>
                   </div>
                   <div className="strip-board">
-                    {group.sorties.map(sortie => (
-                      <FlightStrip key={sortie.id} sortie={sortie} large inMonth />
+                    {group.sorties.map((sortie, index) => (
+                      <Fragment key={sortie.id}>
+                        <FlightStrip sortie={sortie} large inMonth />
+                        {/* A small gap after today's sorties, before the older ones. */}
+                        {sortie.date === today() &&
+                          group.sorties[index + 1] &&
+                          group.sorties[index + 1].date !== today() && <div className="today-gap" aria-hidden />}
+                      </Fragment>
                     ))}
                   </div>
                 </section>

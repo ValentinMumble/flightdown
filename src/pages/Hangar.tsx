@@ -117,9 +117,10 @@ function Gear() {
       {doc.gear.length ? (
         <div className="grid grid-auto">
           {[...doc.gear]
+            // The latest bought first; gear with no date last, by name.
             .sort(
               (left, right) =>
-                Number(Boolean(left.gone)) - Number(Boolean(right.gone)) || left.name.localeCompare(right.name),
+                (right.since ?? '').localeCompare(left.since ?? '') || left.name.localeCompare(right.name),
             )
             .map(item => {
               const Icon = GEAR_ICONS[item.category] ?? Cable;

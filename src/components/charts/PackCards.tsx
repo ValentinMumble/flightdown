@@ -1,5 +1,15 @@
 import {useMemo} from 'react';
-import {Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceArea,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type {Sortie} from '../../types';
 import {useStore} from '../../data/store';
 import {packRecords} from '../../model/packs';
@@ -85,9 +95,28 @@ function PackCard({health, freshest, top}: {health: PackHealth; freshest: number
             aria-label={`${record.label}: ${readings.map(value => Math.round(value)).join(', ')} mΩ a cell, flight by flight`}
           >
             <ResponsiveContainer>
-              <LineChart data={data} margin={{top: 4, right: 4, bottom: 4, left: 4}}>
-                <XAxis dataKey="flight" type="number" domain={[1, Math.max(2, data.length)]} hide />
-                <YAxis domain={[0, top]} hide allowDataOverflow />
+              <LineChart data={data} margin={{top: 6, right: 8, bottom: 0, left: 0}}>
+                <CartesianGrid vertical={false} stroke={ink.grid} />
+                <XAxis
+                  dataKey="flight"
+                  type="number"
+                  domain={[1, Math.max(2, data.length)]}
+                  allowDecimals={false}
+                  tickLine={false}
+                  axisLine={{stroke: ink.axis}}
+                  tick={{fontSize: 10, fill: ink.muted}}
+                  tickFormatter={(flight: number) => `#${flight}`}
+                  height={18}
+                />
+                <YAxis
+                  domain={[0, top]}
+                  allowDataOverflow
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{fontSize: 10, fill: ink.muted}}
+                  tickFormatter={(value: number) => String(Math.round(value))}
+                  width={28}
+                />
                 {base > 0 && (
                   <>
                     <ReferenceArea

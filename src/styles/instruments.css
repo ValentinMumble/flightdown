@@ -418,7 +418,7 @@
 
 .pack-bar-row {
   display: grid;
-  grid-template-columns: minmax(84px, max-content) 1fr 3.2em;
+  grid-template-columns: minmax(84px, max-content) 1fr 3.2em 5.2em;
   align-items: center;
   gap: 10px;
   font-size: 0.8125rem;
@@ -453,6 +453,20 @@
 .pack-bar-time {
   text-align: right;
   color: var(--ink);
+}
+
+.pack-bar-left {
+  text-align: right;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pack-bar-left.caution {
+  color: var(--caution);
+}
+
+.pack-bar-left.critical {
+  color: var(--warning);
 }
 
 .inverted-ring {
@@ -542,6 +556,11 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Between today's sorties and the older ones. */
+.today-gap {
+  height: 14px;
 }
 
 .flight-strip {
@@ -1243,11 +1262,57 @@
   text-decoration-color: currentColor;
 }
 
+/* A measure of each pack over time on the Stats page: a chart a pack, all on one scale. */
+.pack-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.pack-tile {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+}
+
+.pack-tile.dead {
+  opacity: 0.6;
+}
+
+.pack-tile-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pack-tile-name {
+  font-weight: 600;
+}
+
+.pack-tile-value {
+  font-size: 0.8125rem;
+}
+
+.pack-tile-value b {
+  font-family: var(--display);
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.pack-tile-sub {
+  font-size: 0.75rem;
+}
+
+.pack-tile-chart {
+  height: 180px;
+}
+
 /* Pack health, a card a pack (small multiples): its state, its resistance a flight against the tiring and worn lines,
    and its figures. */
 .health-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 12px;
 }
 
@@ -1291,7 +1356,7 @@
 }
 
 .health-card-chart {
-  height: 112px;
+  height: 190px;
 }
 
 .health-card-empty {

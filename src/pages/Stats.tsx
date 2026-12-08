@@ -334,14 +334,10 @@ export function Stats() {
             <Panel
               id="resistance"
               label="Pack resistance"
-              note="Each pack by its button, a cell's share: it climbs as a pack ages, and twice its first reading is worn"
-              className="span-8"
+              note="A chart a pack by its button, a cell's share, all on one scale: it climbs as a pack ages. 1.5× its first or the freshest pack's is tiring (amber), 2× worn (red)"
+              className="span-12"
             >
               <PackResistance sorties={sorties} />
-            </Panel>
-
-            <Panel id="flips" label="Flips and rolls" note="Whole turns, read from the radio's logs" className="span-4">
-              <FlipTotals sorties={sorties} />
             </Panel>
 
             <Panel
@@ -351,6 +347,10 @@ export function Stats() {
               className="span-8"
             >
               <StickWork flown={flown} />
+            </Panel>
+
+            <Panel id="flips" label="Flips and rolls" note="Whole turns, read from the radio's logs" className="span-4">
+              <FlipTotals sorties={sorties} />
             </Panel>
 
             <Panel
@@ -365,7 +365,7 @@ export function Stats() {
               id="health"
               label="Pack health"
               note="Each pack's resistance from its first flight to its latest, its trend, and the flights left before it is worn at that rate"
-              className="span-12"
+              className="span-8"
             >
               <PackHealth sorties={sorties} />
             </Panel>

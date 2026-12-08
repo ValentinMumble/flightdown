@@ -34,9 +34,9 @@ const model = {
   mixes: [
     mix(0, 'I0'),
     mix(1, 'I1'),
-    // The motor: 60 % throttle (MAX at 20 %), cut to -100 % in hold (SF down).
+    // The motor: 60 % throttle (MAX at 20 %), cut to -100 % in hold (SB down, the GX10's).
     mix(2, 'MAX', 20),
-    {...mix(2, 'MAX', -100, 'SF2'), how: 'REPL'},
+    {...mix(2, 'MAX', -100, 'SB2'), how: 'REPL'},
     mix(3, 'I3'),
     mix(5, 'I2'),
   ],
@@ -61,8 +61,8 @@ describe('the model mixer', () => {
   const mixer = new ModelMixer(model, 0.3);
 
   it('reads the switches as flown', () => {
-    expect(radioSource(state({}), 'SA')).toBe(1024);
-    expect(radioSource(state({motor: false}), 'SF')).toBe(1024);
+    expect(radioSource(state({}), 'SF')).toBe(1024);
+    expect(radioSource(state({motor: false}), 'SB')).toBe(1024);
     expect(radioSource(state({idleUp: 1}), 'SE')).toBe(-1024);
     expect(radioSource(state({practice: true}), 'SG')).toBe(-1024);
     expect(radioSource(state({ail: 0.5}), 'Ail')).toBe(512);

@@ -59,7 +59,7 @@ export const SETUP_STEPS: {stick: Stick; ask: string}[] = [
   {stick: 'pitch', ask: 'Push the right stick forward, and hold it'},
   {stick: 'yaw', ask: 'Push the left stick to the right, and hold it'},
   {stick: 'collective', ask: 'Push the left stick all the way up, and hold it'},
-  {stick: 'throttle', ask: 'Arm and take the throttle out of hold, in an idle up (SA down, SF up)'},
+  {stick: 'throttle', ask: 'Arm and take the throttle out of hold, in an idle up (SF down, SB up)'},
 ];
 
 /** Further than this from where it started, an axis has moved. */
@@ -172,7 +172,8 @@ export function connectedPads(): Gamepad[] {
 }
 
 /**
- * SA and SF as the radio sends them, when the model puts them on CH10 and CH11 (sim_switches.py in edge-tx): EdgeTX's
+ * Arming and throttle hold as the radio sends them, when the model puts them on CH10 and CH11 (sim_switches.py in
+ * edge-tx; SA and SF on the TX16S, SF and SB on the GX10): EdgeTX's
  * Classic joystick sends CH9 to CH32 as buttons, pressed above 0, so CH10 is button 1 and CH11 button 2. Null for a
  * model that does not.
  */
@@ -182,7 +183,9 @@ export function radioSwitches(
 ): {armed: boolean; throttleOn: boolean} | null {
   const sends = (channel: number, name: string) =>
     !!model?.mixes?.some(mix => mix.channel === channel && mix.name === name);
-  if (!sends(9, 'SA arm') || !sends(10, 'SF on') || pad.buttons.length < 3) return null;
+  const arms = sends(9, 'SF arm') || sends(9, 'SA arm');
+  const holds = sends(10, 'SB on') || sends(10, 'SF on');
+  if (!arms || !holds || pad.buttons.length < 3) return null;
   return {armed: !!pad.buttons[1]?.pressed, throttleOn: !!pad.buttons[2]?.pressed};
 }
 

@@ -4,14 +4,15 @@ import {formatTimer} from '../model/format';
 import {buttonBattery, packName, sortiePacks} from '../model/packs';
 import {addFlips, describeFlips} from '../model/insights';
 import {chargeFromCell} from '../model/battery';
-import type {PackNote} from '../model/cockpit';
+import {DEEP, DEEP_CAUTION, type PackNote} from '../model/cockpit';
 
 /** The time upside down, in the chart palette's violet (as the recorder's bands), apart from the air time's green. */
 export const INVERTED = '#9085e9';
 
 /**
  * A sortie's packs as their logs flew them: each one's name (from its button) and battery, its air time, the part
- * inverted, its flips and rolls, and its volts at rest once landed with the charge they mean.
+ * inverted, its flips and rolls, the charge it had left (its size less the mAh its log counted), and its volts at rest
+ * once landed with the charge they mean.
  */
 export function packTimes(sortie: Sortie, batteries: Battery[]) {
   return sortiePacks(sortie).map((pack, index) => {
@@ -23,12 +24,14 @@ export function packTimes(sortie: Sortie, batteries: Battery[]) {
     );
     const landed = pack.files.find(file => file.landedVoltage !== undefined)?.landedVoltage;
     const cells = found?.battery.cells;
+    const capacity = found?.battery.capacity;
     return {
       name: packName(pack, batteries, sortie.heliId) ?? `Pack ${index + 1}`,
       batteryId: found?.battery.id,
       flying: pack.files.reduce((sum, file) => sum + (file.flying ?? 0), 0),
       inverted: pack.files.reduce((sum, file) => sum + (file.inverted ?? 0), 0),
       flips: describeFlips(pack.files.reduce((sum, file) => addFlips(sum, file.flips), {})),
+      left: capacity && pack.mAh !== undefined ? Math.max(0, 1 - pack.mAh / capacity) : null,
       landed: landed === undefined ? null : {volts: landed, charge: cells ? chargeFromCell(landed / cells) : null},
     };
   });
@@ -53,7 +56,7 @@ export function PackLink({name, batteryId, className}: {name: string; batteryId?
 
 /**
  * A row a pack: its name, a bar as long as its time in the air against the longest (the inverted part violet at its
- * end) and that time; under it, its flips (when the sortie flew more than one pack), its volts at rest once landed
+ * end), that time and the charge it had left (amber past 80 % used, red past 85 %); under it, its flips (when the sortie flew more than one pack), its volts at rest once landed
  * and what its log says of it (`notes`, as pills).
  */
 export function PackRows({packs, notes}: {packs: PackTime[]; notes: (PackNote[] | undefined)[]}) {
@@ -81,6 +84,12 @@ export function PackRows({packs, notes}: {packs: PackTime[]; notes: (PackNote[] 
                 </span>
               </span>
               <span className="pack-bar-time tabular">{formatTimer(pack.flying)}</span>
+              <span
+                className={`pack-bar-left tabular ${pack.left === null ? '' : 1 - pack.left > DEEP ? 'critical' : 1 - pack.left > DEEP_CAUTION ? 'caution' : ''}`}
+                title="The charge it had left at landing: its size less the mAh its log counted"
+              >
+                {pack.left === null ? '' : `${Math.round(pack.left * 100)} % left`}
+              </span>
             </div>
             {(flips || pack.landed || said.length > 0) && (
               <div className="pack-row-notes">

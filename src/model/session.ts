@@ -24,11 +24,12 @@ export interface SessionEvent {
 }
 
 /**
- * The moments throttle hold went on in flight: the hold switch (SF, as the log keeps it: -1 up, 1 down) left the
+ * The moments throttle hold went on in flight: the hold switch (`switchKey`: SF on the TX16S, SB on the GX10, as the
+ * log keeps it: -1 up, 1 down) left the
  * position it runs the motor in while the pack drew IN_FLIGHT_AMPS or more, and came back to it within BACK_SECONDS.
  */
-export function holdsInFlight(series: TelemetrySeries, running: Position = 'up') {
-  const hold = series.channels.sf ?? [];
+export function holdsInFlight(series: TelemetrySeries, running: Position = 'up', switchKey = 'sf') {
+  const hold = series.channels[switchKey] ?? [];
   const current = series.channels.current ?? [];
   const runs = running === 'up' ? -1 : running === 'down' ? 1 : 0;
   // A long log is thinned by averaging samples: a switch reads where it mostly was.
@@ -48,8 +49,8 @@ export function holdsInFlight(series: TelemetrySeries, running: Position = 'up')
  * What a pack's samples tell beyond its summary: a throttle hold flipped in flight, the link lost while flying, and a
  * hard stop (a strike, likely a crash). Cell sags, deep drains and current past the rating are in the pack's notes.
  */
-export function packEvents(series: TelemetrySeries, running: Position = 'up'): SessionEvent[] {
-  const holds = holdsInFlight(series, running).map((hold): SessionEvent => ({
+export function packEvents(series: TelemetrySeries, running: Position = 'up', holdKey = 'sf'): SessionEvent[] {
+  const holds = holdsInFlight(series, running, holdKey).map((hold): SessionEvent => ({
     at: hold.at,
     text: `throttle hold at ${hold.amps.toFixed(0)} A, back on after ${Math.max(1, Math.round(hold.back))} s`,
     tone: 'warning',

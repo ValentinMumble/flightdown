@@ -50,6 +50,8 @@
 .battery-photo .heli-photo.cut,
 .spare-photo .heli-photo.cut {
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+  /* No fade in: Safari sometimes dropped a thumbnail with its shadow once the fade ended. */
+  animation: none;
 }
 
 .gear-photo:has(.plain),

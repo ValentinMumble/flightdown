@@ -120,7 +120,8 @@ describe('packDebrief', () => {
       batteries,
       [],
     );
-    expect(deep[0].notes.map(note => note.tone)).toEqual(['warning', 'warning']);
+    // Drained deep shows on the pack's row as the charge left, not as a note: the sag is the one word.
+    expect(deep[0].notes).toEqual([{tone: 'warning', text: 'sagged to 2.80 V a cell'}]);
     const fine = packDebrief(
       sortie('2026-11-13', 1, [], [log('10', {mAh: 400, minVoltage: 10.2, maxCurrent: 12, flying: 200})]),
       batteries,

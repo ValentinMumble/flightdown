@@ -24,9 +24,18 @@ describe('switchMarks', () => {
   it('reads each stretch with SB down as a mark, one still down at the end of the log included', () => {
     const time = [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2];
     const sb = [-1, 1, 1, -1, 0, 1, 1];
-    expect(switchMarks({id: 'marks', time, channels: {sb}})).toEqual([
+    expect(switchMarks({id: 'marks', time, channels: {sb}}, '2026-12-08T15:00:00')).toEqual([
       {start: 0.2, end: 0.6},
       {start: 1.0, end: 1.2},
+    ]);
+  });
+
+  it('reads SD on the GX10, where SB down is throttle hold', () => {
+    const time = [0, 0.2, 0.4];
+    const sb = [1, 1, 1];
+    const sd = [-1, 1, -1];
+    expect(switchMarks({id: 'marks', time, channels: {sb, sd}}, '2026-12-10T15:00:00')).toEqual([
+      {start: 0.2, end: 0.4},
     ]);
   });
 });

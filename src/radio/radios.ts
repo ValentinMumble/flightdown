@@ -55,12 +55,15 @@ export const RADIOS: Record<RadioKind, RadioProfile> = {
     lcdScale: 0.8,
     fonts: [13, 13, 8, 10, 19, 25, 51],
     topbarSlot: eightTenths(70),
-    // On each shoulder a button (SA, SD) and two 3-way toggles; SG and SH spring back at the back, under the index fingers.
-    sides: {left: ['SA', 'SB', 'SE', 'SG'], right: ['SD', 'SC', 'SF', 'SH']},
+    // As RadioMaster's quick start guide draws it, seen from the front: on each shoulder two 3-way toggles (SE outside,
+    // SB inside on the left; SC inside, SF outside on the right) over a button (SA, SD); SG and SH spring back at the
+    // back, under the index fingers (SG left).
+    sides: {left: ['SE', 'SB', 'SA', 'SG'], right: ['SC', 'SF', 'SD', 'SH']},
     twoPositions: ['SA', 'SD', 'SG', 'SH'],
     momentary: ['SA', 'SD', 'SG', 'SH'],
     buttons: 'SW1 to SW6',
   },
 };
 
-export const radioOf = (kind: string | undefined): RadioProfile => RADIOS[kind as RadioKind] ?? RADIOS.tx16s;
+/** A radio by its kind: the GX10 when none was picked (the TX16S flew its last on 8 Dec 2026). */
+export const radioOf = (kind: string | undefined): RadioProfile => RADIOS[kind as RadioKind] ?? RADIOS.gx10;

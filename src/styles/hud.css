@@ -786,6 +786,36 @@
   gap: 12px;
 }
 
+/* A heli's sortie in the last session: its name and crashes, its packs, then its notes. */
+.session-sortie {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bezel);
+}
+
+.session-sortie-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.session-sortie-name {
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.session-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
 .session-pack-time {
   display: block;
   color: var(--muted);

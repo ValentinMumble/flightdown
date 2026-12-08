@@ -126,9 +126,63 @@ const ROLES: Record<string, Record<string, SwitchRole>> = {
   M4: heli([55, 65, 63], [', S1 takes it down to 40%', '', '']),
 };
 
-/** A switch's role on a model, if Flightdown knows that model. */
-export const switchRole = (model: string | undefined, name: string): SwitchRole | undefined =>
-  model ? ROLES[model]?.[name] : undefined;
+/**
+ * The GX10 flies from 9 Dec 2026 (the TX16S flew its last on 8 Dec). Its models (gx10_switches.py in edge-tx) arm on SF
+ * (SA springs back there) and hold the throttle on SB, a left toggle as SF was on the TX16S; SB's middle holds too.
+ */
+export const GX10_FROM = '2026-12-09';
+const onTx16s = (at?: string) => at !== undefined && at < GX10_FROM;
+
+/** The switch that holds the throttle, as a log started at `at` keeps it (the GX10's when not given). */
+export const holdSwitch = (at?: string) => (onTx16s(at) ? 'SF' : 'SB');
+
+/** A model's roles moved to the GX10's switches: SA's arming onto SF, SF's hold onto SB. */
+function onGx10(roles: Record<string, SwitchRole>): Record<string, SwitchRole> {
+  const {SA: arm, SF: hold, ...rest} = roles;
+  if (!arm || !hold) return roles;
+  return {
+    ...rest,
+    SF: {
+      job: arm.job,
+      up: arm.up,
+      middle: arm.middle,
+      down: ['Armed', 'the motor runs once SB is up too'],
+      running: 'down',
+    },
+    SB: {...hold, up: ['Throttle on', 'once SF is down too'], middle: ['Hold', 'the motor stops'], running: 'up'},
+  };
+}
+/**
+ * SC on the GX10's models: the low (practice) rates moved there beside the self-level on 7 Dec 2026 (practice_on_sc.py
+ * in edge-tx), so SG does nothing on them any more.
+ */
+const LOW_RATES_ON_SC: Record<string, SwitchRole> = {
+  'M2 EVO': {
+    job: 'Low rates and self-level',
+    up: ['Off', 'full rates'],
+    middle: ['Low rates', 'cyclic 55%, rudder 65%, a gentler pitch around hover (CPP, -3° to +8°); "low rates" said'],
+    down: ['Self-level', 'on low rates: holds itself level, no negative pitch'],
+  },
+  K110S: {
+    job: 'Low rates and 6G',
+    up: ['3D', 'full rates, no levelling'],
+    middle: ['Low rates', '3D, cyclic 55%, rudder 65%, a gentler pitch in IU2 and IU3 (CPP); "low rates" said'],
+    down: ['6G', 'on low rates: holds itself level'],
+  },
+};
+const GX10_ROLES = Object.fromEntries(
+  Object.entries(ROLES).map(([model, roles]) => {
+    const {SG: _practice, ...moved} = onGx10(roles);
+    return [model, LOW_RATES_ON_SC[model] ? {...moved, SC: LOW_RATES_ON_SC[model]} : moved];
+  }),
+);
+
+/**
+ * A switch's role on a model, if Flightdown knows that model: on the switches of the radio a log started at `at` was
+ * flown with (the GX10's when not given).
+ */
+export const switchRole = (model: string | undefined, name: string, at?: string): SwitchRole | undefined =>
+  model ? (onTx16s(at) ? ROLES : GX10_ROLES)[model]?.[name] : undefined;
 
 /**
  * The helis' logical switches and channels in a word or two, for the Logic view: the model file only says "L10 = L4 or

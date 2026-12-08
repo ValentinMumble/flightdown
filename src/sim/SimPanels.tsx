@@ -141,14 +141,14 @@ function KeyMap({info}: {info: SimInfo | null}) {
     {keys: '↑ ↓', radio: 'Ele', does: 'Pitch'},
     {
       keys: 'X',
-      radio: 'SA',
+      radio: 'SF',
       does: 'Arm',
       state: controls && (controls.armed ? 'Armed' : 'Safe'),
       lit: !!controls?.armed,
     },
     {
       keys: 'Space',
-      radio: 'SF',
+      radio: 'SB',
       does: 'Motor on and off (Q: hold)',
       state: controls && (controls.throttle ? 'On' : 'Hold'),
       lit: !!controls?.throttle,
@@ -200,12 +200,12 @@ function PadMap({info}: {info: SimInfo | null}) {
   const rows: {pad: string; radio: string; does: string; state?: string; lit?: boolean}[] = [
     {
       pad: 'LT',
-      radio: 'SF',
+      radio: 'SB',
       does: 'Motor on and off',
       state: controls && (controls.throttle ? 'On' : 'Hold'),
       lit: lit.lt,
     },
-    {pad: '▲', radio: 'SA', does: 'Arm', state: controls && (lit.up ? 'Armed' : 'Safe'), lit: lit.up},
+    {pad: '▲', radio: 'SF', does: 'Arm', state: controls && (lit.up ? 'Armed' : 'Safe'), lit: lit.up},
     {pad: 'LB', radio: 'SE', does: 'Idle up', state: controls && info ? `IU ${info.idleUp}` : undefined},
     {pad: 'RT', radio: 'SH', does: 'Rescue, held', state: lit.rt ? 'Rescue' : undefined, lit: lit.rt},
     {pad: 'RB', radio: 'SG', does: 'Rates', state: controls?.rates, lit: lit.rb},
@@ -227,7 +227,7 @@ function PadMap({info}: {info: SimInfo | null}) {
       >
         <rect className={part(lit.lt)} x="46" y="6" width="58" height="20" rx="7" />
         <text className="sim-pad-text" x="75" y="20">
-          LT · SF
+          LT · SB
         </text>
         <rect className={part(lit.rt)} x="156" y="6" width="58" height="20" rx="7" />
         <text className="sim-pad-text" x="185" y="20">
@@ -262,7 +262,7 @@ function PadMap({info}: {info: SimInfo | null}) {
         <path className="sim-pad-dim" d="M96 116h8v-8h8v8h8v8h-8v8h-8v-8h-8z" />
         <rect className={part(lit.up)} x="104" y="108" width="8" height="8" />
         <text className="sim-pad-text small" x="128" y="114">
-          SA
+          SF
         </text>
         <circle className="sim-pad-dim" cx="172" cy="86" r="7" />
         <circle className="sim-pad-dim" cx="200" cy="86" r="7" />

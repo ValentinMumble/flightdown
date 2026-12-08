@@ -27,9 +27,9 @@ export interface Controls {
   throttle: number;
   /** The rescue, while held: the FBL levels the heli and climbs. */
   rescue?: boolean;
-  /** Armed (SA): left out, armed. The throttle is 0 while disarmed. */
+  /** Armed (SF on the GX10): left out, armed. The throttle is 0 while disarmed. */
   armed?: boolean;
-  /** Throttle hold off (SF up), armed or not: left out, read from the throttle. */
+  /** Throttle hold off (SB up on the GX10), armed or not: left out, read from the throttle. */
   throttleOn?: boolean;
   /** Self-level: the FBL holds the heli level, the cyclic leaning it rather than turning it. */
   level?: boolean;

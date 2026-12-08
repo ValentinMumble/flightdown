@@ -233,7 +233,7 @@ export default function RadioView({
   const valueAt = (asked: string, second?: number): number => {
     const now = live.current;
     const source = sourceKey(asked);
-    const role = switchRole(now.model?.name, source);
+    const role = switchRole(now.model?.name, source, now.seriesStart);
     const running = role?.running;
     const flipped = Boolean(role?.flippedBefore && now.seriesStart && now.seriesStart < role.flippedBefore);
     // A source set by hand stays so, even when the pack has a channel of its name.
@@ -619,7 +619,7 @@ export default function RadioView({
     mode === 'screen' && !(model?.switches ? model.switches.includes(name) : switches.includes(name));
   // A source now: what the pack replayed gives it, else what was set by hand, else where it rests.
   const sourceNow = (name: string) => {
-    const role = switchRole(model?.name, name);
+    const role = switchRole(model?.name, name, seriesStart);
     const running = role?.running;
     const flipped = Boolean(role?.flippedBefore && seriesStart && seriesStart < role.flippedBefore);
     const followed = bindings[name] ?? guessFor(name, sensors, hints, channels, running);
@@ -664,7 +664,7 @@ export default function RadioView({
         unused={unused}
         label={sensor === name ? name : `${name} · ${sensor}`}
         hint={hints[name]}
-        role={mode === 'screen' ? switchRole(model?.name, name) : undefined}
+        role={mode === 'screen' ? switchRole(model?.name, name, seriesStart) : undefined}
         packSignal={guessSignal(name, channels) || (hints[name] && guessSignal(hints[name], channels)) || 'running'}
         value={value}
         onChange={value => setManual(previous => ({...previous, [name]: value}))}

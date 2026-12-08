@@ -20,8 +20,8 @@ const PACK_C = 30;
 const LINK_LOW = 45;
 const LINK_CAUTION = 50;
 /** The share of a pack used past which it is drained deep, and a caution before. */
-const DEEP = 0.85;
-const DEEP_CAUTION = 0.8;
+export const DEEP = 0.85;
+export const DEEP_CAUTION = 0.8;
 /** A pack plugged in under this charge (%) was not full. */
 const NOT_FULL = 95;
 /** An exceedance shorter than this is a blip, not an event; two of a kind closer than MERGE_SECONDS are one. */
@@ -451,7 +451,7 @@ export interface PackNote {
 }
 
 /**
- * A sortie's packs, each with its words: drained too deep, a cell under 3.3 V, over its rating, flown much harder
+ * A sortie's packs, each with its words: a cell under 3.3 V, over its rating, flown much harder
  * than the sortie's others, tiring or worn (its resistance against its first reading or the freshest pack's, from
  * `records`), or within its limits. From what each log keeps, so no samples need reading. A pack its logs know
  * nothing of (no current, voltage, mAh or resistance: the K110S has no telemetry) is left out.
@@ -493,11 +493,8 @@ export function packDebrief(
     const notes: PackNote[] = [];
     const cells = found?.battery.cells;
     const capacity = found?.battery.capacity;
-    if (flown.mAh !== undefined && capacity) {
-      const used = flown.mAh / capacity;
-      if (used > DEEP) notes.push({tone: 'warning', text: `${Math.round(used * 100)} % used: too deep`});
-      else if (used > DEEP_CAUTION) notes.push({tone: 'caution', text: `${Math.round(used * 100)} % used`});
-    }
+    // Drained too deep shows on the pack's row, as the charge it had left (PackRows), not as a word here.
+    const deep = flown.mAh !== undefined && capacity ? flown.mAh / capacity > DEEP_CAUTION : false;
     if (flown.minVoltage !== undefined && flown.minVoltage > 0.5 && cells) {
       const low = flown.minVoltage / cells;
       if (low < 3.0) notes.push({tone: 'warning', text: `sagged to ${low.toFixed(2)} V a cell`});
@@ -526,7 +523,7 @@ export function packDebrief(
       else if (wear >= 1.5)
         notes.push({tone: 'caution', text: `tiring: ${Math.round(reading)} mΩ a cell, ${wear.toFixed(1)}×`});
     }
-    if (!notes.length) notes.push({tone: 'good', text: 'within its limits'});
+    if (!notes.length && !deep) notes.push({tone: 'good', text: 'within its limits'});
     return [{index, name, batteryId: found?.battery.id, notes}];
   });
 }

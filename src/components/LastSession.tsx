@@ -5,81 +5,161 @@ import {useStore} from '../data/store';
 import {useSeries} from '../data/useSeries';
 import {Empty, Figure} from './ui';
 import {InvertedMark, Panel} from './instruments';
+import {packTimes} from './PackTimes';
 import {packDebrief} from '../model/cockpit';
 import {joinSeries, packRecords, sortiePacks} from '../model/packs';
 import {clockAt, lastSession, packEvents, type SessionEvent} from '../model/session';
 import {modelFromFileName} from '../model/telemetry';
-import {ago, formatAirtime, formatDay} from '../model/format';
+import {ago, formatAirtime, formatDay, plural} from '../model/format';
 import {sortSorties} from '../model/stats';
-import {switchRole} from '../radio/roles';
-import type {TelemetrySeries} from '../types';
+import {holdSwitch, switchRole} from '../radio/roles';
+import type {Sortie, TelemetrySeries} from '../types';
 
 /**
- * The latest session with radio logs, at a glance: its packs (time in the air, share used, upside down) with what
- * their logs say of each (too deep, a cell sagging, over the rating, flown hard, tiring), then what happened in flight
- * by the samples: a throttle hold flipped under load, the link lost, a hard stop.
+ * One sortie of the day: its heli, its crashes and broken parts, then each pack (time in the air, the charge left, what
+ * its log says of it), what happened in flight by the samples, and its notes. A heli with no telemetry (the K110S) still
+ * shows its packs' times, its crashes and its notes.
  */
-export function LastSession({className = ''}: {className?: string}) {
+function DaySortie({sortie}: {sortie: Sortie}) {
   const {doc} = useStore();
-  const session = useMemo(() => lastSession(sortSorties(doc.sorties)), [doc.sorties]);
-  const packs = useMemo(() => (session ? sortiePacks(session) : []), [session]);
+  const packs = useMemo(() => sortiePacks(sortie), [sortie]);
+  const times = useMemo(() => packTimes(sortie, doc.batteries), [sortie, doc.batteries]);
   const notes = useMemo(
-    () => (session ? packDebrief(session, doc.batteries, packRecords(doc.sorties, doc.batteries)) : []),
-    [session, doc.batteries, doc.sorties],
+    () => packDebrief(sortie, doc.batteries, packRecords(doc.sorties, doc.batteries)),
+    [sortie, doc.batteries, doc.sorties],
   );
   // The samples are read for the events only, after the rest shows.
   const ids = useMemo(() => packs.flatMap(pack => pack.files.map(file => file.id)), [packs]);
   const loaded = useSeries(ids);
   const events = useMemo(() => {
     const found: {pack: string; clock: string; event: SessionEvent}[] = [];
-    if (!session || !loaded) return found;
-    const model = modelFromFileName(session.telemetry[0]?.name ?? '') ?? undefined;
-    const running = switchRole(model, 'SF')?.running ?? 'up';
+    if (!loaded) return found;
+    const model = modelFromFileName(sortie.telemetry[0]?.name ?? '') ?? undefined;
     for (const [index, pack] of packs.entries()) {
       const parts = pack.files.map(file => loaded.get(file.id));
       if (parts.some(part => !part)) continue;
       const series = joinSeries(pack, parts as TelemetrySeries[]);
-      for (const event of packEvents(series, running)) {
-        found.push({pack: notes[index]?.name ?? `Pack ${index + 1}`, clock: clockAt(pack.start, event.at), event});
+      const hold = holdSwitch(pack.start);
+      const running = switchRole(model, hold, pack.start)?.running ?? 'up';
+      for (const event of packEvents(series, running, hold.toLowerCase())) {
+        found.push({pack: times[index]?.name ?? `Pack ${index + 1}`, clock: clockAt(pack.start, event.at), event});
       }
     }
     return found;
-  }, [session, packs, notes, loaded]);
+  }, [sortie, packs, times, loaded]);
 
-  const heli = doc.helis.find(one => one.id === session?.heliId);
-  const spot = doc.spots.find(one => one.id === session?.spotId);
-  const flying = packs.reduce(
-    (sum, pack) => sum + pack.files.reduce((total, file) => total + (file.flying ?? 0), 0),
-    0,
+  const heli = doc.helis.find(one => one.id === sortie.heliId);
+  const crashes = sortie.crashes ?? 0;
+  const lines = sortie.notes
+    .split('\n')
+    .map(line => line.replace(/^\s*-\s*/, '').trim())
+    .filter(line => line && line !== 'From the radio logs');
+
+  return (
+    <section className="session-sortie">
+      <header className="session-sortie-head">
+        <Link to={`/sorties/${sortie.id}`} className="session-sortie-name">
+          {heli?.name ?? 'Sortie'}
+        </Link>
+        <span className="pack-debrief-notes">
+          {crashes > 0 && <span className="pill critical">💥 {plural(crashes, 'crash', 'crashes')}</span>}
+          {sortie.broken.map(part => (
+            <span key={part.part} className="pill caution" title={part.note}>
+              🔧 {part.part}
+              {part.qty > 1 && ` ×${part.qty}`}
+            </span>
+          ))}
+          {!crashes && !sortie.broken.length && <span className="pill good">Clean</span>}
+        </span>
+      </header>
+      <div className="pack-debrief">
+        {times.map((pack, index) => {
+          const said = notes.find(one => one.index === index)?.notes ?? [];
+          return (
+            <div key={`${pack.name}-${index}`} className="pack-debrief-row">
+              <span className="pack-debrief-name">
+                {pack.name}
+                <small className="session-pack-time">
+                  {formatAirtime(pack.flying)}
+                  {pack.left !== null && ` · ${Math.round(pack.left * 100)} % left`}
+                </small>
+              </span>
+              <span className="pack-debrief-notes">
+                {pack.flips && <span className="muted">{pack.flips}</span>}
+                {said.map(note => (
+                  <span key={note.text} className={`pill ${note.tone === 'warning' ? 'critical' : note.tone}`}>
+                    {note.text}
+                  </span>
+                ))}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {events.length > 0 && (
+        <ul className="session-events">
+          {events.map(({pack, clock, event}) => (
+            <li key={`${pack}-${event.at}-${event.text}`} className={event.tone}>
+              <span className="session-event-clock">{clock}</span> {pack}: {event.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {lines.length > 0 && (
+        <ul className="session-notes">
+          {lines.map(line => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
-  const inverted = packs.reduce(
-    (sum, pack) => sum + pack.files.reduce((total, file) => total + (file.inverted ?? 0), 0),
-    0,
-  );
+}
+
+/**
+ * The latest day flown with radio logs, at a glance: its packs, time in the air, time upside down and crashes over
+ * every heli flown that day, then each heli's sortie (its packs with what their logs say, its crashes, broken parts
+ * and notes).
+ */
+export function LastSession({className = ''}: {className?: string}) {
+  const {doc} = useStore();
+  const day = useMemo(() => {
+    const sorted = sortSorties(doc.sorties);
+    const last = lastSession(sorted);
+    return last ? sorted.filter(sortie => sortie.date === last.date && sortie.telemetry.length > 0).reverse() : [];
+  }, [doc.sorties]);
+
+  const files = day.flatMap(sortie => sortie.telemetry);
+  const flying = files.reduce((sum, file) => sum + (file.flying ?? 0), 0);
+  const inverted = files.reduce((sum, file) => sum + (file.inverted ?? 0), 0);
+  const packs = day.reduce((sum, sortie) => sum + sortiePacks(sortie).length, 0);
+  const crashes = day.reduce((sum, sortie) => sum + (sortie.crashes ?? 0), 0);
+  const first = day[0];
+  const spots = [...new Set(day.map(sortie => doc.spots.find(one => one.id === sortie.spotId)?.name).filter(Boolean))];
 
   return (
     <Panel
       label="Last session"
       note={
-        session
-          ? `${ago(session.date)[0].toUpperCase()}${ago(session.date).slice(1)}, ${formatDay(session.date, {weekday: false})}${heli ? ` · ${heli.name}` : ''}${spot ? ` · ${spot.name}` : ''}`
+        first
+          ? `${ago(first.date)[0].toUpperCase()}${ago(first.date).slice(1)}, ${formatDay(first.date, {weekday: false})}${spots.length ? ` · ${spots.join(', ')}` : ''}`
           : undefined
       }
       className={className}
       action={
-        session && (
-          <Link to={`/sorties/${session.id}`} className="button small ghost">
+        day.length === 1 && (
+          <Link to={`/sorties/${first.id}`} className="button small ghost">
             Sortie <ChevronRight size={14} />
           </Link>
         )
       }
     >
-      {!session ? (
+      {!first ? (
         <Empty>No session with radio logs yet: bring them in with `npm run logs`.</Empty>
       ) : (
         <div className="session">
           <div className="figures">
-            <Figure label="Packs">{packs.length}</Figure>
+            <Figure label="Packs">{packs}</Figure>
             <Figure label="In the air">{formatAirtime(flying)}</Figure>
             <div>
               <div className="figure-label">Inverted</div>
@@ -88,37 +168,11 @@ export function LastSession({className = ''}: {className?: string}) {
                 {inverted >= 60 ? formatAirtime(inverted) : `${inverted} s`}
               </div>
             </div>
+            <Figure label="Crashes">{crashes}</Figure>
           </div>
-          <div className="pack-debrief">
-            {notes.map((pack, index) => {
-              const flown = packs[index];
-              const seconds = flown?.files.reduce((total, file) => total + (file.flying ?? 0), 0) ?? 0;
-              return (
-                <div key={`${pack.name}-${index}`} className="pack-debrief-row">
-                  <span className="pack-debrief-name">
-                    {pack.name}
-                    <small className="session-pack-time">{formatAirtime(seconds)}</small>
-                  </span>
-                  <span className="pack-debrief-notes">
-                    {pack.notes.map(note => (
-                      <span key={note.text} className={`pill ${note.tone === 'warning' ? 'critical' : note.tone}`}>
-                        {note.text}
-                      </span>
-                    ))}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          {events.length > 0 && (
-            <ul className="session-events">
-              {events.map(({pack, clock, event}) => (
-                <li key={`${pack}-${event.at}-${event.text}`} className={event.tone}>
-                  <span className="session-event-clock">{clock}</span> {pack}: {event.text}
-                </li>
-              ))}
-            </ul>
-          )}
+          {day.map(sortie => (
+            <DaySortie key={sortie.id} sortie={sortie} />
+          ))}
         </div>
       )}
     </Panel>
