@@ -157,7 +157,8 @@ time per pack the logs' time with the motor under load; a sortie counts at least
 prints what it would do.
 
 **Heli photos:** `npm run cutouts` lifts every heli photo out of its background with Apple's Vision framework (macOS
-14 or later) and keeps the PNGs in Redis; run it after setting a new photo. `--force` lifts them all again.
+14 or later) and keeps them in Redis as WebPs (needs `brew install webp`); run it after setting a new photo. `--force`
+lifts them all again. Radio logs are kept gzipped in Redis.
 
 **Radio:** the Radio tab reads the radio's card from [edge-tx](https://github.com/ValentinMumble/edge-tx), whose
 `sd-card/` is the card as it should be: `/api/radio` gives the kept models' screens and logic, the radio's settings,

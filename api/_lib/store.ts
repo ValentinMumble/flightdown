@@ -1,12 +1,13 @@
+import {gunzipSync, gzipSync} from 'node:zlib';
 import {Redis} from '@upstash/redis';
 import {KINDS, type Doc, type Kind, type TelemetrySeries} from '../../src/types.js';
 import {HttpError} from './http.js';
 
 /** One hash per kind of item (helis, spots, sorties, spares, batteries, tips, gear), by id. */
 export const kindKey = (kind: Kind) => `flightdown:${kind}`;
-/** Telemetry samples, by log id: read one at a time, when a sortie opens. */
+/** Telemetry samples, by log id, gzipped (see packSeries): read one at a time, when a sortie opens. */
 export const TELEMETRY = 'flightdown:telemetry';
-/** Heli photos lifted out of their background on the Mac (`npm run cutouts`): base64 PNGs, by photo URL. */
+/** Heli photos lifted out of their background on the Mac (`npm run cutouts`): base64 WebPs, by photo URL. */
 export const CUTOUTS = 'flightdown:cutouts';
 /** The link of the iCloud shared album that holds the sorties' photos. */
 export const ALBUM = 'flightdown:album';
@@ -74,12 +75,26 @@ export async function replaceDoc(doc: Doc, series: TelemetrySeries[]) {
   for (const one of series) await putSeries(one);
 }
 
+/** The mark before a zipped log; logs kept before zipping are plain JSON. */
+const ZIPPED = 'gz:';
+
+/** A log as kept in Redis: its JSON gzipped, in base64. Samples repeat a lot, so it is about 7 times smaller. */
+export const packSeries = (series: TelemetrySeries) => ZIPPED + gzipSync(JSON.stringify(series)).toString('base64');
+
+/** A log as read from Redis: zipped, or a plain one from before zipping (which Upstash hands back already parsed). */
+export function unpackSeries(kept: unknown): TelemetrySeries | null {
+  if (typeof kept === 'string' && kept.startsWith(ZIPPED)) {
+    return JSON.parse(gunzipSync(Buffer.from(kept.slice(ZIPPED.length), 'base64')).toString('utf8'));
+  }
+  return (kept as TelemetrySeries | null) ?? null;
+}
+
 export async function putSeries(series: TelemetrySeries) {
-  await redis().hset(TELEMETRY, {[series.id]: series});
+  await redis().hset(TELEMETRY, {[series.id]: packSeries(series)});
 }
 
 export async function readSeries(id: string) {
-  return redis().hget<TelemetrySeries>(TELEMETRY, id);
+  return unpackSeries(await redis().hget<unknown>(TELEMETRY, id));
 }
 
 export async function readCutout(photo: string) {

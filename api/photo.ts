@@ -18,8 +18,10 @@ export function GET(request: Request) {
     if (params.get('cut')) {
       const lifted = await readCutout(source);
       if (!lifted) throw new HttpError(404, 'This photo was not lifted yet: run npm run cutouts');
+      // WebP since Dec 2026; a cutout lifted before (a PNG) until `npm run cutouts` turns it into one.
+      const type = lifted.startsWith('UklGR') ? 'image/webp' : 'image/png';
       return new Response(Buffer.from(lifted, 'base64'), {
-        headers: {'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400, s-maxage=604800'},
+        headers: {'Content-Type': type, 'Cache-Control': 'public, max-age=86400, s-maxage=604800'},
       });
     }
     const store = redis();

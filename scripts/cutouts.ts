@@ -4,9 +4,10 @@
  *
  * Product photos on white are cut out in the page too, but a white canopy that meets the white paper with no edge goes
  * with it, and a shop that does not let other sites read its pictures leaves the white on. Vision sees the thing itself.
- * For each photo not lifted yet, this downloads it, runs scripts/cutout/lift.swift and keeps the PNG in the Upstash
- * Redis store of .env.local (flightdown:cutouts, by photo URL), where /api/photo serves it. Cutouts of photos nothing
- * uses any more are removed. --force lifts them all again.
+ * For each photo not lifted yet, this downloads it, runs scripts/cutout/lift.swift and keeps the cutout as a WebP
+ * (cwebp, from Homebrew's webp: about 6 times smaller than Vision's PNG, transparency kept) in the Upstash Redis store
+ * of .env.local (flightdown:cutouts, by photo URL), where /api/photo serves it. Cutouts kept as PNG before are turned
+ * into WebPs, and cutouts of photos nothing uses any more are removed. --force lifts them all again.
  */
 import {execFile} from 'node:child_process';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
@@ -17,6 +18,13 @@ import {loadEnv} from 'vite';
 import type {Battery, Gear, Heli, Spare} from '../src/types';
 
 const run = promisify(execFile);
+
+/** A PNG as a WebP of the same size: lossy colours, nearly lossless edges. */
+async function toWebp(png: string) {
+  const webp = `${png}.webp`;
+  await run('cwebp', ['-quiet', '-q', '85', '-alpha_q', '90', png, '-o', webp]);
+  return readFile(webp);
+}
 const force = process.argv.includes('--force');
 Object.assign(process.env, {...loadEnv('development', process.cwd(), ''), ...process.env});
 const {CUTOUTS, kindKey, redis} = await import('../api/_lib/store');
@@ -40,6 +48,19 @@ if (unused.length) {
 // Each download in a folder of its own: it is only ever read as an image.
 const folder = await mkdtemp(join(tmpdir(), 'flightdown-cutouts-'));
 try {
+  // Cutouts kept as PNG (before Dec 2026), as WebPs.
+  for (const photo of lifted) {
+    if (!photos.has(photo)) continue;
+    const kept = await store.hget<string>(CUTOUTS, photo);
+    if (!kept?.startsWith('iVBOR')) continue;
+    const png = join(folder, `kept-${Date.now()}.png`);
+    await writeFile(png, Buffer.from(kept, 'base64'));
+    const webp = await toWebp(png);
+    await store.hset(CUTOUTS, {[photo]: webp.toString('base64')});
+    console.log(
+      `  ~ ${photos.get(photo)}: PNG to WebP, ${Math.round((kept.length * 3) / 4000)} to ${Math.round(webp.length / 1000)} KB`,
+    );
+  }
   for (const [photo, name] of photos) {
     if (lifted.has(photo) && !force) {
       console.log(`  · ${name}: already lifted`);
@@ -55,9 +76,9 @@ try {
     await writeFile(source, Buffer.from(await answer.arrayBuffer()));
     try {
       const {stdout} = await run('swift', [join(import.meta.dirname, 'cutout', 'lift.swift'), source, target]);
-      const png = await readFile(target);
-      await store.hset(CUTOUTS, {[photo]: png.toString('base64')});
-      console.log(`  + ${name}: ${stdout.trim()}, ${Math.round(png.length / 1000)} KB`);
+      const webp = await toWebp(target);
+      await store.hset(CUTOUTS, {[photo]: webp.toString('base64')});
+      console.log(`  + ${name}: ${stdout.trim()}, ${Math.round(webp.length / 1000)} KB`);
     } catch (failure) {
       console.log(`  ? ${name}: Vision found nothing to lift (${(failure as Error).message.split('\n')[0]})`);
     }
