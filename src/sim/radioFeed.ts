@@ -134,8 +134,9 @@ export function simSource(
       return feed.idleUp === 1 ? UP : feed.idleUp === 2 ? MIDDLE : DOWN;
     case 'sh':
       return feed.rescue ? DOWN : UP;
+    // SC on the GX10 (practice_on_sc.py in edge-tx): up full rates, middle low rates, down self-level on low rates.
     case 'sc':
-      return feed.controls.level ? DOWN : UP;
+      return feed.controls.level ? DOWN : isLowered(feed.controls.rates) ? MIDDLE : UP;
     case 'sg':
       return isLowered(feed.controls.rates) ? UP : DOWN;
     case 'sa':
@@ -145,6 +146,14 @@ export function simSource(
     case '6p':
     case 'p2':
       return buttonValue(feed.button);
+    // The GX10's pack buttons: the pack's one on.
+    case 'sw1':
+    case 'sw2':
+    case 'sw3':
+    case 'sw4':
+    case 'sw5':
+    case 'sw6':
+      return Number(name.slice(2)) === feed.button ? DOWN : UP;
     case 'vfas':
     case 'rxbt':
     case 'a1':

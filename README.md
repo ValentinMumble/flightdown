@@ -28,7 +28,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   rest one tap away) and indoors, broken parts, manoeuvres practised, notes and links. Quick with one hand at the field; changes
   made without signal wait and sync later.
 - **Telemetry:** add EdgeTX logs (the radio's `LOGS` folder) to a sortie. It shows a card per pack, named by the
-  6-position button pressed for it (packs get buttons in the Hangar; files a few seconds apart are one pack, the radio
+  6-position button pressed for it (SW1 to SW6 on the GX10; packs get buttons in the Hangar; files a few seconds apart are one pack, the radio
   splits a log when the link drops, unless their buttons differ, and so are files on the same button within 10 minutes,
   disarmed and armed again on that pack; with volts in the log, a file starting at rest where the one before stopped
   is that pack flown on, one starting higher a fresh pack; one row pinned under the top bar, so another pack is
@@ -60,7 +60,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   its chart colour), every pack's voltage under load, each pack's resistance over time (a chart a pack on one scale,
   with the tiring and worn bands), the flips and rolls added up, pack health (resistance first to latest, tiring or worn against its first reading or the freshest pack, its trend a flight, the flights left
   before it is worn at that rate, mAh a flight, lowest cell), the power curve (current against collective, a cloud
-  a pack and the line they all make), the sticks from the logs (rescues, self-level, practice rates, idle ups, cyclic
+  a pack and the line they all make), the sticks from the logs (rescues, self-level, practice rates (SC middle or down on the GX10), idle ups, cyclic
   work, sortie by sortie), the current each idle up draws and the time a pack gives in it, and what it costs (helis
   and gear bought, crash parts priced from the spares, each heli an hour).
 - **Weather:** each outdoor sortie at a located spot gets the wind, gusts, temperature and rain over the hours it flew

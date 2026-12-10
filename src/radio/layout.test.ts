@@ -139,3 +139,13 @@ describe('the GX10 screen (320 × 240), EdgeTX 2.12 sizes scaled to 0.8', () => 
     expect(topbarZones([], gx10)[1].x).toBe(39 + 58);
   });
 });
+
+describe('a GX10 model file', () => {
+  it('reads its S1 slider (SL1 there) as the S1 knob, and leaves a TX16S file alone', () => {
+    const lines = {mixData: {0: {destCh: 2, srcRaw: 'SL1'}}, logicalSw: {0: {func: 'FUNC_VPOS', def: 'SL1,0'}}};
+    const gx10 = readModel('model20', {...lines, customSwitches: {SW1: {type: '2POS'}}});
+    expect(gx10.mixes![0].source).toBe('S1');
+    expect(gx10.logicalSwitches![0].def).toBe('S1,0');
+    expect(readModel('model20', lines).mixes![0].source).toBe('SL1');
+  });
+});

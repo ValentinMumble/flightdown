@@ -245,8 +245,26 @@ function curvesOf(data: Yaml): CardCurve[] {
   return curves;
 }
 
+/**
+ * A GX10 model file (EdgeTX 3.0: it has the GX10's SW1 to SW6, `customSwitches`) names its S1 and S2 sliders SL1 and
+ * SL2, which on the TX16S are its side sliders: the tab reads them as S1 and S2, the names it knows the knobs by.
+ */
+function withTx16sNames(data: Yaml): Yaml {
+  if (!data.customSwitches) return data;
+  const rename = (value: unknown): unknown =>
+    typeof value === 'string'
+      ? value.replace(/(?<![A-Za-z0-9])SL([12])(?![0-9])/g, 'S$1')
+      : Array.isArray(value)
+        ? value.map(rename)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rename(item)]))
+          : value;
+  return rename(data) as Yaml;
+}
+
 /** One model file (model20.yml), read with a YAML parser. */
-export function readModel(id: string, data: Yaml): CardModel {
+export function readModel(id: string, file: Yaml): CardModel {
+  const data = withTx16sNames(file);
   const header = record(data.header);
   const screens = entries(data.screenData).map(([, screen]) => {
     const layout = record(record(screen).layoutData);

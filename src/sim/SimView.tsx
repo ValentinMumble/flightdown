@@ -351,9 +351,9 @@ export default function SimView({
             controls = ghost;
             outputs = loggedOutputs(replay.series, second);
             const se = sampleAt(replay.series.time, replay.series.channels.se, second) ?? 0;
-            // Practice rates: SG up since 25 Nov 2026, SG down before, SD down before 24 Nov.
+            // Practice rates: SC middle or down on the GX10, SG up since 25 Nov 2026, SG down before, SD down before.
             const position = (name: string) => sampleAt(replay.series.time, replay.series.channels[name], second);
-            const practice = onPractice(position('sg'), position('sd'), replay.start ?? '');
+            const practice = onPractice(position('sg'), position('sd'), replay.start ?? '', position('sc'));
             loggedIdleUp = se < -0.5 ? 1 : se > 0.5 ? 3 : 2;
             sticks = {
               ...loggedSticks(replay.series, second),

@@ -231,6 +231,9 @@ export default function RadioView({
   // A source at a moment of the pack replayed (now unless said), or as set by hand. It reads `live`, so the Lua and the
   // Logic view both see the latest.
   const valueAt = (asked: string, second?: number): number => {
+    // The GX10's pack buttons, SW1 to SW6: the one the 6-position control (the TX16S's buttons) is on.
+    const packButton = /^SW([1-6])$/i.exec(asked);
+    if (packButton) return buttonOf(valueAt('6pos', second)) === Number(packButton[1]) ? 1024 : -1024;
     const now = live.current;
     const source = sourceKey(asked);
     const role = switchRole(now.model?.name, source, now.seriesStart);

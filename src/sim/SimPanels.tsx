@@ -125,7 +125,7 @@ function DrillCard({info, facing, settings}: {info: SimInfo; facing: Facing; set
   );
 }
 
-/** Each control of a game controller, the TX16S stick or switch it stands for, and its state now. */
+/** Each control of a game controller, the GX10 stick or switch it stands for, and its state now. */
 /** The keyboard's keys, when nothing is plugged in: each with the radio's stick or switch it stands for. */
 function KeyMap({info}: {info: SimInfo | null}) {
   const controls = info?.controls;
@@ -161,10 +161,10 @@ function KeyMap({info}: {info: SimInfo | null}) {
       state: controls?.rescue ? 'Rescue' : undefined,
       lit: !!controls?.rescue,
     },
-    {keys: 'P', radio: 'SG', does: 'Rates', state: controls?.rates, lit: isLowered(controls?.rates)},
+    {keys: 'P', radio: 'SC mid', does: 'Rates', state: controls?.rates, lit: isLowered(controls?.rates)},
     {
       keys: 'L',
-      radio: 'SC',
+      radio: 'SC down',
       does: 'Self-level',
       state: controls && (controls.level ? 'On' : 'Off'),
       lit: !!controls?.level,
@@ -173,7 +173,7 @@ function KeyMap({info}: {info: SimInfo | null}) {
   return (
     <aside className="sim-side panel">
       <div className="sim-side-title">
-        <b>Keyboard → TX16S</b>
+        <b>Keyboard → GX10</b>
         <small className="muted">Plug in the radio or a game controller to fly with sticks</small>
       </div>
       {rows.map(row => (
@@ -208,14 +208,14 @@ function PadMap({info}: {info: SimInfo | null}) {
     {pad: '▲', radio: 'SF', does: 'Arm', state: controls && (lit.up ? 'Armed' : 'Safe'), lit: lit.up},
     {pad: 'LB', radio: 'SE', does: 'Idle up', state: controls && info ? `IU ${info.idleUp}` : undefined},
     {pad: 'RT', radio: 'SH', does: 'Rescue, held', state: lit.rt ? 'Rescue' : undefined, lit: lit.rt},
-    {pad: 'RB', radio: 'SG', does: 'Rates', state: controls?.rates, lit: lit.rb},
-    {pad: 'Y', radio: 'SC', does: 'Self-level', state: controls && (controls.level ? 'On' : 'Off'), lit: lit.y},
+    {pad: 'RB', radio: 'SC mid', does: 'Rates', state: controls?.rates, lit: lit.rb},
+    {pad: 'Y', radio: 'SC down', does: 'Self-level', state: controls && (controls.level ? 'On' : 'Off'), lit: lit.y},
   ];
   const part = (on: boolean) => `sim-pad-part${on ? ' lit' : ''}`;
   return (
     <aside className="sim-side panel">
       <div className="sim-side-title">
-        <b>Xbox → TX16S</b>
+        <b>Xbox → GX10</b>
         <small className="muted">In use</small>
       </div>
       {/* A plain game controller seen from above, each control named after the radio's stick or switch it stands for. */}

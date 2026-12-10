@@ -232,6 +232,17 @@ describe('flyingStats', () => {
     expect(stats.travel).toBeCloseTo(50, 0);
   });
 
+  it('reads the practice rates from SC on the GX10: its middle and down', () => {
+    const gx10 = series({
+      ch3: second => (on(second) ? 1600 : 1000),
+      current: second => (on(second) ? 4 : 0),
+      sc: second => (second >= 50 ? 1 : second >= 40 ? 0 : -1),
+    });
+    const stats = flyingStats(gx10, '2026-12-20T10:00')!;
+    expect(stats.practice).toBeCloseTo(20, 5);
+    expect(stats.level).toBeCloseTo(10, 5);
+  });
+
   it('leaves out the practice rates before they were set up, and a log that never ran the motor', () => {
     expect(flyingStats(flown, '2026-11-01')!.practice).toBeNull();
     expect(flyingStats(series({ch3: () => 1000, current: () => 0}), '2026-11-22')).toBeNull();

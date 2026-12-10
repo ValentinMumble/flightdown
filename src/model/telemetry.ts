@@ -28,10 +28,12 @@ export const CHANNELS = {
   sf: {label: 'Switch SF', unit: '', columns: ['SF']},
   sg: {label: 'Switch SG', unit: '', columns: ['SG']},
   sh: {label: 'Switch SH', unit: '', columns: ['SH']},
-  // "6P" until EdgeTX 2.12, which logs the TX16S's knobs and buttons as P1, P2 (the buttons) and P3.
+  // "6P" until EdgeTX 2.12, which logs the TX16S's knobs and buttons as P1, P2 (the buttons) and P3. The GX10 logs its
+  // pack buttons as six switches, SW1 to SW6: readTelemetry turns the one on into this same scale (BUTTON_COLUMNS).
   buttons: {label: '6-position buttons', unit: '', columns: ['6P', 'P2']},
-  // The S1 knob, -1024 to 1024 as the radio reads it: P1 since EdgeTX 2.12 (S1 before).
-  s1: {label: 'S1 knob', unit: '', columns: ['P1', 'S1']},
+  // The S1 knob, -1024 to 1024 as the radio reads it: P1 since EdgeTX 2.12 (S1 before), SL1 on the GX10 (a slider
+  // there; the TX16S's SL1 is its left slider, but its logs have P1 too, which comes first).
+  s1: {label: 'S1 knob', unit: '', columns: ['P1', 'S1', 'SL1']},
   // What the radio sends on its first eight channels, in µs (1500 the centre): the Radio tab's Outputs replays them.
   ch1: {label: 'Output CH1', unit: 'µs', columns: ['CH1']},
   ch2: {label: 'Output CH2', unit: 'µs', columns: ['CH2']},
@@ -48,6 +50,14 @@ export const isOutput = (channel: string) => /^ch\d$/.test(channel);
 
 /** The 6-position button pressed (1 to 6) from the value logged for them. */
 export const buttonOf = (value: number) => Math.max(1, Math.min(6, Math.round((value + 1024) / 409.6) + 1));
+/** A button (1 to 6) as the TX16S logs its 6-position buttons: -1024 to 1024 in six steps. */
+const buttonValue = (button: number) => Math.round(-1024 + (button - 1) * 409.6);
+
+/**
+ * The GX10's pack buttons in its logs (EdgeTX 3.0): one column a button, -1 off and 1 on, one always on. Not yet seen
+ * in a real GX10 log (read from EdgeTX's source on 10 Dec 2026): check the first one.
+ */
+const BUTTON_COLUMNS = ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6'];
 
 export type Channel = keyof typeof CHANNELS;
 
@@ -179,6 +189,8 @@ export function readTelemetry(rows: Cell[][], name: string): {log: TelemetryLog;
       (CHANNELS[channel].columns as readonly string[]).map(column => header.indexOf(column)).find(index => index >= 0),
     ]),
   ) as Record<Channel, number | undefined>;
+  const switchButtons = BUTTON_COLUMNS.map(column => header.indexOf(column));
+  const buttonsFromSwitches = columns.buttons === undefined && switchButtons.every(index => index >= 0);
 
   const time: number[] = [];
   const channels: Record<string, number[]> = {};
@@ -202,6 +214,10 @@ export function readTelemetry(rows: Cell[][], name: string): {log: TelemetryLog;
         value = Math.round((value / 1024) * 100);
       }
       (channels[channel] ??= []).push(value);
+    }
+    if (buttonsFromSwitches) {
+      const on = switchButtons.findIndex(column => (toNumber(row[column] ?? null) ?? 0) > 0);
+      (channels.buttons ??= []).push(buttonValue(on < 0 ? 1 : on + 1));
     }
   }
   if (time.length < 2 || firstClock === null) return null;
