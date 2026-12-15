@@ -1,7 +1,7 @@
 /**
  * A heli model's idle ups as its own mixer makes them (the card's inputs, curves, mixes and logical switches, run as the
- * radio runs them): the throttle (CH3) and the pitch (CH6) across the collective stick in each idle up (SE up, middle,
- * down), on full rates and on practice rates (SG up). Armed, out of hold, no rescue, no self-level.
+ * radio runs them): the throttle (CH3) and the pitch (CH6) across the collective stick in each idle up (SB up, middle,
+ * down), on full rates and on practice rates (SF middle). Armed, out of hold, no rescue, no self-level.
  */
 import type {CardModel} from './card';
 import {ModelMixer, type RadioState} from '../sim/modelMixer';
@@ -12,7 +12,7 @@ const THROTTLE = 2;
 const PITCH = 5;
 
 export interface IdleUpCurves {
-  /** 1 to 3, as SE picks it: up, middle, down. */
+  /** 1 to 3, as SB picks it: up, middle, down. */
   idleUp: number;
   /** At each of STICKS: the throttle (0 to 100 %), the pitch (-100 to 100 %), and the pitch on practice rates. */
   throttle: number[];

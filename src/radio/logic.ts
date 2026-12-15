@@ -210,6 +210,7 @@ export function describeFunction(fn: CardFunction, model: CardModel): {text: str
     PLAY_VALUE: () => `says the ${sourceLabel(param, model)}${every}`,
     PLAY_SOUND: () => `plays ${param}${every}`,
     HAPTIC: () => `buzzes${every}`,
+    RGB_LED: () => `runs the stick lights "${param}"`,
     RESET: () =>
       timer
         ? `resets timer ${timer[1]}`

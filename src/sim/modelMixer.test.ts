@@ -13,7 +13,7 @@ const mix = (channel: number, source: string, weight = 100, swtch = 'NONE'): Car
   name: '',
 });
 
-/** A small heli model: practice rates on SG up for the aileron, the throttle cut in hold, CH2 and CH6 reversed. */
+/** A small heli model: practice rates on SF middle and down for the aileron, the throttle cut in hold, CH2 and CH6 reversed. */
 const model = {
   id: 'model1',
   name: 'Test',
@@ -25,7 +25,7 @@ const model = {
   switches: [],
   reversed: [1, 5],
   inputs: [
-    {input: 0, name: 'Prac', source: 'Ail', weight: 70, swtch: 'SG0'},
+    {input: 0, name: 'Prac', source: 'Ail', weight: 70, swtch: '!SF0'},
     {input: 0, name: 'Ail', source: 'Ail', weight: 100, swtch: 'NONE'},
     {input: 1, name: 'Ele', source: 'Ele', weight: 100, swtch: 'NONE'},
     {input: 2, name: 'Thr', source: 'Thr', weight: 100, swtch: 'NONE'},
@@ -34,9 +34,9 @@ const model = {
   mixes: [
     mix(0, 'I0'),
     mix(1, 'I1'),
-    // The motor: 60 % throttle (MAX at 20 %), cut to -100 % in hold (SB down, the GX10's).
+    // The motor: 60 % throttle (MAX at 20 %), cut to -100 % in hold (SE down, the GX10's).
     mix(2, 'MAX', 20),
-    {...mix(2, 'MAX', -100, 'SB2'), how: 'REPL'},
+    {...mix(2, 'MAX', -100, 'SE2'), how: 'REPL'},
     mix(3, 'I3'),
     mix(5, 'I2'),
   ],
@@ -61,10 +61,12 @@ describe('the model mixer', () => {
   const mixer = new ModelMixer(model, 0.3);
 
   it('reads the switches as flown', () => {
-    expect(radioSource(state({}), 'SF')).toBe(1024);
-    expect(radioSource(state({motor: false}), 'SB')).toBe(1024);
-    expect(radioSource(state({idleUp: 1}), 'SE')).toBe(-1024);
-    expect(radioSource(state({practice: true}), 'SG')).toBe(-1024);
+    expect(radioSource(state({}), 'SC')).toBe(1024);
+    expect(radioSource(state({motor: false}), 'SE')).toBe(1024);
+    expect(radioSource(state({idleUp: 1}), 'SB')).toBe(-1024);
+    expect(radioSource(state({}), 'SF')).toBe(-1024);
+    expect(radioSource(state({practice: true}), 'SF')).toBe(0);
+    expect(radioSource(state({practice: true, level: true}), 'SF')).toBe(1024);
     expect(radioSource(state({ail: 0.5}), 'Ail')).toBe(512);
   });
 

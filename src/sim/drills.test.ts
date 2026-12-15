@@ -71,6 +71,14 @@ describe('the sticks', () => {
     };
     expect(radioSwitches(sends, pad(false, true, false))).toEqual({armed: true, throttleOn: false});
     expect(radioSwitches(sends, pad(false, false, true))).toEqual({armed: false, throttleOn: true});
+    // The GX10's: SC arms, SE holds.
+    const gx10 = {
+      mixes: [
+        {channel: 9, name: 'SC arm'},
+        {channel: 10, name: 'SE on'},
+      ],
+    };
+    expect(radioSwitches(gx10, pad(false, true, false))).toEqual({armed: true, throttleOn: false});
     expect(radioSwitches({mixes: []}, pad(false, true, true))).toBeNull();
   });
 

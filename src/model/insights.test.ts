@@ -30,7 +30,7 @@ describe('switchMarks', () => {
     ]);
   });
 
-  it('reads SD on the GX10, where SB down is throttle hold', () => {
+  it('reads SD on the GX10, where SB picks the idle up', () => {
     const time = [0, 0.2, 0.4];
     const sb = [1, 1, 1];
     const sd = [-1, 1, -1];

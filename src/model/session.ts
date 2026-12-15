@@ -24,7 +24,7 @@ export interface SessionEvent {
 }
 
 /**
- * The moments throttle hold went on in flight: the hold switch (`switchKey`: SF on the TX16S, SB on the GX10, as the
+ * The moments throttle hold went on in flight: the hold switch (`switchKey`: SF on the TX16S, SE on the GX10, as the
  * log keeps it: -1 up, 1 down) left the
  * position it runs the motor in while the pack drew IN_FLIGHT_AMPS or more, and came back to it within BACK_SECONDS.
  */

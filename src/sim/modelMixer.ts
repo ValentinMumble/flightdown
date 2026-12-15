@@ -1,7 +1,7 @@
 /**
- * A game controller or the keyboard flown through the model's own mixer, as the TX16S would fly it: their sticks and
- * buttons become the radio's sticks and switches (Ail, Ele, Rud, Thr; SA armed, SF hold, SE the idle up, SC
- * self-level, SG practice rates, SH the rescue, the pack's 6-position button), and the model's inputs, curves, mixes
+ * A game controller or the keyboard flown through the model's own mixer, as the GX10 would fly it: their sticks and
+ * buttons become the radio's sticks and switches (Ail, Ele, Rud, Thr; SC armed, SE hold, SB the idle up, SF
+ * low rates and self-level, SH the rescue, the pack's 6-position button), and the model's inputs, curves, mixes
  * and logical switches (from the edge-tx card) make the outputs the sim flies, CH1 to CH8, as the radio would send
  * them over USB. So the rates, expo, pitch curves, idle ups and holds are the model's, not guesses.
  */
@@ -22,10 +22,10 @@ export interface RadioState {
   ele: number;
   rud: number;
   thr: number;
-  /** Armed (SF down), and throttle hold off (SB up): the motor runs with both (the GX10's switches, gx10_switches.py). */
+  /** Armed (SC down), and throttle hold off (SE up): the motor runs with both (the GX10's switches, gx10_swap.py). */
   armed: boolean;
   motor: boolean;
-  /** 1 to 3, on SE (up, middle, down). */
+  /** 1 to 3, on SB (up, middle, down). */
   idleUp: number;
   level: boolean;
   practice: boolean;
@@ -45,21 +45,20 @@ export function radioSource(state: RadioState, name: string): number {
       return Math.round(state.rud * FULL);
     case 'Thr':
       return Math.round(state.thr * FULL);
-    // Armed: SF down (SA down on the TX16S).
-    case 'SF':
-      return state.armed ? DOWN : UP;
-    case 'SB':
-      return state.motor ? UP : DOWN;
-    case 'SE':
-      return state.idleUp === 1 ? UP : state.idleUp === 2 ? MIDDLE : DOWN;
     case 'SC':
-      return state.level ? DOWN : UP;
-    case 'SG':
-      return state.practice ? UP : DOWN;
+      return state.armed ? DOWN : UP;
+    case 'SE':
+      return state.motor ? UP : DOWN;
+    case 'SB':
+      return state.idleUp === 1 ? UP : state.idleUp === 2 ? MIDDLE : DOWN;
+    // Full rates up, low rates in the middle, self-level on low rates down.
+    case 'SF':
+      return state.level ? DOWN : state.practice ? MIDDLE : UP;
     case 'SH':
       return state.rescue ? DOWN : UP;
-    case 'SB':
+    case 'SA':
     case 'SD':
+    case 'SG':
       return UP;
     case '6P':
       return buttonValue(state.button);

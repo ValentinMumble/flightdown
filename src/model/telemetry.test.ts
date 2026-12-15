@@ -89,6 +89,17 @@ describe('readTelemetry', () => {
     expect(read!.log.packButton).toBe(4);
   });
 
+  it('reads the pack button from SW1 to SW6 on a GX10 on EdgeTX 2.12, where P2 is the S2 knob', () => {
+    const lines = [
+      'Date,Time,VFAS(V),P1,P2,SW1,SW2,SW3,SW4,SW5,SW6',
+      '2026-12-20,10:00:00.000,12.4,-10,1024,-1,1,-1,-1,-1,-1',
+      '2026-12-20,10:00:00.200,12.4,512,1024,-1,1,-1,-1,-1,-1',
+    ];
+    const read = readTelemetry(parseCsv(lines.join('\n')), 'M2 EVO-2026-12-20-100000.csv');
+    expect(read!.series.channels.s1).toEqual([-10, 512]);
+    expect(read!.log.packButton).toBe(2);
+  });
+
   it('counts the time in the air from the motor output, low current or not', () => {
     // CH3 at cut (2012 µs, reversed) while the pack draws nothing; on from 2 s to 6 s, drawing 0.5 A at moments.
     const lines = ['Date,Time,Curr(A),CH3(us)'];

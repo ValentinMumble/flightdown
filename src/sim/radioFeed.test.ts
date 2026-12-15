@@ -55,17 +55,17 @@ describe('what the radio screen reads', () => {
   it('gives the sticks, the switches as flown, the pack button and the telemetry', () => {
     expect(simSource('ail', feed, null)).toBe(512);
     expect(simSource('thr', feed, null)).toBe(307);
-    // Armed on SF, hold on SB: the GX10's switches.
-    expect(simSource('sf', feed, null)).toBe(1024);
-    expect(simSource('sb', feed, null)).toBe(-1024);
-    expect(simSource('sb', {...feed, motor: false}, null)).toBe(1024);
-    // Disarmed with the throttle on: SB up all the same, as the switch is.
+    // Armed on SC, hold on SE: the GX10's switches.
+    expect(simSource('sc', feed, null)).toBe(1024);
+    expect(simSource('se', feed, null)).toBe(-1024);
+    expect(simSource('se', {...feed, motor: false}, null)).toBe(1024);
+    // Disarmed with the throttle on: SE up all the same, as the switch is.
     expect(
-      simSource('sb', {...feed, motor: false, controls: {...feed.controls, armed: false, throttleOn: true}}, null),
+      simSource('se', {...feed, motor: false, controls: {...feed.controls, armed: false, throttleOn: true}}, null),
     ).toBe(-1024);
-    expect(simSource('se', feed, null)).toBe(1024);
+    expect(simSource('sb', feed, null)).toBe(1024);
     expect(simSource('sh', feed, null)).toBe(1024);
-    expect(simSource('sc', feed, null)).toBe(-1024);
+    expect(simSource('sf', feed, null)).toBe(-1024);
     expect(simSource('6pos', feed, null)).toBe(buttonValue(3));
     expect(simSource('VFAS', feed, null)).toBe(11.4);
     expect(simSource('mAh', feed, null)).toBe(120);

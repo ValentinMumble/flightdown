@@ -59,7 +59,7 @@ export const SETUP_STEPS: {stick: Stick; ask: string}[] = [
   {stick: 'pitch', ask: 'Push the right stick forward, and hold it'},
   {stick: 'yaw', ask: 'Push the left stick to the right, and hold it'},
   {stick: 'collective', ask: 'Push the left stick all the way up, and hold it'},
-  {stick: 'throttle', ask: 'Arm and take the throttle out of hold, in an idle up (SF down, SB up)'},
+  {stick: 'throttle', ask: 'Arm and take the throttle out of hold, in an idle up (SC down, SE up)'},
 ];
 
 /** Further than this from where it started, an axis has moved. */
@@ -173,7 +173,7 @@ export function connectedPads(): Gamepad[] {
 
 /**
  * Arming and throttle hold as the radio sends them, when the model puts them on CH10 and CH11 (sim_switches.py in
- * edge-tx; SA and SF on the TX16S, SF and SB on the GX10): EdgeTX's
+ * edge-tx; SA and SF on the TX16S, SC and SE on the GX10): EdgeTX's
  * Classic joystick sends CH9 to CH32 as buttons, pressed above 0, so CH10 is button 1 and CH11 button 2. Null for a
  * model that does not.
  */
@@ -183,8 +183,8 @@ export function radioSwitches(
 ): {armed: boolean; throttleOn: boolean} | null {
   const sends = (channel: number, name: string) =>
     !!model?.mixes?.some(mix => mix.channel === channel && mix.name === name);
-  const arms = sends(9, 'SF arm') || sends(9, 'SA arm');
-  const holds = sends(10, 'SB on') || sends(10, 'SF on');
+  const arms = sends(9, 'SC arm') || sends(9, 'SF arm') || sends(9, 'SA arm');
+  const holds = sends(10, 'SE on') || sends(10, 'SB on') || sends(10, 'SF on');
   if (!arms || !holds || pad.buttons.length < 3) return null;
   return {armed: !!pad.buttons[1]?.pressed, throttleOn: !!pad.buttons[2]?.pressed};
 }
@@ -196,7 +196,7 @@ export const isGameController = (pad: Pick<Gamepad, 'mapping'>) => pad.mapping =
 const BUTTON = {y: 3, leftBumper: 4, rightBumper: 5, leftTrigger: 6, rightTrigger: 7, up: 12};
 
 /**
- * Rates to pick from on a game controller or the keyboard, as SG picks them on the radio: full, or the practice rates
+ * Rates to pick from on a game controller or the keyboard, as SF picks them on the radio: full, or the practice rates
  * (practice_rates.py in edge-tx), named by the cyclic's share. With the model's mixer the model applies them; without
  * it, these shares do.
  */
@@ -216,9 +216,9 @@ const dead = (value: number) =>
 /**
  * A game controller as a radio in mode 2: the left stick the collective (up and down) and the rudder, the right stick
  * the cyclic. Its sticks spring back to centre, so the collective's centre is the hover pitch (`hover`, -1 to 1). Each
- * pull of the left trigger turns the motor on or off (throttle hold, as SF), the right trigger is the rescue while
+ * pull of the left trigger turns the motor on or off (throttle hold, as SE), the right trigger is the rescue while
  * held (as SH), the left bumper steps through the idle ups, the right one through the rates (as SG), Y turns
- * self-level on and off (as SC), the D-pad's up arrow arms and disarms it (as SA): it starts disarmed, and the motor
+ * self-level on and off (as SF), the D-pad's up arrow arms and disarms it (as SC): it starts disarmed, and the motor
  * runs only armed and out of hold, as on the M2 EVO.
  */
 export class GameControllerSticks {

@@ -60,6 +60,9 @@ describe('describeFunction', () => {
       active: true,
     });
     expect(describeFunction({swtch: 'SA0', func: 'PLAY_TRACK', def: 'armed,1x'}, heli).text).toBe('says "armed"');
+    expect(describeFunction({swtch: 'ON', func: 'RGB_LED', def: 'heli,1,On'}, heli).text).toBe(
+      'runs the stick lights "heli"',
+    );
     expect(describeFunction({swtch: 'L16', func: 'RESET', def: 'Tmr1,1'}, heli).text).toBe('resets timer 1');
     expect(describeFunction({swtch: 'ON', func: 'BACKLIGHT', def: 'SL2,0'}, heli)).toEqual({
       text: 'sets the backlight from right slider',

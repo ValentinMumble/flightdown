@@ -225,7 +225,7 @@ export function Sim() {
     setReplayProblem('');
     const series = joinSeries(chosen.pack, parts as TelemetrySeries[]);
     // Found before the clock starts: reading the whole log takes a moment, which would start the replay late.
-    const {stretches, cuts} = readReplay(series, modelMapping(model), params);
+    const {stretches, cuts} = readReplay(series, modelMapping(model), params, chosen.pack.start);
     setReplay({
       series,
       mode: replayMode,
@@ -513,7 +513,7 @@ export function Sim() {
             </li>
             <li>Move a stick here: the sim finds it. If a stick moves the wrong way, set up the sticks once.</li>
             <li>
-              Pick the same heli here as on the radio. SF (arm) and SB (throttle hold) come in as two buttons the model
+              Pick the same heli here as on the radio. SC (arm) and SE (throttle hold) come in as two buttons the model
               sends on CH10 and CH11, so each works on its own, as on the field.
             </li>
           </ol>

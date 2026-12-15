@@ -30,6 +30,7 @@ import {windAt} from './wind';
 import {ReplayPilot} from './replayPilot';
 import {sampleAt} from '../model/telemetry';
 import {onPractice} from '../model/flying';
+import {logSwitches} from '../radio/roles';
 import type {CardModel} from '../radio/card';
 import {FACINGS, PAD, startDrill, updateDrill, type Drill, type Facing} from './drills';
 import {buildHeli, buildField, buildHoverBox} from './scene';
@@ -267,7 +268,7 @@ export default function SimView({
       let sticks: Controls;
       if (flown && !isGameController(flown)) {
         outputs = [...flown.axes];
-        // The radio sends its outputs as axes and CH9 on as buttons: SA on CH10 and SF on CH11 when the model sends
+        // The radio sends its outputs as axes and CH9 on as buttons: arming on CH10 and hold on CH11 when the model sends
         // them (sim_switches.py in edge-tx), else both show only as the motor's channel off cut.
         const read = readAxes(outputs, live.current.mapping);
         const switches = radioSwitches(live.current.model, flown);
@@ -332,7 +333,7 @@ export default function SimView({
         if (second <= replayEnd(replay.series)) {
           replayAt = second;
           const logMapping = mixer?.mapping ?? modelMapping(live.current.model);
-          ghost = loggedControls(replay.series, second, logMapping);
+          ghost = loggedControls(replay.series, second, logMapping, replay.start ?? '');
           // The pilot touching the sticks takes the heli back: the replay stops, the heli back on the pad.
           if (
             replay.mode === 'fly' &&
@@ -350,11 +351,12 @@ export default function SimView({
             // Until the first step of the frame flies it (each call moves the flip guide on).
             controls = ghost;
             outputs = loggedOutputs(replay.series, second);
-            const se = sampleAt(replay.series.time, replay.series.channels.se, second) ?? 0;
-            // Practice rates: SC middle or down on the GX10, SG up since 25 Nov 2026, SG down before, SD down before.
+            const switches = logSwitches(replay.start ?? '');
+            // Practice rates: SF middle or down on the GX10, SG up since 25 Nov 2026, SG down before, SD down before.
             const position = (name: string) => sampleAt(replay.series.time, replay.series.channels[name], second);
-            const practice = onPractice(position('sg'), position('sd'), replay.start ?? '', position('sc'));
-            loggedIdleUp = se < -0.5 ? 1 : se > 0.5 ? 3 : 2;
+            const practice = onPractice(position('sg'), position('sd'), replay.start ?? '', position(switches.level));
+            const picked = position(switches.idleUp) ?? 0;
+            loggedIdleUp = picked < -0.5 ? 1 : picked > 0.5 ? 3 : 2;
             sticks = {
               ...loggedSticks(replay.series, second),
               rescue: ghost.rescue,

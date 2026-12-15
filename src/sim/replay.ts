@@ -1,9 +1,10 @@
 /**
  * A logged pack replayed in the sim: what the radio sent (CH1 to CH6, logged in µs) read as the sim reads the radio,
- * through the model's reversals, with the rescue (SH) and self-level (SC) as logged. Shown beside the pilot's sticks,
+ * through the model's reversals, with the rescue (SH) and self-level as logged. Shown beside the pilot's sticks,
  * or flying the heli: open loop, so the sim heli drifts from the real one within seconds, the pilot's corrections
  * having answered the real heli's moves.
  */
+import {logSwitches} from '../radio/roles';
 import type {TelemetrySeries} from '../types';
 import {activeSpan, sampleAt} from '../model/telemetry';
 import type {Controls} from './physics';
@@ -47,13 +48,16 @@ export function loggedOutputs(series: TelemetrySeries, second: number): number[]
   });
 }
 
-/** What the log flew at a second, as the sim's controls: its outputs read through `mapping`, its rescue and level. */
-export function loggedControls(series: TelemetrySeries, second: number, mapping: Mapping): Controls {
+/**
+ * What the log flew at a second, as the sim's controls: its outputs read through `mapping`, its rescue and level.
+ * `start` is when the log started (radio time), for which switch was which then.
+ */
+export function loggedControls(series: TelemetrySeries, second: number, mapping: Mapping, start: string): Controls {
   const switchDown = (name: string) => (sampleAt(series.time, series.channels[name], second) ?? -1) >= 1;
   return {
     ...readAxes(loggedOutputs(series, second), mapping),
     rescue: switchDown('sh'),
-    level: switchDown('sc'),
+    level: switchDown(logSwitches(start).level),
   };
 }
 

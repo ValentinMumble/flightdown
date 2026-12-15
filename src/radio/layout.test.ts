@@ -148,4 +148,12 @@ describe('a GX10 model file', () => {
     expect(gx10.logicalSwitches![0].def).toBe('S1,0');
     expect(readModel('model20', lines).mixes![0].source).toBe('SL1');
   });
+
+  it('reads P1 and P2 (EdgeTX 2.12) as the S1 and S2 knobs too, not the curves', () => {
+    const lines = {mixData: {0: {destCh: 2, srcRaw: 'P1'}}, logicalSw: {0: {func: 'FUNC_VPOS', def: 'P2,0'}}};
+    const gx10 = readModel('model20', {...lines, customSwitches: {SW1: {type: '2POS'}}, header: {name: 'CP1'}});
+    expect(gx10.mixes![0].source).toBe('S1');
+    expect(gx10.logicalSwitches![0].def).toBe('S2,0');
+    expect(gx10.name).toBe('CP1');
+  });
 });

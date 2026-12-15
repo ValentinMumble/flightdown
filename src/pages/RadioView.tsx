@@ -981,8 +981,8 @@ export default function RadioView({
           model={model}
           now={{
             stick: valueAt('Thr') / 10.24,
-            idleUp: Math.round(valueAt('SE') / 1024) + 2,
-            practice: valueAt('SG') < -512,
+            idleUp: Math.round(valueAt('SB') / 1024) + 2,
+            practice: valueAt('SF') > -512,
           }}
         />
       )}

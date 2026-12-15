@@ -127,36 +127,41 @@ const ROLES: Record<string, Record<string, SwitchRole>> = {
 };
 
 /**
- * The GX10 flies from 9 Dec 2026 (the TX16S flew its last on 8 Dec). Its models (gx10_switches.py in edge-tx) arm on SF
- * (SA springs back there) and hold the throttle on SB, a left toggle as SF was on the TX16S; SB's middle holds too.
+ * The GX10 flies from 9 Dec 2026 (the TX16S flew its last on 8 Dec). Its models (gx10_switches.py, then gx10_swap.py in
+ * edge-tx) arm on SC (SA springs back there), hold the throttle on SE (its middle too) and pick the idle up on SB.
  */
 export const GX10_FROM = '2026-12-09';
 const onTx16s = (at?: string) => at !== undefined && at < GX10_FROM;
 
 /** The switch that holds the throttle, as a log started at `at` keeps it (the GX10's when not given). */
-export const holdSwitch = (at?: string) => (onTx16s(at) ? 'SF' : 'SB');
+export const holdSwitch = (at?: string) => (onTx16s(at) ? 'SF' : 'SE');
 
-/** A model's roles moved to the GX10's switches: SA's arming onto SF, SF's hold onto SB. */
+/** The log's columns for the idle up and for self-level (with the low rates on the GX10), as that log's radio has them. */
+export const logSwitches = (at?: string) => (onTx16s(at) ? {idleUp: 'se', level: 'sc'} : {idleUp: 'sb', level: 'sf'});
+
+/** A model's roles moved to the GX10's switches: SA's arming onto SC, SF's hold onto SE, SE's idle ups onto SB. */
 function onGx10(roles: Record<string, SwitchRole>): Record<string, SwitchRole> {
-  const {SA: arm, SF: hold, ...rest} = roles;
+  const {SA: arm, SF: hold, SE: idleUp, SC: level, ...rest} = roles;
   if (!arm || !hold) return roles;
   return {
     ...rest,
-    SF: {
+    SB: idleUp,
+    SF: level,
+    SC: {
       job: arm.job,
       up: arm.up,
       middle: arm.middle,
-      down: ['Armed', 'the motor runs once SB is up too'],
+      down: ['Armed', 'the motor runs once SE is up too'],
       running: 'down',
     },
-    SB: {...hold, up: ['Throttle on', 'once SF is down too'], middle: ['Hold', 'the motor stops'], running: 'up'},
+    SE: {...hold, up: ['Throttle on', 'once SC is down too'], middle: ['Hold', 'the motor stops'], running: 'up'},
   };
 }
 /**
- * SC on the GX10's models: the low (practice) rates moved there beside the self-level on 7 Dec 2026 (practice_on_sc.py
- * in edge-tx), so SG does nothing on them any more.
+ * SF on the GX10's models: the low (practice) rates, beside the self-level since 7 Dec 2026 (practice_on_sc.py, then
+ * gx10_swap.py in edge-tx), so SG does nothing on them any more.
  */
-const LOW_RATES_ON_SC: Record<string, SwitchRole> = {
+const LOW_RATES: Record<string, SwitchRole> = {
   'M2 EVO': {
     job: 'Low rates and self-level',
     up: ['Off', 'full rates'],
@@ -173,7 +178,7 @@ const LOW_RATES_ON_SC: Record<string, SwitchRole> = {
 const GX10_ROLES = Object.fromEntries(
   Object.entries(ROLES).map(([model, roles]) => {
     const {SG: _practice, ...moved} = onGx10(roles);
-    return [model, LOW_RATES_ON_SC[model] ? {...moved, SC: LOW_RATES_ON_SC[model]} : moved];
+    return [model, LOW_RATES[model] ? {...moved, SF: LOW_RATES[model]} : moved];
   }),
 );
 

@@ -141,19 +141,19 @@ function KeyMap({info}: {info: SimInfo | null}) {
     {keys: '↑ ↓', radio: 'Ele', does: 'Pitch'},
     {
       keys: 'X',
-      radio: 'SF',
+      radio: 'SC',
       does: 'Arm',
       state: controls && (controls.armed ? 'Armed' : 'Safe'),
       lit: !!controls?.armed,
     },
     {
       keys: 'Space',
-      radio: 'SB',
+      radio: 'SE',
       does: 'Motor on and off (Q: hold)',
       state: controls && (controls.throttle ? 'On' : 'Hold'),
       lit: !!controls?.throttle,
     },
-    {keys: '1 2 3', radio: 'SE', does: 'Idle up', state: controls && info ? `IU ${info.idleUp}` : undefined},
+    {keys: '1 2 3', radio: 'SB', does: 'Idle up', state: controls && info ? `IU ${info.idleUp}` : undefined},
     {
       keys: 'E',
       radio: 'SH',
@@ -161,10 +161,10 @@ function KeyMap({info}: {info: SimInfo | null}) {
       state: controls?.rescue ? 'Rescue' : undefined,
       lit: !!controls?.rescue,
     },
-    {keys: 'P', radio: 'SC mid', does: 'Rates', state: controls?.rates, lit: isLowered(controls?.rates)},
+    {keys: 'P', radio: 'SF mid', does: 'Rates', state: controls?.rates, lit: isLowered(controls?.rates)},
     {
       keys: 'L',
-      radio: 'SC down',
+      radio: 'SF down',
       does: 'Self-level',
       state: controls && (controls.level ? 'On' : 'Off'),
       lit: !!controls?.level,
@@ -200,16 +200,16 @@ function PadMap({info}: {info: SimInfo | null}) {
   const rows: {pad: string; radio: string; does: string; state?: string; lit?: boolean}[] = [
     {
       pad: 'LT',
-      radio: 'SB',
+      radio: 'SE',
       does: 'Motor on and off',
       state: controls && (controls.throttle ? 'On' : 'Hold'),
       lit: lit.lt,
     },
-    {pad: '▲', radio: 'SF', does: 'Arm', state: controls && (lit.up ? 'Armed' : 'Safe'), lit: lit.up},
-    {pad: 'LB', radio: 'SE', does: 'Idle up', state: controls && info ? `IU ${info.idleUp}` : undefined},
+    {pad: '▲', radio: 'SC', does: 'Arm', state: controls && (lit.up ? 'Armed' : 'Safe'), lit: lit.up},
+    {pad: 'LB', radio: 'SB', does: 'Idle up', state: controls && info ? `IU ${info.idleUp}` : undefined},
     {pad: 'RT', radio: 'SH', does: 'Rescue, held', state: lit.rt ? 'Rescue' : undefined, lit: lit.rt},
-    {pad: 'RB', radio: 'SC mid', does: 'Rates', state: controls?.rates, lit: lit.rb},
-    {pad: 'Y', radio: 'SC down', does: 'Self-level', state: controls && (controls.level ? 'On' : 'Off'), lit: lit.y},
+    {pad: 'RB', radio: 'SF mid', does: 'Rates', state: controls?.rates, lit: lit.rb},
+    {pad: 'Y', radio: 'SF down', does: 'Self-level', state: controls && (controls.level ? 'On' : 'Off'), lit: lit.y},
   ];
   const part = (on: boolean) => `sim-pad-part${on ? ' lit' : ''}`;
   return (
@@ -227,7 +227,7 @@ function PadMap({info}: {info: SimInfo | null}) {
       >
         <rect className={part(lit.lt)} x="46" y="6" width="58" height="20" rx="7" />
         <text className="sim-pad-text" x="75" y="20">
-          LT · SB
+          LT · SE
         </text>
         <rect className={part(lit.rt)} x="156" y="6" width="58" height="20" rx="7" />
         <text className="sim-pad-text" x="185" y="20">
@@ -235,11 +235,11 @@ function PadMap({info}: {info: SimInfo | null}) {
         </text>
         <rect className="sim-pad-part" x="38" y="29" width="68" height="15" rx="7" />
         <text className="sim-pad-text small" x="72" y="40">
-          LB · SE {controls && info ? `IU${info.idleUp}` : ''}
+          LB · SB {controls && info ? `IU${info.idleUp}` : ''}
         </text>
         <rect className={part(lit.rb)} x="154" y="29" width="68" height="15" rx="7" />
         <text className="sim-pad-text small" x="188" y="40">
-          RB · SG
+          RB · SF
         </text>
         <path
           className="sim-pad-body"
@@ -262,7 +262,7 @@ function PadMap({info}: {info: SimInfo | null}) {
         <path className="sim-pad-dim" d="M96 116h8v-8h8v8h8v8h-8v8h-8v-8h-8z" />
         <rect className={part(lit.up)} x="104" y="108" width="8" height="8" />
         <text className="sim-pad-text small" x="128" y="114">
-          SF
+          SC
         </text>
         <circle className="sim-pad-dim" cx="172" cy="86" r="7" />
         <circle className="sim-pad-dim" cx="200" cy="86" r="7" />
@@ -272,7 +272,7 @@ function PadMap({info}: {info: SimInfo | null}) {
           Y
         </text>
         <text className="sim-pad-text small" x="210" y="66">
-          SC
+          SF
         </text>
       </svg>
       {rows.map(row => (

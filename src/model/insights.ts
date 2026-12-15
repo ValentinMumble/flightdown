@@ -116,12 +116,12 @@ export function bladeAngles(series: TelemetrySeries): number[] | null {
 
 /**
  * The marks a calibration flight for the sim left (the switch down to start one, up to end it): SB on the TX16S, where
- * it did nothing else; SD, the GX10's top button, in a log started on the GX10 (`at`, its start), as SB holds there.
+ * it did nothing else; SD, the GX10's top button, in a log started on the GX10 (`at`, its start), as SB picks the idle up there.
  * From each press to its next sample up, numbered in the order flown.
  */
 export function switchMarks(series: TelemetrySeries, at?: string): {start: number; end: number}[] {
   const {time} = series;
-  const switchB = series.channels[holdSwitch(at) === 'SB' ? 'sd' : 'sb'] ?? [];
+  const switchB = series.channels[holdSwitch(at) === 'SF' ? 'sb' : 'sd'] ?? [];
   const marks: {start: number; end: number}[] = [];
   let from: number | null = null;
   for (let index = 0; index <= time.length; index += 1) {

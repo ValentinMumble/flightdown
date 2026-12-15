@@ -93,9 +93,9 @@ const toRadio = (value: number) => Math.round(Math.max(-1, Math.min(1, value)) *
 
 /**
  * A source, as a widget asks for it (getValue's name, a switch, an output CH1, a sensor, or tele(n)), from the feed.
- * The switches are set as flying it: armed (SA down), throttle hold off with the motor on (SF), the idle up on SE,
- * the rescue (SH) while held, self-level (SC) as set, the practice rates (SG) with lower rates picked. Outputs come from the radio itself when it is the controller; else from
- * the sticks, reversed as the model reverses them.
+ * The switches are set as flying it: armed (SC down), throttle hold off with the motor on (SE), the idle up on SB,
+ * the rescue (SH) while held, self-level (SF down) and the low rates (SF middle) as set. Outputs come from the radio
+ * itself when it is the controller; else from the sticks, reversed as the model reverses them.
  */
 export function simSource(
   asked: string,
@@ -125,17 +125,17 @@ export function simSource(
       return toRadio(feed.controls.yaw);
     case 'thr':
       return toRadio(feed.controls.collective);
-    // Arming on SF, hold on SB: the GX10's switches (gx10_switches.py in edge-tx).
-    case 'sf':
+    // Arming on SC, hold on SE, the idle up on SB: the GX10's switches (gx10_swap.py in edge-tx).
+    case 'sc':
       return feed.controls.armed === false ? UP : DOWN;
-    case 'sb':
-      return (feed.controls.throttleOn ?? feed.motor) ? UP : DOWN;
     case 'se':
+      return (feed.controls.throttleOn ?? feed.motor) ? UP : DOWN;
+    case 'sb':
       return feed.idleUp === 1 ? UP : feed.idleUp === 2 ? MIDDLE : DOWN;
     case 'sh':
       return feed.rescue ? DOWN : UP;
-    // SC on the GX10 (practice_on_sc.py in edge-tx): up full rates, middle low rates, down self-level on low rates.
-    case 'sc':
+    // SF: up full rates, middle low rates, down self-level on low rates.
+    case 'sf':
       return feed.controls.level ? DOWN : isLowered(feed.controls.rates) ? MIDDLE : UP;
     case 'sg':
       return isLowered(feed.controls.rates) ? UP : DOWN;

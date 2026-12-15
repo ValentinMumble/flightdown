@@ -8,10 +8,10 @@ import {RADIOS, type RadioProfile} from '../../radio/radios';
 // The TX16S's switches, sticks and sources as the Radio tab draws and sets them.
 
 /**
- * What a source reads before anything sets it: the radio's own battery is not flat, SB down holds the throttle, SC up
+ * What a source reads before anything sets it: the radio's own battery is not flat, SE down holds the throttle, SF up
  * flies full rates (as the start-up check wants them).
  */
-export const RESTING: Record<string, number> = {TX_VOLTAGE: 8.1, SB: 1024, SC: -1024};
+export const RESTING: Record<string, number> = {TX_VOLTAGE: 8.1, SE: 1024, SF: -1024};
 
 /** A switch, a stick or an output: a position from -1024 to 1024. Anything else (a sensor) is a plain number. */
 export const isPositional = (name: string) => /^S[A-Z]\d?$|switch|^ch\(|^I\d+$|^(Thr|Rud|Ele|Ail)$/i.test(name);

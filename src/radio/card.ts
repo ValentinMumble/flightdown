@@ -246,14 +246,15 @@ function curvesOf(data: Yaml): CardCurve[] {
 }
 
 /**
- * A GX10 model file (EdgeTX 3.0: it has the GX10's SW1 to SW6, `customSwitches`) names its S1 and S2 sliders SL1 and
- * SL2, which on the TX16S are its side sliders: the tab reads them as S1 and S2, the names it knows the knobs by.
+ * A GX10 model file (it has the GX10's SW1 to SW6, `customSwitches`) names its S1 and S2 knobs P1 and P2 on EdgeTX 2.12,
+ * SL1 and SL2 on 3.0, which on the TX16S are its S1 and buttons, and its side sliders: the tab reads them as S1 and S2,
+ * the names it knows the knobs by.
  */
 function withTx16sNames(data: Yaml): Yaml {
   if (!data.customSwitches) return data;
   const rename = (value: unknown): unknown =>
     typeof value === 'string'
-      ? value.replace(/(?<![A-Za-z0-9])SL([12])(?![0-9])/g, 'S$1')
+      ? value.replace(/(?<![A-Za-z0-9])(?:SL|P)([12])(?![A-Za-z0-9])/g, 'S$1')
       : Array.isArray(value)
         ? value.map(rename)
         : value && typeof value === 'object'

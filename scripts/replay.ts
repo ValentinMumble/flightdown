@@ -55,9 +55,9 @@ for (const sortie of [...doc.sorties].sort((left, right) => left.date.localeComp
     const parts = await Promise.all(pack.files.map(file => readSeries(file.id)));
     if (parts.some(part => !part)) continue;
     const series = joinSeries(pack, parts as never);
-    const {stretches: found, cuts} = readReplay(series, mapping, params);
+    const {stretches: found, cuts} = readReplay(series, mapping, params, pack.start);
     const crashes = crashesIn(pack, sortie.crashTimes);
-    const pilot = new ReplayPilot({series, stretches: found, cuts, crashes}, params);
+    const pilot = new ReplayPilot({series, stretches: found, cuts, crashes, start: pack.start}, params);
     const state = restingState(new Vector3(0, 0, -5));
     const from = replayStart(series);
     const to = replayEnd(series);

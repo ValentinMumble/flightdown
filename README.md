@@ -60,7 +60,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   its chart colour), every pack's voltage under load, each pack's resistance over time (a chart a pack on one scale,
   with the tiring and worn bands), the flips and rolls added up, pack health (resistance first to latest, tiring or worn against its first reading or the freshest pack, its trend a flight, the flights left
   before it is worn at that rate, mAh a flight, lowest cell), the power curve (current against collective, a cloud
-  a pack and the line they all make), the sticks from the logs (rescues, self-level, practice rates (SC middle or down on the GX10), idle ups, cyclic
+  a pack and the line they all make), the sticks from the logs (rescues, self-level, practice rates (SF middle or down on the GX10), idle ups, cyclic
   work, sortie by sortie), the current each idle up draws and the time a pack gives in it, and what it costs (helis
   and gear bought, crash parts priced from the spares, each heli an hour).
 - **Weather:** each outdoor sortie at a located spot gets the wind, gusts, temperature and rain over the hours it flew
@@ -68,7 +68,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   on its strip (rain, wind, frost, or how cloudy).
 - **Sim:** fly the low-poly Huey (in the heli's colour, windows added) on a page of its own, from the pilot's spot,
   with the TX16S plugged in as a USB joystick (Classic mode: the model's own outputs, so its rates, curves, idle ups
-  and holds, plus arming and hold as buttons on CH10 and CH11: SF and SB on the GX10, SA and SF on the TX16S), a game controller (mode 2, drawn beside the view while one is flown, with the radio switch each control stands for; the
+  and holds, plus arming and hold as buttons on CH10 and CH11: SC and SE on the GX10, SA and SF on the TX16S), a game controller (mode 2, drawn beside the view while one is flown, with the radio switch each control stands for; the
   keyboard's keys drawn the same way when nothing is plugged in) or the
   keyboard, these two flown through the model's own mixer from the card (its rates, curves and switches; it gives back
   the logged outputs from the logged sticks). A logged pack replays: Watch it (its sticks fly the heli, a stand-in pilot adding the corrections a log
@@ -113,7 +113,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   timers; pick one to light what it reads and what reads it (`logic.ts`). Idle ups: the throttle and the pitch across
   the collective stick in each idle up, practice rates dashed, from the model's own mixer, and each one's values, read
   at the stick or wherever the chart is pointed (`idleUps.ts`). Set the switches by hand (a click on one moves
-  it; SH, the red rescue switch, springs back, down only while held; SB starts in hold: on the GX10, SB holds and SF arms; older logs keep the TX16S's SF and SA), the 6-position buttons and the S1
+  it; SH, the red rescue switch, springs back, down only while held; SE starts in hold: on the GX10, SE holds and SC arms; older logs keep the TX16S's SF and SA), the 6-position buttons and the S1
   knob above the screen, the two sticks under it (dragged; all but the throttle spring back), or
   replay a logged pack: its log drives the sensors, the buttons, the S1 knob, the switches (their real positions; in older logs, the
   arming ones follow the rotor, on while the pack draws 2 A) and the outputs; a log with no mAh sensor counts the mAh

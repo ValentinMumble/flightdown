@@ -2,10 +2,11 @@
  * How a pack was flown, from its log's switches and sticks: the rescues pulled, the time in self-level, on practice
  * rates and in each idle up, how busy the cyclic was, and the current each idle up drew. The switches are the M2 EVO's
  * and the K110S's (src/radio/roles.ts): SC down self-level, SG up practice rates (SG down before 25 Nov 2026 14:00, SD
- * down before 23 Nov; SC middle or down on the GX10), SE the idle up, SH held the rescue.
+ * down before 23 Nov), SE the idle up, SH held the rescue; on the GX10 SF self-level and low rates, SB
+ * the idle up.
  */
 import type {TelemetrySeries} from '../types';
-import {GX10_FROM} from '../radio/roles';
+import {GX10_FROM, logSwitches} from '../radio/roles';
 import {motorRunning} from './telemetry';
 
 /**
@@ -18,16 +19,16 @@ export const PRACTICE_UP_SINCE = '2026-11-25T14:00';
 
 /**
  * Whether a log's switches say practice rates, in a log started then (its radio time, or only its day): SG and SD on the
- * TX16S, SC on the GX10 (practice_on_sc.py in edge-tx: middle low rates, down self-level on low rates; up off).
+ * TX16S, SF on the GX10 (`level`, gx10_swap.py in edge-tx: middle low rates, down self-level on low rates; up off).
  */
 export const onPractice = (
   sg: number | null | undefined,
   sd: number | null | undefined,
   when: string,
-  sc?: number | null,
+  level?: number | null,
 ) =>
   when >= GX10_FROM
-    ? (sc ?? -1) > -0.5
+    ? (level ?? -1) > -0.5
     : when >= PRACTICE_UP_SINCE
       ? (sg ?? 0) <= -1
       : (sg ?? 0) >= 1 || (sd ?? 0) >= 1;
@@ -46,7 +47,7 @@ export interface FlyingStats {
   level: number;
   /** Seconds on practice rates, the motor on; null for a log from before them. */
   practice: number | null;
-  /** Seconds in each idle up (SE up, middle, down), the motor on. */
+  /** Seconds in each idle up (its switch up, middle, down), the motor on. */
   idleUps: [number, number, number];
   /** The mean current (A) in each idle up, null where it was not flown or no current was logged. */
   amps: [number | null, number | null, number | null];
@@ -65,11 +66,15 @@ export function flyingStats(series: TelemetrySeries, when: string): FlyingStats 
   const steps = time.slice(1).map((second, index) => second - time[index]);
   const fast =
     steps.length > 0 && [...steps].sort((left, right) => left - right)[Math.floor(steps.length / 2)] <= FAST_LOG;
+  const switches = logSwitches(when);
   const stats: FlyingStats = {
     flying: 0,
     rescues: 0,
     level: 0,
-    practice: when >= PRACTICE_SINCE && (channels.sd || channels.sg || (when >= GX10_FROM && channels.sc)) ? 0 : null,
+    practice:
+      when >= PRACTICE_SINCE && (channels.sd || channels.sg || (when >= GX10_FROM && channels[switches.level]))
+        ? 0
+        : null,
     idleUps: [0, 0, 0],
     amps: [null, null, null],
     travel: null,
@@ -83,12 +88,12 @@ export function flyingStats(series: TelemetrySeries, when: string): FlyingStats 
     if (step <= 0 || step > MAX_STEP) continue;
     stats.flying += step;
     if (at('sh', index) === 1 && at('sh', index - 1) !== 1) stats.rescues += 1;
-    if (at('sc', index) === 1) stats.level += step;
-    if (stats.practice !== null && onPractice(at('sg', index), at('sd', index), when, at('sc', index)))
+    if (at(switches.level, index) === 1) stats.level += step;
+    if (stats.practice !== null && onPractice(at('sg', index), at('sd', index), when, at(switches.level, index)))
       stats.practice += step;
-    const switchE = at('se', index);
-    if (switchE !== undefined) {
-      const idleUp = Math.round(switchE) + 1;
+    const picked = at(switches.idleUp, index);
+    if (picked !== undefined) {
+      const idleUp = Math.round(picked) + 1;
       stats.idleUps[idleUp] += step;
       const amps = at('current', index);
       if (amps !== undefined) {
