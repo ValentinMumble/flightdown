@@ -1,17 +1,12 @@
-/* Instruments and controls. */
+/* Sections and controls. The keys, the windows and the wells are in machine.css. */
 
-/* An instrument: a dark bezel, its name in cyan along the top. */
+/* A section: no frame, a line across the case above it. What is cut in the case (a heli, a pack) is a well. */
 .panel,
 .card {
   position: relative;
   min-width: 0;
-  padding: 16px 18px 18px;
-  border-radius: var(--radius);
-  background: linear-gradient(to bottom, var(--panel-2), var(--panel));
-  border: 1px solid var(--bezel);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 30px rgba(0, 0, 0, 0.35);
+  padding: 18px 0 10px;
+  border-top: 1px solid var(--bezel);
 }
 
 .panel-head,
@@ -29,65 +24,18 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--display);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--label);
-}
-
-.panel-label::before,
-.card-title::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--label);
-  box-shadow: 0 0 6px var(--label);
+  font-size: 1.375rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-transform: lowercase;
 }
 
 .panel-note,
 .card-sub {
+  margin-top: 3px;
   font-size: 0.75rem;
   color: var(--muted);
-}
-
-.readout {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 2.5rem;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-}
-
-.readout small {
-  margin-left: 4px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--ink-2);
-  letter-spacing: 0.06em;
-}
-
-.readout.good {
-  color: var(--good);
-  text-shadow: 0 0 18px rgba(61, 220, 132, 0.35);
-}
-
-.readout.caution {
-  color: var(--caution);
-  text-shadow: 0 0 18px rgba(255, 176, 32, 0.3);
-}
-
-.readout.warning {
-  color: var(--warning);
-  text-shadow: 0 0 18px rgba(255, 77, 79, 0.3);
-}
-
-.readout.accent {
-  color: var(--accent);
-  text-shadow: 0 0 18px rgba(255, 122, 26, 0.35);
 }
 
 .caption {
@@ -96,7 +44,7 @@
   color: var(--ink-2);
 }
 
-/* Page title on wide screens: display type, spaced out. */
+/* Page title on wide screens: thin and large. */
 .page-head {
   display: flex;
   align-items: flex-end;
@@ -109,12 +57,12 @@
 .page-title {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  gap: 12px;
+  font-size: 2.625rem;
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-transform: lowercase;
 }
 
 .page-sub {
@@ -135,8 +83,8 @@
 .bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
-  align-items: stretch;
+  gap: 24px 34px;
+  align-items: start;
 }
 
 .span-3 {
@@ -207,10 +155,6 @@
   .span-4.half {
     grid-column: span 6;
   }
-
-  .readout {
-    font-size: 2.125rem;
-  }
 }
 
 .grid {
@@ -223,12 +167,10 @@
 }
 
 .section-title {
-  font-family: var(--display);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  font-size: 1.375rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
 }
 
 .section-head {
@@ -245,26 +187,10 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 38px;
-  padding: 0 15px;
-  border: 1px solid var(--bezel-strong);
-  border-radius: 10px;
-  background: var(--panel-3);
-  color: var(--ink);
+  min-height: 40px;
+  padding: 0 16px;
   font-size: 0.875rem;
-  font-weight: 600;
   white-space: nowrap;
-  transition:
-    transform 120ms ease,
-    background 120ms ease;
-}
-
-.button:hover {
-  background: #1e2938;
-}
-
-.button:active {
-  transform: scale(0.97);
 }
 
 .button:disabled {
@@ -273,22 +199,12 @@
 }
 
 .button.solid {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: var(--display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  box-shadow: 0 0 22px rgba(255, 122, 26, 0.28);
-}
-
-.button.solid:hover {
-  background: #ff8c3a;
+  --hi: var(--blue-hi);
+  --lo: var(--blue);
+  --gloss: 0.25;
 }
 
 .button.danger {
-  border-color: rgba(255, 77, 79, 0.35);
-  background: var(--warning-soft);
   color: var(--warning);
 }
 
@@ -298,14 +214,9 @@
   color: var(--ink-2);
 }
 
-.button.ghost:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.05);
-}
-
 .button.small {
-  min-height: 30px;
-  padding: 0 11px;
+  min-height: 34px;
+  padding: 0 12px;
   font-size: 0.8125rem;
 }
 
@@ -314,14 +225,11 @@
 }
 
 .icon-button {
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--bezel);
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   display: grid;
   place-items: center;
-  background: var(--panel-3);
-  color: var(--ink);
   flex-shrink: 0;
 }
 
@@ -336,44 +244,28 @@
   justify-content: space-between;
 }
 
-/* The debrief's sections, under the top bar: regular glass, as the page scrolls under it. */
+/* The debrief's sections, under the top bar: a row of keys in one black bed, as the page scrolls under it. */
 .jump-bar {
   position: sticky;
   z-index: 15;
   display: flex;
-  gap: 4px;
+  gap: 1px;
   margin: 14px 0;
-  padding: 4px;
   overflow-x: auto;
   scrollbar-width: none;
-  border-radius: 12px;
-  border: 1px solid var(--bezel);
-  background-color: var(--glass-regular);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  border-radius: var(--radius-small);
+  background: var(--socket);
+  box-shadow:
+    0 0 0 4px var(--page),
+    0 1px 0 var(--shine);
 }
 
 .jump-bar button {
   flex: 1 0 auto;
-  border: 0;
-  border-radius: 9px;
-  padding: 7px 12px;
-  background: transparent;
-  color: var(--ink-2);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  text-transform: lowercase;
+  min-height: 40px;
+  padding: 6px 14px 0;
+  font-size: 0.8125rem;
   white-space: nowrap;
-}
-
-.jump-bar button[aria-current='true'] {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 20%, transparent),
-    color-mix(in srgb, var(--accent) 6%, transparent)
-  );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
-  color: var(--ink);
 }
 
 @media (max-width: 860px) {
@@ -415,7 +307,7 @@
 .toolbar .segmented button {
   display: inline-flex;
   align-items: center;
-  padding-block: 0;
+  padding-bottom: 0;
 }
 
 /* A page's filters: the toolbar, then the chips under it. */
@@ -438,9 +330,9 @@
   padding: 0 5px;
   border-radius: 9px;
   background: var(--accent);
-  color: #04110a;
+  color: var(--accent-ink);
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 @media (max-width: 860px) {
@@ -483,75 +375,33 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 9px;
-  border: 1px solid var(--bezel);
-  background: var(--panel-2);
-  color: var(--ink-2);
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
   font-size: 0.8125rem;
-  font-weight: 550;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.chip:hover {
-  color: var(--ink);
-}
-
-.chip[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  background: var(--label-soft);
-  color: var(--ink);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 15%, transparent);
-}
-
-/* A row with one picked: the others dimmed (their emoji too), back on hover. */
-.chips:has(> .chip[aria-pressed='true']) > .chip[aria-pressed='false'] {
-  opacity: 0.5;
-}
-
-.chips:has(> .chip[aria-pressed='true']) > .chip[aria-pressed='false']:hover {
-  opacity: 1;
-}
-
 .segmented {
   display: inline-flex;
-  padding: 3px;
-  gap: 3px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--bezel);
+  gap: 1px;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+  /* Its bed is as long as its keys, whatever it stands in. */
+  width: max-content;
+  border-radius: var(--radius-small);
+  background: var(--socket);
+  box-shadow: 0 1px 0 var(--shine);
 }
 
 .segmented a,
 .segmented button {
-  border: 0;
-  background: transparent;
-  padding: 7px 14px;
-  border-radius: 9px;
-  font-family: var(--display);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  min-height: 38px;
+  padding: 6px 14px 0;
+  font-size: 0.8125rem;
   white-space: nowrap;
-}
-
-.segmented [aria-current='page'],
-.segmented [aria-pressed='true'] {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 20%, transparent),
-    color-mix(in srgb, var(--accent) 6%, transparent)
-  );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
-  color: var(--ink);
 }
 
 .dot {
@@ -565,46 +415,17 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: var(--panel-3);
-  color: var(--ink-2);
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--ink);
   white-space: nowrap;
 }
 
-.pill.good {
-  background: var(--good-soft);
-  color: var(--good);
-}
-
-.pill.caution {
-  background: var(--caution-soft);
-  color: var(--caution);
-}
-
-.pill.critical {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-
-.pill.accent {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 .pill.label {
-  background: var(--label-soft);
-  color: var(--label);
+  color: var(--muted);
 }
 
-/* A rubber stamp on a heli that left the hangar. */
-/*
- * A heli's status as a cockpit annunciator: a status light and its label on a dim lit plate. Flying glows green,
- * grounded amber, lost red; sold and retired are unlit.
- */
+/* A heli's status: a small light and a word. Flying is green, grounded amber, lost red; sold and retired are unlit. */
 .stamp {
   --tone: var(--muted);
   display: inline-flex;
@@ -613,17 +434,9 @@
   /* Never stretched by a column it sits in. */
   width: max-content;
   flex: none;
-  padding: 4px 10px 4px 8px;
-  border-radius: 7px;
-  border: 1px solid color-mix(in srgb, var(--tone) 34%, transparent);
-  background: color-mix(in srgb, var(--tone) 11%, rgba(5, 7, 11, 0.6));
-  color: var(--tone);
-  font-family: var(--display);
-  font-size: 0.6875rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
   line-height: 1.2;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .stamp::before {
@@ -650,9 +463,6 @@
 
 .stamp.sold,
 .stamp.retired {
-  --tone: var(--ink-2);
-  border-color: var(--bezel-strong);
-  background: rgba(5, 7, 11, 0.6);
   color: var(--muted);
 }
 
@@ -669,8 +479,8 @@
   display: flex;
   flex-direction: column;
   border-radius: var(--radius);
-  border: 1px solid var(--bezel);
-  background: var(--panel);
+  border: 1px solid var(--screen-edge);
+  background: var(--screen);
   overflow: hidden;
 }
 
@@ -705,7 +515,7 @@ button.list-row:hover {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-weight: 600;
+  font-weight: 500;
   min-width: 0;
 }
 
@@ -752,12 +562,10 @@ button.list-row:hover {
 
 .field > label,
 .field-label {
-  font-family: var(--display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-family: var(--print);
+  font-size: 0.75rem;
   text-transform: uppercase;
-  color: var(--label);
+  color: var(--ink);
 }
 
 .field-row {
@@ -785,9 +593,8 @@ button.list-row:hover {
 }
 
 .pack-line-number {
-  font-family: var(--display);
-  font-weight: 600;
-  color: var(--label);
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .input {
@@ -796,14 +603,13 @@ button.list-row:hover {
   padding: 9px 12px;
   border-radius: var(--radius-small);
   border: 1px solid var(--bezel-strong);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--screen);
   font-size: 1rem;
   outline: none;
 }
 
 .input:focus {
-  border-color: var(--label);
-  box-shadow: 0 0 0 3px var(--label-soft);
+  border-color: var(--ink);
 }
 
 textarea.input {
@@ -828,18 +634,16 @@ input[type='date'].input {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 4px;
+  padding: 3px;
   border-radius: var(--radius-small);
   border: 1px solid var(--bezel-strong);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--screen);
 }
 
 .stepper button {
-  width: 36px;
-  height: 34px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--panel-3);
+  width: 38px;
+  height: 36px;
+  padding: 0;
   display: grid;
   place-items: center;
 }
@@ -847,9 +651,8 @@ input[type='date'].input {
 .stepper output {
   flex: 1;
   text-align: center;
-  font-family: var(--display);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* A stepper whose value can also be typed (the pack time): the field looks like the stepper's number. */
@@ -863,7 +666,7 @@ input[type='date'].input {
   text-align: center;
   font-family: var(--font);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -872,13 +675,12 @@ input[type='date'].input {
 }
 
 .stepper:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: var(--ink);
 }
 
 /* The chip that shows the rest of a list. */
 .chip.more {
   color: var(--muted);
-  border-style: dashed;
 }
 
 .form-actions {
@@ -945,6 +747,10 @@ input[type='date'].input {
 .chart {
   width: 100%;
   height: 240px;
+  padding: 12px 12px 6px 4px;
+  border-radius: var(--radius);
+  border: 1px solid var(--screen-edge);
+  background: var(--screen);
 }
 
 .chart.tall {
@@ -956,9 +762,9 @@ input[type='date'].input {
 }
 
 .chart text {
-  fill: var(--muted);
+  font-family: var(--print);
   font-size: 0.6875rem;
-  font-family: var(--display);
+  fill: var(--muted);
 }
 
 .legend {
@@ -985,20 +791,16 @@ input[type='date'].input {
 
 .tooltip {
   padding: 8px 11px;
-  border-radius: 12px;
-  background: var(--glass-thick);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: var(--glass-edge);
+  border-radius: var(--radius-small);
+  background: var(--panel-2);
+  box-shadow: var(--float);
   font-size: 0.75rem;
   color: var(--ink);
   min-width: 140px;
 }
 
 .tooltip-title {
-  font-family: var(--display);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 500;
   margin-bottom: 4px;
 }
 
@@ -1055,21 +857,19 @@ input[type='date'].input {
 }
 
 .bar-line .value {
-  font-family: var(--display);
-  font-weight: 650;
+  font-weight: 500;
   flex-shrink: 0;
 }
 
 .bar-track {
   height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
+  border-radius: 1px;
+  background: var(--rest);
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: 999px;
 }
 
 .banner {
@@ -1080,13 +880,13 @@ input[type='date'].input {
   flex-wrap: wrap;
   padding: 11px 14px 11px 16px;
   border-radius: var(--radius-small);
-  border: 1px solid rgba(255, 176, 32, 0.3);
-  background: var(--caution-soft);
+  border: 1px solid var(--screen-edge);
+  background: var(--screen);
   font-size: 0.875rem;
 }
 
 .banner b {
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .empty {
@@ -1119,7 +919,7 @@ input[type='date'].input {
 
 .kv dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: 500;
   text-align: right;
 }
 
@@ -1155,7 +955,7 @@ button.card {
   gap: 6px;
   margin: 0 0 8px;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
 }
 

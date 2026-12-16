@@ -2,7 +2,8 @@ import {useMemo} from 'react';
 import {Link, useParams} from 'react-router';
 import {ChevronRight, Pencil, Plus} from 'lucide-react';
 import {useStore} from '../data/store';
-import {Empty, Figure, PageHeader, useOverlay} from '../components/ui';
+import {Empty, PageHeader, useOverlay} from '../components/ui';
+import {Figure} from '../components/readings';
 import {FlightStrip} from '../components/SortieRow';
 import {MinuteMeter, Panel, Stamp} from '../components/instruments';
 import {HeliForm} from '../components/forms/HeliForm';
@@ -49,7 +50,7 @@ export function HeliPage() {
   return (
     <div className="page">
       <PageHeader
-        title={heli.name}
+        title={<span className="name">{heli.name}</span>}
         back="/hangar"
         actions={
           <button className="button" onClick={() => open(<HeliForm heli={heli} />)}>
@@ -62,10 +63,6 @@ export function HeliPage() {
         <div className="data-plate-photo">{heli.photo ? <HeliPhoto url={heli.photo} alt={heli.name} /> : '🚁'}</div>
         <div className="data-plate-info">
           <div>
-            <div className="panel-label">Data plate</div>
-            <div className="heli-name" style={{fontSize: '1.875rem', marginTop: 6}}>
-              {heli.name}
-            </div>
             <div className="heli-model">
               {[heli.maker, heli.model].filter(Boolean).join(' ') || 'Maker and model not set'}
             </div>
@@ -80,13 +77,11 @@ export function HeliPage() {
               {heli.price !== undefined && <span className="pill label">{formatPrice(heli.price)}</span>}
             </div>
           )}
-          {/* The heli's hour meter beside its time in the air in words, as the Cockpit's. */}
-          <div className="plate-airtime">
+          {/* The heli's counter, its time in words under it, as the Cockpit's. */}
+          <div className="airtime-count">
+            <div className="figure-label">Minutes in the air</div>
             <MinuteMeter seconds={all.airtime} />
-            <div className="readout accent">
-              {formatAirtime(all.airtime)}
-              <small>in the air</small>
-            </div>
+            <div className="caption">{formatAirtime(all.airtime, true)}</div>
           </div>
           <div className="figures">
             <Figure label="Sorties">{all.sorties}</Figure>
@@ -132,7 +127,7 @@ export function HeliPage() {
                         className="bar-fill"
                         style={{
                           width: `${Math.min(100, share * 100)}%`,
-                          background: share >= 1 ? 'var(--caution)' : 'var(--accent)',
+                          background: share >= 1 ? 'var(--caution)' : 'var(--bar)',
                         }}
                       />
                     </div>
@@ -230,7 +225,7 @@ export function HeliPage() {
           }
         >
           {sorties.length ? (
-            <div className="strip-board">
+            <div className="strip-board screen">
               {[...sorties]
                 .reverse()
                 .slice(0, 8)

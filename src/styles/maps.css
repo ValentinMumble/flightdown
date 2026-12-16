@@ -10,7 +10,7 @@
 
 .spots-map {
   height: min(460px, 62vh);
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--bezel);
   background: var(--page);
@@ -18,7 +18,7 @@
 
 .location-picker {
   height: 240px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--bezel);
   background: var(--page);
@@ -51,7 +51,8 @@
 }
 
 .spots-list .spot-row:not(.head):hover .name {
-  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .sort-head {
@@ -73,7 +74,7 @@
 }
 
 .sort-head.active {
-  color: var(--label);
+  color: var(--ink);
 }
 
 .spots-list .name svg {
@@ -82,7 +83,7 @@
 }
 
 .spots-list .placed {
-  color: var(--label);
+  color: var(--ink);
 }
 
 .spots-list .unplaced {
@@ -116,7 +117,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 90% at 50% 50%, transparent 45%, rgba(5, 7, 11, 0.55));
+  background: radial-gradient(120% 90% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.55));
   pointer-events: none;
 }
 
@@ -141,15 +142,10 @@
   left: 12px;
   bottom: 10px;
   z-index: 1;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: var(--glass-regular);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  font-family: var(--display);
+  padding: 5px 10px;
+  border-radius: var(--radius-window);
+  background: var(--screen);
   font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
   color: var(--ink);
 }
 
@@ -181,12 +177,10 @@
 }
 
 .leaflet-control-layers {
-  background: var(--glass-thick);
+  background: var(--panel-2);
   color: var(--ink);
   border: 1px solid var(--bezel-strong) !important;
-  border-radius: 10px !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  border-radius: var(--radius) !important;
 }
 
 .leaflet-control-layers-toggle {
@@ -194,7 +188,7 @@
 }
 
 .leaflet-control-attribution {
-  background: rgba(5, 7, 11, 0.6) !important;
+  background: rgba(4, 4, 4, 0.6) !important;
   color: var(--muted);
 }
 
@@ -213,7 +207,7 @@
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: rgba(5, 7, 11, 0.55);
+  background: rgba(4, 4, 4, 0.55);
   border: 2px solid var(--accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent);
   font-size: calc(var(--size) * 0.5);
@@ -221,7 +215,7 @@
 }
 
 .map-pin-mark.faint {
-  border-color: var(--label);
+  border-color: var(--ink);
   box-shadow: none;
   opacity: 0.75;
 }
@@ -242,23 +236,21 @@
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #04110a;
+  color: var(--accent-ink);
   font-family: var(--font);
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .leaflet-tooltip.map-label {
   padding: 3px 8px;
   border-radius: 7px;
   border: 1px solid var(--bezel-strong);
-  background: rgba(5, 7, 11, 0.78);
+  background: rgba(4, 4, 4, 0.78);
   box-shadow: none;
   color: var(--ink);
-  font-family: var(--display);
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 500;
 }
 
 .leaflet-tooltip.map-label.faint {

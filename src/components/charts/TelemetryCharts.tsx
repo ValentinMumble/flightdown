@@ -29,12 +29,12 @@ import {StickReplay} from './StickReplay';
 import {cautions, exceedances} from '../../model/cockpit';
 import {CautionPanel, EventList, EventStrip} from './FlightMonitor';
 
-/** Avionics colours, a sensor each, as on a multi-function display. */
+/** A colour a sensor, the case's own: white volts, orange amps, blue throttle. */
 const TRACE: Partial<Record<Channel, string>> = {
-  voltage: '#3ddc84',
-  current: '#ffb020',
-  rssi: '#49cfe6',
-  throttle: '#e8eef5',
+  voltage: '#f3f3f0',
+  current: '#ff4b12',
+  rssi: '#1fc47a',
+  throttle: '#2f7dff',
 };
 
 /** The lanes in order; the mAh used is the replay's tank, not a lane. */
@@ -45,7 +45,7 @@ const NO_VOLTAGE = 0.5;
 /** Samples further apart than this (s) have a gap between them, a pack's two files: the lines break there. */
 const GAP = 2;
 /** A crash's line across the lanes. */
-const CRASH = '#ff5c5c';
+const CRASH = '#ff6a3d';
 /** A flip or roll's band across the lanes, from going over to coming back. */
 const FLIP = '#e8c547';
 /** A calibration mark's band across the lanes (SB down), numbered on the top one. */
@@ -232,7 +232,7 @@ export function TelemetryCharts({
         <EventStrip events={events} first={first} last={last} />
         {channels.map((channel, index) => {
           const {label, unit} = CHANNELS[channel];
-          const stroke = TRACE[channel] ?? '#e8eef5';
+          const stroke = TRACE[channel] ?? '#f3f3f0';
           const last = index === channels.length - 1;
           const values = (shown.channels[channel] ?? []).filter(value => channel !== 'voltage' || value >= NO_VOLTAGE);
           const low = values.length ? Math.min(...values) : 0;
@@ -357,7 +357,6 @@ export function TelemetryCharts({
                       dot={false}
                       activeDot={{r: 3.5, stroke: ink.surface, strokeWidth: 2}}
                       isAnimationActive={false}
-                      style={{filter: `drop-shadow(0 0 3px ${stroke})`}}
                     />
                   </AreaChart>
                 </ResponsiveContainer>

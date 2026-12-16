@@ -4,7 +4,8 @@ import {useSeries} from '../data/useSeries';
 import {useStore} from '../data/store';
 import {personalBests, type Best, type BestKind} from '../model/bests';
 import {formatAirtime, formatDay, formatTimer, plural} from '../model/format';
-import {Empty, Figure} from './ui';
+import {Empty} from './ui';
+import {Figure} from './readings';
 
 /** Each best: its name, and its value in words. */
 const SHOWN: Record<BestKind, {label: string; value: (value: number) => string}> = {

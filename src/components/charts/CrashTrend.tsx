@@ -64,7 +64,6 @@ export function CrashTrend({points}: {points: TrendPoint[]}) {
             dot={false}
             activeDot={{r: 4, stroke: ink.surface, strokeWidth: 2}}
             isAnimationActive={false}
-            style={{filter: `drop-shadow(0 0 6px ${stroke})`}}
             label={({x, y, index}: {x?: number | string; y?: number | string; index?: number}) =>
               index === rows.length - 1 && x !== undefined && y !== undefined ? (
                 <text x={Number(x) + 6} y={Number(y) + 4} fill={ink.ink} fontSize="0.75rem" fontWeight={700}>

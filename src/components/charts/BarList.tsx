@@ -11,7 +11,7 @@ export interface BarItem {
 }
 
 /** Names with a value and a thin bar under each: the longest list reads best this way, sorted, one hue. */
-export function BarList({items, color = 'var(--accent)'}: {items: BarItem[]; color?: string}) {
+export function BarList({items, color = 'var(--bar)'}: {items: BarItem[]; color?: string}) {
   const max = Math.max(...items.map(item => item.value), 1);
   return (
     <div className="bar-list">

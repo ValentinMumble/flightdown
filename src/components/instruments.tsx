@@ -3,7 +3,7 @@ import type {GearGone, HeliStatus} from '../types';
 import {formatAirtime, formatNumber} from '../model/format';
 import {INVERTED} from './PackTimes';
 
-/** An instrument on the panel: a bezel with its name along the top. */
+/** A section of the case: its name along the top, under a line. */
 export function Panel({
   label,
   note,
@@ -32,40 +32,6 @@ export function Panel({
       )}
       {children}
     </section>
-  );
-}
-
-/**
- * A head-up display's tape: a ruler from 0 to max, a white caret on the value and a green one on a second value (the
- * recent one, against all time). Values past the end sit on it.
- */
-export function Tape({
-  value,
-  max,
-  bug,
-  label,
-}: {
-  value: number | null;
-  max: number;
-  bug?: number | null;
-  label: string;
-}) {
-  const at = (number: number) => `${(Math.min(max, Math.max(0, number)) / max) * 100}%`;
-  return (
-    <div className="tape" role="img" aria-label={label}>
-      <div className="tape-track">
-        {Array.from({length: max + 1}, (_, tick) => (
-          <i key={tick} className={tick % 5 === 0 ? 'major' : ''} style={{left: at(tick)}} />
-        ))}
-        {bug !== undefined && bug !== null && <b className="tape-bug" style={{left: at(bug)}} />}
-        {value !== null && <b className="tape-caret" style={{left: at(value)}} />}
-      </div>
-      <div className="tape-scale">
-        <span>0</span>
-        <span>{max / 2}</span>
-        <span>{max}</span>
-      </div>
-    </div>
   );
 }
 
@@ -123,7 +89,7 @@ function Drum({position, turns, phase}: {position: number; turns: number; phase:
 /**
  * The airtime counter: drums of minutes in the air, the last one white and creeping on with the seconds, like the hour
  * meter of a real aircraft but counting minutes. Each time it appears (a change of tab) the drums roll up from zero.
- * Small, a heli's own meter: the same drums, without the unit.
+ * Small, a heli's own meter: the same drums. The one reading that is not in red digits.
  */
 export function MinuteMeter({seconds, small = false}: {seconds: number; small?: boolean}) {
   const minutes = Math.floor(seconds / 60);
@@ -168,25 +134,7 @@ export function MinuteMeter({seconds, small = false}: {seconds: number; small?: 
           </span>
         );
       })}
-      {!small && <span className="hobbs-unit">min</span>}
     </span>
-  );
-}
-
-/** A row of LED segments: one a pack, lit up to the value, with the best run marked. */
-export function SegmentBar({value, best, segments = 24}: {value: number; best: number; segments?: number}) {
-  const scale = Math.max(best, value, segments);
-  const lit = Math.round((value / scale) * segments);
-  const mark = Math.round((best / scale) * segments);
-  return (
-    <div className="segments" role="img" aria-label={`${value} of a best ${best}`}>
-      {Array.from({length: segments}, (_, index) => (
-        <i
-          key={index}
-          className={`${index < lit ? (lit / segments > 0.66 ? 'good' : lit / segments > 0.33 ? 'caution' : 'warning') : ''} ${index === mark - 1 ? 'best' : ''}`}
-        />
-      ))}
-    </div>
   );
 }
 
@@ -390,7 +338,7 @@ export function TankGauge({left, mahLeft}: {left: number; mahLeft?: number}) {
           </g>
         );
       })}
-      <text x={50} y={(TANK.top + TANK.bottom) / 2} className="tank-share">
+      <text x={(TANK.left + TANK.right) / 2} y={(TANK.top + TANK.bottom) / 2} className="tank-share">
         {Math.round(share * 100)} %
       </text>
       <rect x={32} y={75.5} width={36} height={13} rx={2.5} className="dial-window" />
@@ -465,8 +413,6 @@ export function BladeDial({degrees, color, invertedColor}: {degrees: number; col
   );
 }
 
-const MARK_ANGLE = 40;
-
 /**
  * A heli on its back, from the side: skids up, rotor below, nose to the left, in the colour charts give inverted
  * flight. Beside a time upside down.
@@ -492,82 +438,40 @@ export function InvertedMark({size = 22, className}: {size?: number; className?:
   );
 }
 
-/**
- * The app's mark: a two-blade rotor seen from above, turning clockwise as RC helis do, each tip trailing a swoosh of
- * its path. Drawn bold enough to read at 20px.
- */
+/** The app's mark: the rotor's dish from above, with one orange blade across it. */
 export function RotorMark({size = 22, className}: {size?: number; className?: string}) {
-  const hole = useId();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
-      <mask id={hole}>
-        <rect width={24} height={24} fill="#fff" />
-        <circle cx={12} cy={12} r={1.1} fill="#000" />
-      </mask>
-      <g fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" opacity={0.5}>
-        <path d={sweep(12, 10.6, MARK_ANGLE - 78, MARK_ANGLE - 14)} />
-        <path d={sweep(12, 10.6, MARK_ANGLE + 102, MARK_ANGLE + 166)} />
+      <g fill="none" stroke="var(--bezel-strong)" strokeWidth={0.8}>
+        <circle cx={12} cy={12} r={9.6} />
+        <circle cx={12} cy={12} r={6.8} />
+        <circle cx={12} cy={12} r={4} />
       </g>
-      <g fill="currentColor" transform={`rotate(${MARK_ANGLE} 12 12)`} mask={`url(#${hole})`}>
-        <path d="M10.9 12 L10.6 3.2 Q10.6 1.4 12 1.4 Q13.4 1.4 13.4 3.2 L13.1 12 Z" />
-        <path d="M10.9 12 L10.6 3.2 Q10.6 1.4 12 1.4 Q13.4 1.4 13.4 3.2 L13.1 12 Z" transform="rotate(180 12 12)" />
-        <circle cx={12} cy={12} r={3.2} />
-      </g>
+      <path d="M0.4 12.9 L0.4 11.4 L23.6 11.1 L23.6 12.6 Z" fill="var(--accent)" transform="rotate(-25 12 12)" />
+      <circle cx={12} cy={12} r={1.6} fill="var(--page)" />
     </svg>
   );
 }
 
 /**
- * One blade pointing up from the hub of a 100 × 100 drawing, in thin lines, long and slim out to the disc's edge: its
- * root into the hub with the bolt, the blade tapering to a swept tip (straight leading edge on the right, the side it moves to), the spar along that edge,
- * the trailing edge faint, and a tracking stripe near the tip.
- */
-function RotorBlade({turn}: {turn: number}) {
-  return (
-    <g transform={`rotate(${turn} 50 50)`}>
-      <path
-        d="M48.3 47 L48.3 44.6 Q46.6 42.8 46.6 38.5 L47.2 7.5 Q47.5 3.2 50.2 2 Q53 1.4 53.8 4.6 L53.8 42 Q53.8 44 51.7 44.6 L51.7 47 Z"
-        fill="currentColor"
-        fillOpacity={0.2}
-        strokeWidth={1.1}
-      />
-      <line x1={52.6} y1={9.5} x2={52.6} y2={40} strokeWidth={0.7} strokeOpacity={0.75} />
-      <line x1={48.1} y1={11} x2={47.8} y2={37} strokeWidth={0.5} strokeOpacity={0.4} />
-      <path d="M47.1 7.2 L53.8 7.2 L53.8 9.6 L47 9.6 Z" fill="currentColor" stroke="none" />
-      <circle cx={50} cy={43} r={1} strokeWidth={0.8} />
-    </g>
-  );
-}
-
-/**
- * The rotor on the airtime panel, seen from above in the app's orange, drawn in thin lines like the replay's heli: two
- * blades on a plain hub. It spools up when the page opens, like a heli on its governor, and the blades blur into a
- * disc as it reaches speed.
+ * The Cockpit's rotor, seen from above on its disc: two dark blades with orange tips on a plain hub. It spools up and
+ * comes to rest when the page opens, and again on a click.
  */
 export function Rotor() {
+  const [spins, setSpins] = useState(0);
   return (
-    <span className="rotor" aria-hidden>
-      <svg viewBox="0 0 100 100" className="rotor-disc">
-        <circle cx={50} cy={50} r={48.5} className="rotor-disc-fill" />
-        <circle cx={50} cy={50} r={48.5} className="rotor-disc-ring" />
+    <button type="button" className="rotor" aria-label="Spin the rotor" onClick={() => setSpins(count => count + 1)}>
+      <span className="rotor-disc" />
+      <svg key={spins} viewBox="-100 -100 200 200" aria-hidden>
+        <path d="M-92 -5L-14 -7V7L-92 4Z" className="rotor-blade" />
+        <path d="M92 5L14 7V-7L92 -4Z" className="rotor-blade" />
+        <path d="M-92 -5L-76 -5.4V4.6L-92 4Z" className="rotor-tip" />
+        <path d="M92 5L76 5.4V-4.6L92 -4Z" className="rotor-tip" />
+        <rect x={-22} y={-8} width={44} height={16} rx={3} className="rotor-grip" />
+        <circle r={15} className="rotor-hub" />
+        <circle r={8} className="rotor-blade" />
+        <circle r={3.6} className="rotor-pin" />
       </svg>
-      <span className="rotor-spin">
-        <span className="rotor-blur" />
-        <svg
-          viewBox="0 0 100 100"
-          className="rotor-parts"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <RotorBlade turn={0} />
-          <RotorBlade turn={180} />
-          <circle cx={50} cy={50} r={4.6} className="rotor-under" strokeWidth={1.2} />
-          <circle cx={50} cy={50} r={4.6} fill="currentColor" fillOpacity={0.18} stroke="none" />
-          <circle cx={50} cy={50} r={1.6} fill="currentColor" stroke="none" />
-        </svg>
-      </span>
-    </span>
+    </button>
   );
 }

@@ -75,7 +75,17 @@ export function BatteryForm({battery}: {battery?: Battery}) {
         save();
       }}
     >
-      <SheetHead title={battery ? `Edit ${battery.name}` : 'Add packs'} />
+      <SheetHead
+        title={
+          battery ? (
+            <>
+              Edit <span className="name">{battery.name}</span>
+            </>
+          ) : (
+            'Add packs'
+          )
+        }
+      />
       <div className="field">
         <label htmlFor="battery-name">Name</label>
         <input

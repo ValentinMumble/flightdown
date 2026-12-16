@@ -4,18 +4,17 @@ import {ChevronRight, ExternalLink, FileUp, MapPin, Pencil, Wrench} from 'lucide
 import type {TurnWay} from '../types';
 import {useStore} from '../data/store';
 import {Card, Empty, HeliName, PageHeader, spotLabel, useOverlay} from '../components/ui';
-import {FlightStrip} from '../components/SortieRow';
 import {SortieQuickFacts} from '../components/SortieQuickFacts';
-import {MinuteMeter, Panel} from '../components/instruments';
+import {InvertedMark, Panel} from '../components/instruments';
+import {Figure} from '../components/readings';
 import {SortieForm} from '../components/forms/SortieForm';
 import {SpotForm} from '../components/forms/SpotForm';
 import {MiniMap} from '../components/MiniMap';
 import {SortiePhotos} from '../components/SortiePhotos';
 import {HeliPhoto} from '../components/HeliPhoto';
-import {useSeriesColor} from '../components/colors';
 import {TelemetryPacks} from '../components/TelemetryPacks';
 import {InvertedRing, PackRows, packTimes} from '../components/PackTimes';
-import {daysBetween, formatAirtime, formatDay, formatTimer, plural, today} from '../model/format';
+import {daysBetween, formatDay, formatTimer, plural, today} from '../model/format';
 import {airtime, loggedTimes, sessionLength, sortSorties} from '../model/stats';
 import {readTelemetry} from '../model/telemetry';
 import {addFlips, describeFlips, packOf} from '../model/insights';
@@ -68,7 +67,6 @@ export function SortiePage() {
   const {id} = useParams();
   const {doc, heli, spot, patch, saveSeries} = useStore();
   const {open, toast} = useOverlay();
-  const color = useSeriesColor();
   const fileInput = useRef<HTMLInputElement>(null);
   const sortie = doc.sorties.find(one => one.id === id);
   const neighbours = useMemo(() => {
@@ -140,11 +138,59 @@ export function SortiePage() {
     patch('sorties', sortie.id, {telemetry: sortie.telemetry.filter(log => log.id !== logId)});
   };
 
+  // What the radio logged: first on the page when there is a log, else last, to add one.
+  const telemetry = (
+    <Card
+      className="span-12"
+      title="Telemetry"
+      sub={sortie.telemetry.length ? undefined : 'Add the EdgeTX logs from your radio (LOGS folder on its SD card)'}
+      action={
+        <>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,text/csv"
+            multiple
+            hidden
+            onChange={event => {
+              void addLogs(event.target.files);
+              event.target.value = '';
+            }}
+          />
+          <button className="button small" onClick={() => fileInput.current?.click()}>
+            <FileUp size={14} /> Add a log
+          </button>
+        </>
+      }
+    >
+      <TelemetryPacks
+        logs={sortie.telemetry}
+        packCount={sortie.packs}
+        heliId={sortie.heliId}
+        crashTimes={sortie.crashTimes ?? []}
+        onCrashTimes={times =>
+          patch('sorties', sortie.id, {crashTimes: times, crashes: Math.max(sortie.crashes ?? 0, times.length)})
+        }
+        pack={pack}
+        packs={packs}
+        onRemove={removeLog}
+        onLanded={(logId, volts) =>
+          patch('sorties', sortie.id, {
+            telemetry: sortie.telemetry.map(log => {
+              if (log.id !== logId) return log;
+              const {landedVoltage: _old, ...rest} = log;
+              return volts === undefined ? rest : {...rest, landedVoltage: volts};
+            }),
+          })
+        }
+      />
+    </Card>
+  );
+
   return (
     <div className="page">
       <PageHeader
-        title={near ?? formatDay(sortie.date, {year: true})}
-        sub={near ? formatDay(sortie.date, {year: true}) : undefined}
+        title={<span className="name">{one?.name ?? 'Sortie'}</span>}
         back="/sorties"
         actions={
           <button className="button" onClick={() => open(<SortieForm sortie={sortie} />)}>
@@ -153,54 +199,57 @@ export function SortiePage() {
         }
       />
 
-      <div className="bento">
-        <div className="span-12">
-          <FlightStrip sortie={sortie} large />
+      <div className="sortie-head">
+        <div className="sortie-when">
+          <b>
+            {near && `${near}, `}
+            {formatDay(sortie.date, {year: true})}
+          </b>
+          <span>
+            {place ? spotLabel(place) : 'Somewhere'}
+            {sortie.indoor && ', indoors'}
+            {neighbours.ofHeli > 0 && `, sortie ${neighbours.number} of ${neighbours.ofHeli} on this heli`}
+          </span>
+          {sortie.weather && !sortie.indoor && (
+            <span title={`At the spot from ${sortie.weather.from}:00 to ${sortie.weather.to + 1}:00, by Open-Meteo`}>
+              <span aria-hidden>{weatherEmoji(sortie.weather)}</span> wind {Math.round(sortie.weather.wind)} km/h,{' '}
+              {weatherNote(sortie.weather)}
+            </span>
+          )}
         </div>
+        <div className="figures">
+          <Figure label="Packs">{sortie.packs}</Figure>
+          {/* From its logs, to the second; else its packs times its timer. */}
+          <Figure label="In the air">{formatTimer(airtime(sortie))}</Figure>
+          {!logged && <Figure label="Pack timer">{formatTimer(sortie.timer)}</Figure>}
+          {sessionLength(sortie) !== null && (
+            <Figure
+              label="Session"
+              title="From the first log's start to the last one's end, the time between packs included"
+            >
+              {formatTimer(sessionLength(sortie) ?? 0)}
+            </Figure>
+          )}
+          {inverted > 0 && (
+            <Figure
+              label={
+                <span className="figure-picto">
+                  <InvertedMark size={13} /> Inverted
+                </span>
+              }
+            >
+              {formatTimer(inverted)}
+            </Figure>
+          )}
+          <Figure label="Crashes">{sortie.crashes ?? 'not noted'}</Figure>
+        </div>
+      </div>
 
-        <Panel
-          label="Debrief"
-          note={
-            neighbours.ofHeli > 0
-              ? `Sortie ${neighbours.number} of ${neighbours.ofHeli} on ${one?.name ?? 'this heli'}`
-              : undefined
-          }
-          className="span-7"
-        >
-          <div className="stack" style={{gap: 12}}>
-            <div className="figures">
-              <div>
-                <div className="figure-label">Air</div>
-                {/* From its logs, to the second; else its packs times its timer. On an hour meter, then in words. */}
-                <div className="figure-meter">
-                  <MinuteMeter seconds={airtime(sortie)} small />
-                  <span className="figure-value">
-                    {logged ? formatTimer(airtime(sortie)) : formatAirtime(airtime(sortie), true)}
-                  </span>
-                </div>
-              </div>
-              {sessionLength(sortie) !== null && (
-                <div title="From the first log's start to the last one's end, the time between packs included">
-                  <div className="figure-label">Session</div>
-                  <div className="figure-value">{formatAirtime(sessionLength(sortie) ?? 0, true)}</div>
-                </div>
-              )}
-              <div>
-                <div className="figure-label">Packs</div>
-                <div className="figure-value">
-                  {logged ? sortie.packs : `${sortie.packs} × ${formatTimer(sortie.timer)}`}
-                </div>
-              </div>
-              {sortie.weather && !sortie.indoor && (
-                <div title={`At the spot from ${sortie.weather.from}:00 to ${sortie.weather.to + 1}:00, by Open-Meteo`}>
-                  <div className="figure-label">Wind</div>
-                  <div className="figure-value">
-                    <span aria-hidden>{weatherEmoji(sortie.weather)}</span> {Math.round(sortie.weather.wind)} km/h
-                  </div>
-                  <div className="figure-note">{weatherNote(sortie.weather)}</div>
-                </div>
-              )}
-            </div>
+      <div className="bento">
+        {sortie.telemetry.length > 0 && telemetry}
+
+        <Panel label="Debrief" className="span-7">
+          <div className="stack" style={{gap: 16}}>
             {/* The crashes, the spot and indoors, one tap each, saved at once. */}
             <SortieQuickFacts sortie={sortie} />
             {/* Its packs as their logs flew them, and the share upside down. */}
@@ -211,7 +260,7 @@ export function SortiePage() {
                 {flips && (
                   <div className="debrief-flips">
                     <p>
-                      <span aria-hidden>🔄</span> {flips}
+                      {flips}
                       <span className="muted">
                         {' '}
                         · {flipTotal} in {formatTimer(airtime(sortie))} of flight, one every{' '}
@@ -236,12 +285,8 @@ export function SortiePage() {
         </Panel>
 
         <div className="span-5 stack">
-          {/* The heli flown, its photo on its colour's glow: on to its page. */}
-          <Link
-            to={`/helis/${sortie.heliId}`}
-            className="panel sortie-heli"
-            style={{['--hue' as string]: color(one?.color ?? 0)}}
-          >
+          {/* The heli flown, its photo in a well: on to its page. */}
+          <Link to={`/helis/${sortie.heliId}`} className="sortie-heli">
             <span className="sortie-heli-photo">
               {one?.photo ? <HeliPhoto url={one.photo} alt={one.name} /> : '🚁'}
             </span>
@@ -253,7 +298,7 @@ export function SortiePage() {
             (hasLocation(place) ? (
               <MiniMap spot={place} />
             ) : (
-              <Card title={spotLabel(place)} sub="This spot has no location yet">
+              <Card title={<span className="name">{spotLabel(place)}</span>} sub="This spot has no location yet">
                 <button className="button" onClick={() => open(<SpotForm spot={place} />)}>
                   <MapPin size={15} /> Place it on the map
                 </button>
@@ -293,51 +338,7 @@ export function SortiePage() {
 
         <SortiePhotos sortie={sortie} />
 
-        <Card
-          className="span-12"
-          title="Telemetry"
-          sub={sortie.telemetry.length ? undefined : 'Add the EdgeTX logs from your radio (LOGS folder on its SD card)'}
-          action={
-            <>
-              <input
-                ref={fileInput}
-                type="file"
-                accept=".csv,text/csv"
-                multiple
-                hidden
-                onChange={event => {
-                  void addLogs(event.target.files);
-                  event.target.value = '';
-                }}
-              />
-              <button className="button small" onClick={() => fileInput.current?.click()}>
-                <FileUp size={14} /> Add a log
-              </button>
-            </>
-          }
-        >
-          <TelemetryPacks
-            logs={sortie.telemetry}
-            packCount={sortie.packs}
-            heliId={sortie.heliId}
-            crashTimes={sortie.crashTimes ?? []}
-            onCrashTimes={times =>
-              patch('sorties', sortie.id, {crashTimes: times, crashes: Math.max(sortie.crashes ?? 0, times.length)})
-            }
-            pack={pack}
-            packs={packs}
-            onRemove={removeLog}
-            onLanded={(logId, volts) =>
-              patch('sorties', sortie.id, {
-                telemetry: sortie.telemetry.map(log => {
-                  if (log.id !== logId) return log;
-                  const {landedVoltage: _old, ...rest} = log;
-                  return volts === undefined ? rest : {...rest, landedVoltage: volts};
-                }),
-              })
-            }
-          />
-        </Card>
+        {!sortie.telemetry.length && telemetry}
       </div>
 
       <div className="pager">

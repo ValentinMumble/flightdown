@@ -43,7 +43,7 @@ function span(values: number[], shown: (value: number) => string) {
 
 /** Where a reading sits against a pack's base: fresh, tiring (1.5×) or worn (2×), and the colour that says it. */
 const zoneOf = (value: number, base: number) => (value >= 2 * base ? 'worn' : value >= 1.5 * base ? 'tiring' : 'fresh');
-const ZONE_INK = {fresh: 'var(--accent)', tiring: 'var(--caution)', worn: 'var(--warning)'};
+const ZONE_INK = {fresh: 'var(--good)', tiring: 'var(--caution)', worn: 'var(--warning)'};
 
 /**
  * One pack: its state, its resistance a flight against the tiring and worn bands, and how it is going. `top` is the

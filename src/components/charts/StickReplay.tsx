@@ -246,8 +246,8 @@ export function StickReplay({
   return (
     <div className="stick-replay">
       <div className="stick-pair">
-        {hasLeft && <Gimbal points={trail('rudder', 'throttle', true)} color="#ffb020" label="Left stick" />}
-        <Gimbal points={trail('aileron', 'elevator')} color="#49cfe6" label="Right stick" />
+        {hasLeft && <Gimbal points={trail('rudder', 'throttle', true)} color="#e6e4e1" label="Left stick" />}
+        <Gimbal points={trail('aileron', 'elevator')} color="#e6e4e1" label="Right stick" />
         <div className="dial-row">
           {channels.throttle?.length ? (
             <figure className="stick dial">
@@ -255,7 +255,7 @@ export function StickReplay({
                 value={at('throttle', second)}
                 max={100}
                 step={20}
-                color="#e8eef5"
+                color="#f3f3f0"
                 readout={`${formatNumber(at('throttle', second))} %`}
                 label="Throttle"
               />
@@ -270,7 +270,7 @@ export function StickReplay({
                 value={power}
                 max={watts.max}
                 step={watts.step}
-                color="#ffb020"
+                color="#ff4b12"
                 readout={`${formatNumber(power)} W`}
                 label="Power"
                 bug={available ?? undefined}
@@ -299,7 +299,7 @@ export function StickReplay({
           )}
           {channels.blade?.length ? (
             <figure className="stick dial blade">
-              <BladeDial degrees={at('blade', second)} color="#e8eef5" invertedColor={INVERTED} />
+              <BladeDial degrees={at('blade', second)} color="#f3f3f0" invertedColor={INVERTED} />
               <figcaption>
                 <b>Blade pitch</b>
                 <span style={at('blade', second) < 0 ? {color: INVERTED} : undefined}>
@@ -353,7 +353,7 @@ export function StickReplay({
       <div className="replay-controls">
         <button
           type="button"
-          className="icon-button"
+          className="button solid replay-play"
           aria-label={playing ? 'Pause' : second >= end ? 'Play again' : 'Play'}
           onClick={() => {
             if (!playing && second >= end) seek(start);

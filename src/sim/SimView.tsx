@@ -450,7 +450,7 @@ export default function SimView({
       sun.position.copy(state.position).add(new THREE.Vector3(-6, 14, 5));
       sun.target.position.copy(state.position);
       if (hoverBox && drill.kind === 'hover') {
-        hoverBox.material.color.set(drill.inside ? '#7ee0a0' : '#ffffff');
+        hoverBox.material.color.set(drill.inside ? '#1fc47a' : '#ffffff');
       }
 
       // The pilot's eyes hold still while the heli stays near the middle of the view (within a share of its distance),

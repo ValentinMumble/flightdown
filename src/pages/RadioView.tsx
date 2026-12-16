@@ -814,6 +814,7 @@ export default function RadioView({
         {onRadio && (
           <Segmented<RadioKind>
             label="Radio"
+            keepCase
             value={profile.kind}
             onChange={onRadio}
             options={Object.values(RADIOS).map(one => ({value: one.kind, label: one.name}))}

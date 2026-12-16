@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="54" font-size="84" text-anchor="middle" dominant-baseline="middle">🚁</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="894"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfcfcb"/></linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4a4e"/><stop offset="1" stop-color="#1c1c1e"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="#0b0b0c"/>
+  <path d="M400 894V372Q400 130 642 130H734V262H650Q552 262 552 360V894Z" fill="url(#metal)"/>
+  <g transform="rotate(-12 476 476)">
+    <path d="M100 428L446 412H506L852 428V524L506 540H446L100 524Z" fill="#0b0b0c"/>
+    <path d="M112 444L446 430H506L840 444V508L506 522H446L112 508Z" fill="url(#metal)"/>
+    <path d="M112 444L206 440V512L112 508Z" fill="#ff4b12"/>
+    <path d="M840 444L746 440V512L840 508Z" fill="#ff4b12"/>
+  </g>
+  <circle cx="476" cy="476" r="104" fill="#0b0b0c"/>
+  <circle cx="476" cy="476" r="86" fill="url(#cap)"/>
+  <circle cx="476" cy="476" r="28" fill="#f3f3f0"/>
+</svg>

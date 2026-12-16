@@ -3,7 +3,8 @@ import {Link} from 'react-router';
 import {ChevronRight} from 'lucide-react';
 import {useStore} from '../data/store';
 import {useSeries} from '../data/useSeries';
-import {Empty, Figure} from './ui';
+import {Empty} from './ui';
+import {Figure} from './readings';
 import {InvertedMark, Panel} from './instruments';
 import {packTimes} from './PackTimes';
 import {packDebrief} from '../model/cockpit';
@@ -62,10 +63,10 @@ function DaySortie({sortie}: {sortie: Sortie}) {
           {heli?.name ?? 'Sortie'}
         </Link>
         <span className="pack-debrief-notes">
-          {crashes > 0 && <span className="pill critical">💥 {plural(crashes, 'crash', 'crashes')}</span>}
+          {crashes > 0 && <span className="pill critical">{plural(crashes, 'crash', 'crashes')}</span>}
           {sortie.broken.map(part => (
             <span key={part.part} className="pill caution" title={part.note}>
-              🔧 {part.part}
+              {part.part}
               {part.qty > 1 && ` ×${part.qty}`}
             </span>
           ))}
@@ -161,13 +162,12 @@ export function LastSession({className = ''}: {className?: string}) {
           <div className="figures">
             <Figure label="Packs">{packs}</Figure>
             <Figure label="In the air">{formatAirtime(flying)}</Figure>
-            <div>
-              <div className="figure-label">Inverted</div>
-              <div className="figure-value figure-picto">
+            <Figure label="Inverted">
+              <span className="figure-picto">
                 <InvertedMark size={20} />
                 {inverted >= 60 ? formatAirtime(inverted) : `${inverted} s`}
-              </div>
-            </div>
+              </span>
+            </Figure>
             <Figure label="Crashes">{crashes}</Figure>
           </div>
           {day.map(sortie => (

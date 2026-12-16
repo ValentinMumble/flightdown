@@ -4,22 +4,22 @@ A flight log for RC helicopters: every sortie, nice stats, the fleet, and what k
 
 ## What it does
 
-It looks like an 80s helicopter cockpit's green displays, made easy to read: a very dark green page, pale text in IBM
-Plex Sans, a soft phosphor green for labels, numbers and what is live (Share Tech Mono for headings and numbers),
-frames marked by corner brackets, a rolling counter of minutes in the air.
+It looks like a small machine in the spirit of Teenage Engineering's: a near-black case, keys with an orange light,
+red digits in small black windows, a knob and level meters, thin lowercase type, and small square capitals over each
+reading (the rules are in `papyrus/design/teenage-engineering.md`). Dark only.
 
-- **Cockpit:** the minute counter on 3D drums (they roll up at each change of tab, or on a click) beside a rotor that spools up,
-  packs per crash on a tape and the time in the air per crash (all time, and the last 20 sorties), the crash-free run
-  in packs and days, the last five sorties by month beside the helis on the flight line (each with its own small hour
-  meter, as in the Hangar), the last day flown at a glance (every heli of
+- **Cockpit:** the minutes in the air on an odometer (its drums roll up on a click) beside a rotor that spins on a click,
+  packs per crash on a knob and the time in the air per crash (all time, and the last 20 sorties), the crash-free run
+  in packs and days on level meters, the last five sorties by month beside the helis on the flight line (each with its own minutes,
+  as in the Hangar), the last day flown at a glance (every heli of
   the day, its crashes and broken parts, each pack with its charge left and notes, a throttle hold undone in flight,
   the link lost, a hard stop) beside the flying weather at your latest spot for three days (Open-Meteo, each day a go,
   careful or no-go from how often you crash in its wind), then the live packs (the next to take, most rested first, and
   those to put at storage charge)
   by their buttons (flights, last flown, resistance, tiring or worn against their first reading and the freshest
   pack's) beside what changed on the radio since the last flight (edge-tx's commits).
-- **Sorties:** every sortie as a flight strip (today's and yesterday's say so), a month at a time, the airtime shown on
-  an hour meter, with the session's length (first log to last) under it (each sortie's page has its own, with the heli's photo, its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
+- **Sorties:** every sortie as a flight strip (today's and yesterday's say so), a month at a time, the airtime in
+  minutes, with the session's length (first log to last) under it (each sortie's page has its own, with the heli's photo, its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
   parts, places and days; filter by heli, spot, crashes, a broken part, sorties with a radio log or flown indoors
   (behind one Filters button on a phone).
 - **Photos:** they stay in Apple Photos, in an iCloud shared album with its public website on (its link goes in
@@ -126,7 +126,7 @@ frames marked by corner brackets, a rolling counter of minutes in the air.
   sortie then shows its spot from above.
 - **Phones:** a liquid glass dock (as in `papyrus/design/liquid-glass.md`): Cockpit, Sorties, Hangar, Debrief and More
   (Radio, Spots, Sim, Settings), with a round log button; swipe sideways to change tab. The Sorties title counts them. Add it to the home screen: it
-  opens like an app, with the 🚁 icon, at once and offline at the field (as in `papyrus/guidelines/web-apps.md`),
+  opens like an app, with its own icon, at once and offline at the field (as in `papyrus/guidelines/web-apps.md`),
   and reloads into a new deploy by itself. The log, the latest 40 logs' samples (and any opened since) and the radio's
   card stay on the phone (IndexedDB), so packs, the Debrief and replays work with no signal.
 
@@ -169,7 +169,8 @@ widgets fresh from `npm run dev` there, so a save shows at once. `EDGETX_SOURCE=
 **Reading logs again:** `npm run reread` reads every log Flightdown has from its backup in `SEED_LOGS_DIR` again, so
 what the reader learned since (the switches, the 6-position button) reaches older logs. `--dry-run` only prints.
 
-**App icons:** `swift scripts/icons.swift` draws them into `public/` from the 🚁 emoji.
+**App icons:** `sh design/render-icons.sh` draws them into `public/` from `design/app-icon.svg` (an f whose crossbar is
+a rotor).
 
 ## Stack
 

@@ -4,10 +4,10 @@ import type {Sortie} from '../../types';
 import {damageByZone, ZONES, type Zone} from '../../model/debrief';
 
 /**
- * A part that never broke is a dim green line, like the rest of the screen; a broken one glows orange, hotter the more
+ * A part that never broke is a grey line; a broken one glows orange, hotter the more
  * often it broke.
  */
-const HEAT = ['#4d9068', '#9a5a22', '#d06a1c', '#ff7a1a', '#ffad5c'];
+const HEAT = ['#6e6e72', '#b5360f', '#e04210', '#ff4b12', '#ff8a5e'];
 
 /**
  * The M2 EVO from the side, nose to the left, drawn as a thin wireframe. Each zone has its outline (one closed shape per

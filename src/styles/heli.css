@@ -89,12 +89,12 @@
 .battery-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   margin-bottom: 8px;
-  background: var(--good-soft);
-  color: var(--good);
+  background: var(--dish);
+  box-shadow: var(--dish-edge);
 }
 
 /* Heli page header: a data plate. */
@@ -110,8 +110,6 @@
 .data-plate-photo {
   position: relative;
   min-height: 240px;
-  background:
-    radial-gradient(70% 80% at 50% 50%, color-mix(in srgb, var(--hue) 40%, transparent), transparent 70%), #05070b;
   display: grid;
   place-items: center;
   font-size: 5.625rem;
@@ -155,8 +153,6 @@
 .sortie-heli-photo {
   position: relative;
   min-height: 170px;
-  background:
-    radial-gradient(70% 80% at 50% 50%, color-mix(in srgb, var(--hue) 40%, transparent), transparent 70%), #05070b;
   display: grid;
   place-items: center;
   font-size: 4rem;
@@ -175,12 +171,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 14px;
-  font-weight: 600;
+  padding: 0 18px 14px;
+  font-size: 1.125rem;
+  font-weight: 300;
 }
 
 .sortie-heli:hover .sortie-heli-name {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .sortie-notes {
@@ -202,59 +199,36 @@
   margin-top: 2px;
 }
 
-.accent-mark {
-  color: var(--brand);
-}
-
-/* A heli on the flight line: its picture on its colour, its numbers beside. */
+/* A heli on the flight line: its name and picture, its readings beside. */
 .flight-line {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--bezel);
-  background: var(--panel);
-}
-
-.flight-line:hover {
-  border-color: var(--bezel-strong);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: stretch;
 }
 
 .flight-line-photo {
   position: relative;
-  height: 96px;
-  border-radius: 9px;
+  flex: 1;
+  min-height: 110px;
   display: grid;
   place-items: center;
   font-size: 2.75rem;
-  background:
-    radial-gradient(70% 80% at 50% 50%, color-mix(in srgb, var(--hue) 45%, transparent), transparent 75%), #05070b;
-  overflow: hidden;
 }
 
 .flight-line-photo img {
   position: absolute;
-  inset: 6px;
-  width: calc(100% - 12px);
-  height: calc(100% - 12px);
+  inset: 4px 0;
+  width: 100%;
+  height: calc(100% - 8px);
   object-fit: contain;
+  object-position: left center;
 }
 
+.flight-line-main,
 .flight-line-info {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
-}
-
-.flight-line-info .figures {
-  width: 100%;
-}
-
-.flight-line-info .figures > span {
-  display: flex;
-  flex-direction: column;
 }

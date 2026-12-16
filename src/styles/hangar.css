@@ -46,10 +46,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 12px 14px;
-  background:
-    radial-gradient(80% 90% at 70% 40%, color-mix(in srgb, var(--hue) 45%, transparent), transparent 70%),
-    linear-gradient(to bottom, #0f151d, #070a0e);
+  padding: 12px 18px;
 }
 
 .heli-band img {
@@ -72,8 +69,6 @@
 
 .heli-band .stamp {
   position: relative;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 .heli-body {
@@ -84,10 +79,10 @@
 }
 
 .heli-name {
-  font-family: var(--display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 1.5rem;
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .heli-model {
@@ -124,11 +119,10 @@
   width: 54px;
   height: 38px;
   border-radius: 6px;
-  background: #070a0e;
+  background: var(--screen);
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-left: 3px solid var(--hue);
 }
 
 .gone-thumb img {
@@ -167,11 +161,7 @@
   top: calc(-70 * var(--u));
   width: calc(280 * var(--u));
   height: calc(280 * var(--u));
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 7%, var(--panel-2)) 50%,
-    color-mix(in srgb, var(--accent) 24%, var(--panel)) 50%
-  );
+  background: linear-gradient(to bottom, var(--screen) 50%, var(--rest) 50%);
   transition: transform 0.12s linear;
 }
 
@@ -180,14 +170,14 @@
   left: 0;
   right: 0;
   top: 50%;
-  border-top: 1.5px solid var(--accent);
+  border-top: 1.5px solid var(--ink);
 }
 
 .adi-rung {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  border-top: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
 }
 
 /* The bank pointer, on the ball at the top of the window: it swings along the fixed scale. */
@@ -251,13 +241,6 @@
 }
 
 /* The Cockpit's packs: a pack's latest resistance, and its pill when it tires. */
-.rack-resistance {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 /* A panel's two actions side by side (Log a sortie, All). */
 .panel-actions {
   display: flex;
@@ -265,11 +248,6 @@
 }
 
 /* The Cockpit's packs: which to take next, and which to put at storage charge. */
-.rack-next {
-  margin-left: 6px;
-  font-size: 0.6875rem;
-}
-
 /* A kind of pack whose every pack died: in the Dead section, faded. */
 .battery-card.dead {
   opacity: 0.6;

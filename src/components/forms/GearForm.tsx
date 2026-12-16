@@ -63,7 +63,17 @@ export function GearForm({gear}: {gear?: Gear}) {
         toast(gear ? 'Saved' : `${name.trim()} in the hangar`);
       }}
     >
-      <SheetHead title={gear ? `Edit ${gear.name}` : 'Add gear'} />
+      <SheetHead
+        title={
+          gear ? (
+            <>
+              Edit <span className="name">{gear.name}</span>
+            </>
+          ) : (
+            'Add gear'
+          )
+        }
+      />
       <div className="field">
         <label htmlFor="gear-name">Name</label>
         <input

@@ -56,7 +56,17 @@ export function SpareForm({
         if (name.trim()) save();
       }}
     >
-      <SheetHead title={spare ? `Edit ${spare.name}` : 'Add a spare part'} />
+      <SheetHead
+        title={
+          spare ? (
+            <>
+              Edit <span className="name">{spare.name}</span>
+            </>
+          ) : (
+            'Add a spare part'
+          )
+        }
+      />
       <div className="field">
         <label htmlFor="spare-name">Part</label>
         <input

@@ -1,6 +1,7 @@
 /*
- * Flying weather: each spot's next days, hour by hour through daylight, every hour a small cell lit green (good),
- * amber (fair) or red (no flying). The cells share the row and shrink with it, so a phone never scrolls sideways.
+ * Flying weather: each spot's next days on a black screen, hour by hour through daylight, a bar an hour as tall as the
+ * wind: green (good), amber (fair), grey (no flying). The bars share the row and shrink with it, so a phone never
+ * scrolls sideways.
  */
 .weather-spots {
   display: flex;
@@ -23,16 +24,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--display);
   font-size: 0.9375rem;
   color: var(--ink);
-  text-shadow: var(--glow);
 }
 
 /* A forecast from an earlier check, shown while there is no newer one. */
 .weather-asof {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--print);
   font-size: 0.6875rem;
   color: var(--caution);
   white-space: nowrap;
@@ -41,25 +40,32 @@
 .weather-days {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  padding: 4px 18px;
+  border: 1px solid var(--screen-edge);
+  border-radius: var(--radius);
+  background: var(--screen);
+}
+
+.weather-day {
+  padding: 13px 0 11px;
+}
+
+.weather-day + .weather-day {
+  border-top: 1px solid var(--grid);
 }
 
 .weather-day-head {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: 10px;
   min-width: 0;
 }
 
 .weather-day-name {
   flex: none;
-  min-width: 6.5em;
-  font-family: var(--mono);
-  font-size: 0.71875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
-  text-transform: lowercase;
-  color: var(--label);
+  text-transform: none;
 }
 
 .weather-verdict {
@@ -72,32 +78,31 @@
   color: var(--ink-2);
 }
 
-/* The hour cells: one column an hour, from the spot's earliest daylight hour to its latest. */
+/* The hours: one column an hour, from the spot's earliest daylight hour to its latest, its number under its bar. */
 .weather-hours {
   display: grid;
-  gap: 2px;
+  gap: 3px;
+  margin-top: 8px;
 }
 
 .weather-hour,
 .weather-key {
-  --tone: var(--warning);
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--tone) 20%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, transparent);
+  --tone: var(--rest);
 }
 
 .weather-hour {
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: center;
+  gap: 4px;
+  height: 62px;
   min-width: 0;
-  height: 18px;
-  overflow: hidden;
-  font-family: var(--mono);
-  font-size: 0.5625rem;
+  font-family: var(--print);
+  font-size: 0.625rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--tone);
+  color: var(--muted);
 }
 
 .weather-hour.good,
@@ -110,19 +115,29 @@
   --tone: var(--caution);
 }
 
+.weather-hour i,
+.weather-key {
+  background: var(--tone);
+}
+
+.weather-hour i {
+  width: 100%;
+  min-height: 2px;
+}
+
 /* An hour rain keeps from good: striped, so it reads apart from a windy one at a glance. */
-.weather-hour.rain,
+.weather-hour.rain i,
 .weather-key.rain {
   background: repeating-linear-gradient(
     135deg,
-    color-mix(in srgb, var(--tone) 32%, transparent) 0 2px,
-    color-mix(in srgb, var(--tone) 8%, transparent) 2px 5px
+    var(--tone) 0 2px,
+    color-mix(in srgb, var(--tone) 35%, transparent) 2px 5px
   );
 }
 
 /* An hour of today already gone by. */
 .weather-hour.past {
-  opacity: 0.3;
+  opacity: 0.45;
 }
 
 .weather-key {
@@ -141,14 +156,13 @@
 }
 
 .weather-panel .empty a {
-  color: var(--label);
+  color: var(--ink);
   text-decoration: underline;
 }
 
 @media (max-width: 560px) {
   .weather-hour {
-    height: 16px;
-    font-size: 0.5rem;
+    font-size: 0.5625rem;
   }
 }
 
@@ -159,7 +173,7 @@
 }
 
 .weather-record-note {
-  margin: -2px 0 4px;
+  margin: 2px 0 0;
   font-size: 0.75rem;
   color: var(--muted);
 }

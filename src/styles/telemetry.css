@@ -13,25 +13,25 @@
   gap: 10px;
   align-items: flex-start;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--bezel);
-  background: var(--panel-2);
+  background: var(--screen);
   font-size: 0.875rem;
 }
 
 .insight.caution,
 .insight.warning {
-  border-color: rgba(255, 176, 32, 0.35);
+  border-color: color-mix(in srgb, var(--caution) 45%, transparent);
   background: var(--caution-soft);
 }
 
 .insight.critical {
-  border-color: rgba(255, 77, 79, 0.4);
+  border-color: color-mix(in srgb, var(--warning) 50%, transparent);
   background: var(--warning-soft);
 }
 
 .insight.good {
-  border-color: rgba(61, 220, 132, 0.3);
+  border-color: color-mix(in srgb, var(--good) 40%, transparent);
   background: var(--good-soft);
 }
 
@@ -61,16 +61,12 @@
   position: sticky;
   z-index: 12;
   display: flex;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 18px;
-  padding: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  border-radius: 12px;
-  border: 1px solid var(--bezel);
-  background-color: var(--glass-regular);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  background: var(--page);
+  box-shadow: 0 0 0 6px var(--page);
 }
 
 .pack-cards::-webkit-scrollbar {
@@ -82,29 +78,18 @@
 }
 
 .pack-card {
-  display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 12px 9px;
-  border-radius: 10px;
-  border: 1px solid var(--bezel);
-  background: #020305;
-  color: var(--ink-2);
+  align-items: stretch;
+  gap: 2px;
+  padding: 10px 14px 9px 24px;
   font: inherit;
   text-align: left;
-  cursor: pointer;
-}
-
-.pack-card[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  background: var(--accent-soft);
 }
 
 .pack-card-label,
 .pack-card-note {
-  font-family: var(--mono);
-  font-size: 0.71875rem;
-  color: var(--label);
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .pack-card-note {
@@ -112,16 +97,16 @@
 }
 
 .pack-card-value {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  color: var(--ink);
+  font-size: 1.1875rem;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .pack-card-value small {
   font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ink-2);
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .pack-spark {
@@ -139,7 +124,7 @@
   .pack-cards > .pack-card {
     flex: 0 0 auto;
     min-width: 116px;
-    padding: 6px 10px 5px;
+    padding: 7px 12px 6px 22px;
     gap: 1px;
   }
 
@@ -154,7 +139,7 @@
 
 .pack-spark polyline {
   fill: none;
-  stroke: #3ddc84;
+  stroke: var(--ink);
   stroke-width: 1.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -201,15 +186,15 @@
 /* The pack's sensors as a flight data recorder: thin lanes on one time axis, in one bezel. */
 .telemetry-lanes {
   padding: 8px 8px 4px;
-  border-radius: 10px;
-  background: #020305;
-  border: 1px solid var(--bezel);
+  border-radius: var(--radius);
+  background: var(--screen);
+  border: 1px solid var(--screen-edge);
 }
 
 .telemetry-lane + .telemetry-lane {
   margin-top: 6px;
   padding-top: 6px;
-  border-top: 1px solid var(--bezel);
+  border-top: 1px solid var(--grid);
 }
 
 .telemetry-label {
@@ -232,6 +217,11 @@
   text-transform: none;
 }
 
+.lane-chart text {
+  font-family: var(--print);
+  font-size: 0.6875rem;
+}
+
 .lane-chart {
   position: relative;
   height: 64px;
@@ -249,8 +239,7 @@
   bottom: 0;
   left: calc(34px + (100% - 40px) * var(--cursor, 0));
   width: 1.5px;
-  background: var(--accent);
-  box-shadow: 0 0 6px var(--accent);
+  background: var(--ink);
   pointer-events: none;
   display: none;
 }
@@ -270,8 +259,8 @@
   padding: 1px 6px;
   border: 1px solid;
   border-radius: 6px;
-  background: rgba(2, 3, 5, 0.88);
-  font-family: var(--mono);
+  background: var(--screen);
+  font-family: var(--print);
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -292,11 +281,10 @@
 }
 
 .landed-title {
-  font-family: var(--mono);
+  font-family: var(--print);
   font-size: 0.71875rem;
-  color: var(--label);
+  color: var(--ink);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .landed-pack {
@@ -308,7 +296,7 @@
 .landed-label,
 .landed-unit,
 .landed-charge {
-  font-family: var(--mono);
+  font-family: var(--print);
   font-size: 0.75rem;
   color: var(--ink-2);
 }

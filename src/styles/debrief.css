@@ -20,13 +20,12 @@
 
 .donut-total {
   fill: var(--ink);
-  font-family: var(--display);
   font-size: 20px;
 }
 
 .donut-caption {
   fill: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--print);
   font-size: 8px;
 }
 
@@ -49,40 +48,36 @@
 .caution-light {
   display: grid;
   place-items: center;
-  min-height: 34px;
-  padding: 4px 6px;
-  border: 1px solid var(--bezel-strong);
-  border-radius: var(--radius-small);
-  background: var(--panel);
-  color: var(--muted);
-  font-family: var(--display);
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: var(--radius-window);
+  background: var(--window);
+  box-shadow: var(--window-edge);
+  color: #6e6e72;
+  font-family: var(--print);
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
   text-align: center;
-  opacity: 0.55;
+  text-transform: uppercase;
 }
 
 .caution-light.advisory,
 .caution-light.caution,
 .caution-light.warning {
-  opacity: 1;
-  color: var(--page);
-  font-weight: 600;
+  color: var(--accent-ink);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tone) 45%, transparent);
+  background: var(--tone);
 }
 
 .caution-light.advisory {
-  background: var(--good);
-  border-color: var(--good);
+  --tone: var(--good);
 }
 
 .caution-light.caution {
-  background: var(--caution);
-  border-color: var(--caution);
+  --tone: var(--caution);
 }
 
 .caution-light.warning {
-  background: var(--warning);
-  border-color: var(--warning);
+  --tone: var(--accent);
 }
 
 .caution-why {
@@ -97,7 +92,6 @@
 }
 
 .caution-why b {
-  font-family: var(--display);
   font-weight: 400;
   margin-right: 6px;
 }
@@ -152,7 +146,6 @@
 }
 
 .event-kind {
-  font-family: var(--display);
 }
 
 .event-kind.caution {
@@ -181,14 +174,13 @@
 
 .health-row.head {
   border-top: 0;
-  font-family: var(--mono);
+  font-family: var(--print);
   font-size: 0.71875rem;
-  color: var(--label);
+  color: var(--ink);
   text-transform: lowercase;
 }
 
 .health-row > :not(:first-child) {
-  font-family: var(--display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -257,10 +249,10 @@
   width: 46px;
   height: 46px;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  color: var(--label);
-  background: var(--label-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--ink);
+  background: var(--dish);
+  box-shadow: var(--dish-edge);
 }

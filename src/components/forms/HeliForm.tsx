@@ -85,7 +85,17 @@ export function HeliForm({heli}: {heli?: Heli}) {
         if (name.trim()) save();
       }}
     >
-      <SheetHead title={heli ? `Edit ${heli.name}` : 'Add a heli'} />
+      <SheetHead
+        title={
+          heli ? (
+            <>
+              Edit <span className="name">{heli.name}</span>
+            </>
+          ) : (
+            'Add a heli'
+          )
+        }
+      />
       <div className="field">
         <label htmlFor="heli-name">Name</label>
         <input

@@ -15,11 +15,11 @@ export function useRamp() {
 /** Grid, axis and ink colours for charts, in step with the CSS tokens. */
 export function useChartInk() {
   return {
-    grid: 'rgba(110, 220, 150, 0.07)',
-    axis: 'rgba(110, 220, 150, 0.24)',
-    muted: '#6f9480',
-    surface: '#0b1610',
-    ink: '#dcebe1',
-    label: '#6fd39a',
+    grid: '#202023',
+    axis: '#4a4a4e',
+    muted: '#a6a7a9',
+    surface: '#040404',
+    ink: '#f3f3f0',
+    label: '#f3f3f0',
   };
 }

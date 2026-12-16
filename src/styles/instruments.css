@@ -1,72 +1,4 @@
-/* The instruments' own drawings: tape, minute counter, tick run, flight strips, damage map, ladder, timeline, rose. */
-
-/* Tape: a HUD ruler, a white caret on the value and a green one on the recent value. */
-.tape {
-  margin-top: 10px;
-  padding-top: 12px;
-}
-
-.tape-track {
-  position: relative;
-  height: 9px;
-  border-bottom: 1px solid var(--bezel-strong);
-}
-
-.tape-track i {
-  position: absolute;
-  bottom: 0;
-  width: 1px;
-  height: 4px;
-  background: var(--bezel-strong);
-}
-
-.tape-track i.major {
-  height: 8px;
-  background: var(--label);
-}
-
-.tape-caret,
-.tape-bug,
-.tape-key {
-  width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 8px solid var(--ink);
-}
-
-.tape-caret,
-.tape-bug {
-  position: absolute;
-  bottom: 11px;
-  transform: translateX(-5px);
-}
-
-.tape-bug,
-.tape-key.bug {
-  border-top-color: var(--accent);
-}
-
-.tape-key {
-  display: inline-block;
-}
-
-.tape-scale {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  color: var(--label);
-}
-
-/* The crash-free run: packs and days side by side. */
-.run-readouts {
-  display: flex;
-  align-items: baseline;
-  gap: 8px 18px;
-  flex-wrap: wrap;
-}
+/* The instruments' own drawings: rotor, flight strips, damage map, ladder, timeline, rose. */
 
 .gauge-legend {
   display: flex;
@@ -83,227 +15,53 @@
   gap: 5px;
 }
 
-/* Minute counter */
-.hobbs {
-  display: inline-flex;
-  align-items: stretch;
-  gap: 3px;
-  padding: 6px;
-  border-radius: 10px;
-  background: #000;
-  cursor: pointer;
-  box-shadow:
-    inset 0 2px 8px rgba(0, 0, 0, 0.9),
-    0 0 0 1px var(--bezel-strong);
-}
-
 /*
- * A digit's window onto its drum: a little taller than a digit, so the faces before and after show as they curve away,
- * shaded dark towards the top and bottom as a cylinder is. The drum itself is ten faces in 3D (MinuteMeter), each face
- * a hair taller than the geometry needs (1.1em) so the facets meet with no seam.
- */
-.hobbs-digit {
-  position: relative;
-  width: 0.7em;
-  height: 1.45em;
-  overflow: hidden;
-  perspective: 7em;
-  border-radius: 3px;
-  background: #050608;
-  color: #f4f6f8;
-  font-family: var(--display);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.hobbs-digit::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.92),
-    rgba(0, 0, 0, 0.35) 24%,
-    rgba(255, 255, 255, 0.05) 46%,
-    rgba(0, 0, 0, 0) 54%,
-    rgba(0, 0, 0, 0.35) 76%,
-    rgba(0, 0, 0, 0.92)
-  );
-  box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.07),
-    inset -1px 0 0 rgba(0, 0, 0, 0.7);
-}
-
-.hobbs-drum {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transition-property: transform;
-  transition-timing-function: cubic-bezier(0.15, 0.6, 0.2, 1);
-}
-
-.hobbs-drum > span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1.12em;
-  margin-top: -0.56em;
-  line-height: 1.12em;
-  text-align: center;
-  background: #171b21;
-  backface-visibility: hidden;
-}
-
-.hobbs-digit.tenth {
-  color: #0a0c0f;
-}
-
-.hobbs-digit.tenth .hobbs-drum > span {
-  background: #e6e9ed;
-}
-
-.hobbs-point {
-  align-self: flex-end;
-  color: var(--ink-2);
-  font-family: var(--display);
-  line-height: 1;
-}
-
-.hobbs-unit {
-  align-self: center;
-  margin: 0 4px 0 2px;
-  color: var(--label);
-  font-family: var(--display);
-  font-size: 0.4em;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.hobbs {
-  font-size: 3.375rem;
-}
-
-@media (max-width: 860px) {
-  .hobbs {
-    font-size: 2.5rem;
-  }
-}
-
-.hobbs-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  overflow: hidden;
-}
-
-/* The rotor beside the counter, centred on its drums; the hours under the counter, not counted in the centring. */
-.hobbs-row {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
-  align-items: center;
-  column-gap: 18px;
-  row-gap: 6px;
-}
-
-.hobbs-row .meter-stack {
-  display: contents;
-}
-
-.hobbs-row .meter-hours {
-  grid-column: 2;
-}
-
-/* Too narrow for both side by side: the rotor goes above the counter. */
-@media (max-width: 359px) {
-  .hobbs-row {
-    grid-template-columns: auto;
-  }
-
-  .hobbs-row .meter-hours {
-    grid-column: 1;
-  }
-}
-
-/*
- * The airtime rotor. It spools up with constant acceleration (the cubic-bezier is exactly y = x²), so it ends the
- * spool-up at three turns, at the speed the steady spin then keeps: 1080° over 2.4 s ends at 900°/s, one turn every
- * 0.4 s. The blur trailing each blade and the disc of the tip path fade in with the speed.
+ * The airtime rotor: a heli's disc seen from above, standing in a round dish like a record on its platter. The blades
+ * turn a few times when the page opens, or on a tap, and come to rest.
  */
 .rotor {
-  --spool: 2.4s;
   position: relative;
   flex: none;
-  width: 84px;
-  height: 84px;
-  color: var(--brand);
-}
-
-.rotor svg,
-.rotor-spin,
-.rotor-blur {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 210px;
+  height: 210px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dish);
+  box-shadow: var(--dish-edge);
+  cursor: pointer;
 }
 
 .rotor-disc {
-  animation: rotor-fade var(--spool) ease-in both;
-}
-
-.rotor-disc-fill {
-  fill: color-mix(in srgb, var(--brand) 7%, transparent);
-}
-
-.rotor-disc-ring {
-  fill: none;
-  stroke: color-mix(in srgb, var(--brand) 40%, transparent);
-  stroke-width: 0.8;
-  stroke-dasharray: 2 3;
-}
-
-.rotor-spin {
-  will-change: transform;
-  animation:
-    rotor-spool var(--spool) cubic-bezier(0.3333, 0, 0.6667, 0.3333) both,
-    rotor-turn 0.4s linear var(--spool) infinite;
-}
-
-.rotor-blur {
+  position: absolute;
+  inset: 12px;
   border-radius: 50%;
-  background: conic-gradient(
-    transparent 0deg 100deg,
-    color-mix(in srgb, var(--brand) 10%, transparent) 150deg,
-    color-mix(in srgb, var(--brand) 55%, transparent) 180deg,
-    transparent 180deg 280deg,
-    color-mix(in srgb, var(--brand) 10%, transparent) 330deg,
-    color-mix(in srgb, var(--brand) 55%, transparent) 360deg
-  );
-  -webkit-mask: radial-gradient(circle closest-side, transparent 18%, #000 30%, #000 92%, transparent 95%);
-  mask: radial-gradient(circle closest-side, transparent 18%, #000 30%, #000 92%, transparent 95%);
-  animation: rotor-fade var(--spool) ease-in both;
+  background:
+    repeating-radial-gradient(circle, transparent 0 3px, rgba(0, 0, 0, 0.22) 3px 4px),
+    conic-gradient(
+      from 35deg,
+      #2b2b2e,
+      #55565a 40deg,
+      #2d2d30 85deg,
+      #3a3a3d 140deg,
+      #2b2b2e 180deg,
+      #515256 220deg,
+      #2d2d30 265deg,
+      #3a3a3d 320deg,
+      #2b2b2e
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 4px 10px rgba(0, 0, 0, 0.6);
 }
 
-.rotor-parts {
-  filter: drop-shadow(0 0 4px rgba(255, 122, 26, 0.5));
-}
-
-/* What hides the parts below it (the hub over the blades' roots): the page's black. */
-.rotor-under {
-  fill: var(--page);
-}
-
-@keyframes rotor-spool {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(1080deg);
-  }
+.rotor svg {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  transform: rotate(28deg);
+  animation: rotor-turn 3.2s cubic-bezier(0.3, 0.1, 0.15, 1) both;
 }
 
 @keyframes rotor-turn {
@@ -311,39 +69,25 @@
     transform: rotate(0deg);
   }
   to {
-    transform: rotate(360deg);
+    transform: rotate(2188deg);
   }
 }
 
-@keyframes rotor-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Reduced motion: the rotor stands still, its blur and disc shown as a still picture of it turning. */
 @media (prefers-reduced-motion: reduce) {
-  .rotor-spin,
-  .rotor-disc,
-  .rotor-blur {
+  .rotor svg {
     animation: none;
   }
 }
 
 @media (max-width: 860px) {
   .rotor {
-    width: 68px;
-    height: 68px;
+    width: 118px;
+    height: 118px;
   }
-}
 
-.figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  gap: 10px 16px;
+  .rotor-disc {
+    inset: 7px;
+  }
 }
 
 /* A sortie's packs from their logs: a bar each, as long as its time in the air, the inverted part violet at its end;
@@ -433,16 +177,14 @@
 
 .pack-bar-track {
   height: 8px;
-  border-radius: 4px;
-  background: var(--accent-soft);
+  background: var(--rest);
 }
 
 .pack-bar-fill {
   display: flex;
   justify-content: flex-end;
   height: 100%;
-  border-radius: 4px;
-  background: var(--accent);
+  background: var(--bar);
   overflow: hidden;
 }
 
@@ -478,9 +220,8 @@
 
 .inverted-ring-share {
   fill: var(--ink);
-  font-family: var(--display);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .inverted-ring figcaption {
@@ -495,142 +236,62 @@
   }
 }
 
-.figure-label {
-  font-family: var(--display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.figure-value {
-  font-family: var(--display);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 .figure-note {
   font-size: 0.75rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* LED segments */
-.segments {
+/* Flight strips: a row a sortie on a black screen, a hairline between them. */
+.flight-strip {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 3px;
-  height: 22px;
+  grid-template-columns: 96px minmax(0, 1fr) 58px 92px 132px;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 64px;
+  padding: 10px 18px;
 }
 
-.segments i {
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.05);
+.flight-strip + .flight-strip {
+  border-top: 1px solid var(--grid);
 }
 
-.segments i.good {
-  background: var(--good);
-  box-shadow: 0 0 6px rgba(61, 220, 132, 0.6);
-}
-
-.segments i.caution {
-  background: var(--caution);
-  box-shadow: 0 0 6px rgba(255, 176, 32, 0.5);
-}
-
-.segments i.warning {
-  background: var(--warning);
-  box-shadow: 0 0 6px rgba(255, 77, 79, 0.5);
-}
-
-.segments i.best {
-  outline: 2px solid #e45bff;
-  outline-offset: 1px;
-}
-
-/* Flight strips */
-.strip-board {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.flight-strip:hover {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 /* Between today's sorties and the older ones. */
 .today-gap {
-  height: 14px;
-}
-
-.flight-strip {
-  --strip: var(--muted);
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 96px 86px 112px;
-  align-items: stretch;
-  min-height: 58px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: linear-gradient(to right, color-mix(in srgb, var(--strip) 14%, var(--panel-2)), var(--panel-2) 40%);
-  border: 1px solid var(--bezel);
-  border-left: 5px solid var(--strip);
-  transition:
-    border-color 140ms ease,
-    transform 140ms ease;
-}
-
-.flight-strip:hover {
-  border-color: var(--bezel-strong);
-  border-left-color: var(--strip);
-  transform: translateX(2px);
+  height: 10px;
+  border-top: 1px solid var(--grid);
 }
 
 .flight-strip > span {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 7px 12px;
+  gap: 1px;
   min-width: 0;
-  border-left: 1px dashed var(--bezel-strong);
 }
 
-.flight-strip > span:first-child {
-  border-left: 0;
-}
-
-/* A calendar page: the weekday, the day, then the month and its year (left out under a month's heading). */
+/* The day in red digits, its weekday beside it, the month and year under that (left out under a month's heading). */
 .flight-strip > .strip-date {
+  flex-direction: row;
   align-items: center;
-  padding-left: 8px;
-  padding-right: 8px;
-  font-family: var(--mono);
-  line-height: 1.15;
-  text-align: center;
+  justify-content: flex-start;
+  gap: 9px;
 }
 
-.strip-date b {
-  font-family: var(--display);
-  font-size: 1.375rem;
-  font-weight: 700;
-}
-
-.strip-date span {
-  font-size: 0.625rem;
-  color: var(--ink-2);
-  letter-spacing: 0.06em;
-}
-
-/* TODAY and YESTERDAY in place of the weekday: tighter, so YESTERDAY fits the narrow column on a phone. */
-.strip-date .strip-near {
-  font-size: 0.5625rem;
-  letter-spacing: 0;
+.strip-day {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--muted);
 }
 
 .strip-heli {
-  font-family: var(--display);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 1.0625rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -638,48 +299,26 @@
 
 .strip-spot {
   font-size: 0.8125rem;
-  color: var(--ink-2);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.strip-notes {
-  color: var(--muted);
-}
-
-.strip-cell small {
-  font-family: var(--display);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 .strip-cell b {
-  font-family: var(--display);
-  font-size: 1.0625rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.strip-time b {
-  color: var(--ink);
-}
-
-/* The session at the field under the air time: plain words, not a label. */
-.strip-cell .strip-session {
-  font-family: inherit;
+.strip-cell small {
   font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.strip-end {
+.flight-strip > .strip-end {
   align-items: flex-start;
   gap: 4px;
 }
@@ -687,71 +326,35 @@
 .strip-icons {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px 10px;
 }
 
-.flight-strip.large {
-  min-height: 76px;
-  grid-template-columns: 86px minmax(0, 1fr) 110px 100px 120px;
-}
-
-.flight-strip.large .strip-heli {
-  font-size: 1.1875rem;
-}
-
-.flight-strip.large .strip-time b {
-  font-size: 1.375rem;
-  color: var(--accent);
+.strip-icons .pill {
+  font-size: 0.75rem;
 }
 
 @media (max-width: 860px) {
-  /* Three lines on a phone: the heli, the spot and notes, then the tags; the airtime on the right of all three. */
-  .flight-strip,
-  .flight-strip.large {
-    grid-template-columns: 58px minmax(0, 1fr) minmax(56px, auto);
+  /* Three lines on a phone: the heli, the spot and notes, then how it ended; the airtime on the right of all three. */
+  .flight-strip {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'date heli time'
-      'date spot time'
-      'date end time';
-    grid-template-rows: auto auto auto;
-    min-height: 0;
-  }
-
-  .strip-time small {
-    display: none;
-  }
-
-  .strip-time .strip-session {
-    display: block;
-  }
-
-  .flight-strip > span {
-    padding: 6px 10px;
+      'date main time'
+      'date end end';
+    gap: 4px 14px;
+    padding: 11px 14px;
   }
 
   .flight-strip > .strip-date {
     grid-area: date;
-    padding: 6px 4px;
+    min-width: 62px;
   }
 
   .flight-strip > .strip-main {
-    display: contents;
+    grid-area: main;
   }
 
-  .strip-heli {
-    grid-area: heli;
-    align-self: end;
-    padding: 7px 0 1px 10px;
-  }
-
-  .strip-spot {
-    grid-area: spot;
-    align-self: start;
-    padding: 1px 0 2px 10px;
-  }
-
-  .strip-packs {
-    display: none !important;
+  .flight-strip > .strip-packs {
+    display: none;
   }
 
   .flight-strip > .strip-time {
@@ -761,22 +364,14 @@
 
   .flight-strip > .strip-end {
     grid-area: end;
-    align-self: start;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     justify-content: flex-start;
-    gap: 4px;
-    padding: 2px 0 8px 10px;
-    border-left: 0;
+    gap: 4px 12px;
   }
+}
 
-  .strip-end .pill {
-    padding-block: 1px;
-  }
-
-  .flight-strip.large .strip-heli {
-    font-size: 1.0625rem;
-  }
+.log-month + .log-month {
+  margin-top: 18px;
 }
 
 .month-head {
@@ -784,22 +379,18 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  margin: 12px 2px 8px;
+  margin: 0 0 8px;
 }
 
 .month-head h3 {
-  font-family: var(--display);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  text-transform: lowercase;
 }
 
 .month-head span {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted);
-  font-family: var(--display);
-  letter-spacing: 0.06em;
 }
 
 /* Damage map: the heli across the panel, the list of its parts under it. */
@@ -842,9 +433,8 @@
   visibility: hidden;
   pointer-events: none;
   color: var(--ink);
-  font-family: var(--display);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 500;
   text-shadow:
     0 0 3px var(--page),
     0 0 6px var(--page);
@@ -894,9 +484,8 @@
 /* The count, with a rim of the page's colour so it stays clear of the glow around it. */
 .damage-count {
   fill: var(--ink);
-  font-family: var(--display);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 500;
   paint-order: stroke;
   stroke: var(--page);
   stroke-width: 2.5px;
@@ -922,11 +511,8 @@
 }
 
 .damage-title {
-  font-family: var(--display);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-size: 1.0625rem;
+  text-transform: lowercase;
 }
 
 /* Skill ladder */
@@ -962,20 +548,18 @@
   position: relative;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  background: var(--panel);
+  border-radius: 50%;
+  border: 6px solid var(--panel-3);
+  background: var(--rest);
 }
 
 .ladder li.reached .ladder-rung {
-  border-color: var(--good);
-  background: var(--good-soft);
-  box-shadow: 0 0 8px rgba(61, 220, 132, 0.4);
+  background: var(--good);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--good) 40%, transparent);
 }
 
 .ladder li.next .ladder-rung {
-  border-color: #e45bff;
-  border-style: dashed;
+  background: var(--accent);
 }
 
 .ladder li.locked {
@@ -983,18 +567,16 @@
 }
 
 .ladder-skill {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .ladder li.next .ladder-skill {
-  color: #f0a6ff;
+  color: var(--ink);
 }
 
 .ladder-when {
   font-size: 0.75rem;
   color: var(--muted);
-  font-family: var(--display);
-  letter-spacing: 0.04em;
 }
 
 /* Fleet timeline */
@@ -1015,7 +597,6 @@
 .timeline-year,
 .timeline-name,
 .timeline-end {
-  font-family: var(--display);
   font-size: 0.8125rem;
 }
 
@@ -1025,7 +606,7 @@
 
 .timeline-name {
   fill: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .timeline-row {
@@ -1038,8 +619,7 @@
 }
 
 .timeline-end {
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 500;
   text-transform: uppercase;
   font-size: 0.6875rem;
 }
@@ -1048,7 +628,6 @@
   fill: var(--good);
 }
 
-.timeline-end.sold,
 .timeline-end.grounded {
   fill: var(--caution);
 }
@@ -1057,6 +636,7 @@
   fill: var(--warning);
 }
 
+.timeline-end.sold,
 .timeline-end.retired {
   fill: var(--muted);
 }
@@ -1080,19 +660,18 @@
 }
 
 .rose-petal {
-  fill: color-mix(in srgb, var(--accent) 55%, transparent);
-  stroke: var(--label);
+  fill: var(--bar);
+  stroke: var(--page);
   stroke-width: 1;
   transition: fill 140ms ease;
 }
 
 .rose-petal.focus {
-  fill: var(--label);
+  fill: var(--accent);
 }
 
 .rose-letter {
   fill: var(--muted);
-  font-family: var(--display);
   font-size: 0.6875rem;
 }
 
@@ -1122,19 +701,15 @@
 .column-bar {
   width: min(24px, 100%);
   min-height: 2px;
-  border-radius: 4px 4px 0 0;
-  background: var(--label);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--bar);
 }
 
 .column-value {
-  font-family: var(--display);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .column-label {
-  font-family: var(--display);
   font-size: 0.6875rem;
   color: var(--muted);
 }
@@ -1154,7 +729,6 @@
 }
 
 .milestone .when {
-  font-family: var(--display);
   color: var(--muted);
   font-size: 0.8125rem;
   white-space: nowrap;
@@ -1165,13 +739,13 @@
   flex-direction: column;
   gap: 5px;
   padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px dashed rgba(228, 91, 255, 0.45);
-  background: rgba(228, 91, 255, 0.06);
+  border-radius: var(--radius);
+  border: 1px solid var(--screen-edge);
+  background: var(--screen);
 }
 
 .milestone-next .bar-fill {
-  background: #e45bff;
+  background: var(--accent);
 }
 
 /* Spots table */
@@ -1193,17 +767,15 @@
 .spot-row.head {
   border-top: 0;
   padding-top: 0;
-  font-family: var(--display);
+  font-family: var(--print);
   font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 500;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .spot-row > :not(:first-child) {
   text-align: right;
-  font-family: var(--display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1211,7 +783,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* A name over a small note (when it was last flown, the heli, a pack's flights), each cut on its own line. */
@@ -1287,7 +859,7 @@
 }
 
 .pack-tile-name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .pack-tile-value {
@@ -1295,7 +867,6 @@
 }
 
 .pack-tile-value b {
-  font-family: var(--display);
   font-size: 1.125rem;
   color: var(--ink);
 }
@@ -1334,7 +905,7 @@
 }
 
 .health-card-name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .health-card-sub {
@@ -1350,7 +921,6 @@
 }
 
 .health-card-hero b {
-  font-family: var(--display);
   font-size: 1.25rem;
   color: var(--ink);
 }
@@ -1371,10 +941,9 @@
 }
 
 .health-card-figures dt {
-  font-family: var(--display);
+  font-family: var(--print);
   font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-weight: 500;
   text-transform: uppercase;
   color: var(--muted);
 }

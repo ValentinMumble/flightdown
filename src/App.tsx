@@ -69,7 +69,7 @@ function useLogSortie() {
   return () => open(<SortieForm />);
 }
 
-/** Wide screens: one bar along the top, the soft keys in the middle, the minute counter and the log button at the end. */
+/** Wide screens: one bar along the top, the app's name, a key a page, then Settings and the blue Log key. */
 function CockpitBar() {
   const {pathname} = useLocation();
   const {mode, waiting} = useStore();
@@ -77,13 +77,12 @@ function CockpitBar() {
   return (
     <header className="cockpit-bar">
       <Link to="/" className="logotype">
-        <RotorMark />
+        <RotorMark size={34} />
         Flightdown
       </Link>
       <nav className="soft-keys" aria-label="Flightdown">
-        {TABS.map(({to, label, icon: Icon}) => (
+        {TABS.map(({to, label}) => (
           <Link key={to} to={to} className="soft-key" aria-current={isActive(to, pathname) ? 'page' : undefined}>
-            <Icon size={16} strokeWidth={1.9} />
             {label}
           </Link>
         ))}
@@ -102,7 +101,7 @@ function CockpitBar() {
           <SettingsIcon size={17} />
         </Link>
         <button className="button solid" onClick={logSortie}>
-          <Plus size={16} strokeWidth={2.6} /> Log
+          Log
         </button>
       </div>
     </header>

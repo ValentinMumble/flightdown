@@ -123,6 +123,9 @@ function asOf(at: number) {
   return day === today() ? time : `${formatDay(day)}, ${time}`;
 }
 
+/** An hour's bar is full at this wind (km/h), past what a small heli flies in. */
+const TALLEST_WIND = 30;
+
 const RATING_WORD: Record<Rating, string> = {good: 'good', fair: 'fair', no: 'no flying'};
 const REASON_WORD: Record<Reason, string> = {rain: 'rain', wind: 'too windy', gusts: 'too gusty'};
 
@@ -165,7 +168,9 @@ function DayRow({day, first, span, bands}: {day: DayWeather; first: number; span
             style={{gridColumn: hour.hour - first + 1}}
             title={`${hourTitle(hour)} · ${RATING_WORD[hour.rating]}${hour.reason ? `: ${REASON_WORD[hour.reason]}` : ''}`}
           >
-            {pad(hour.hour)}
+            {/* As tall as its wind: the top is the wind nobody flies in. */}
+            <i style={{height: `${Math.max(4, Math.min(1, hour.wind / TALLEST_WIND) * 100)}%`}} />
+            {hour.hour}
           </span>
         ))}
       </div>
@@ -224,7 +229,7 @@ export function FlyingWeather({className = ''}: {className?: string}) {
   return (
     <Panel
       label="Flying weather"
-      note="Wind, gusts and rain at your latest spot, the next 3 days, against how you fly in that wind"
+      note="At your latest spot, the next 3 days: the bars are the wind, against how you fly in it"
       className={`weather-panel ${className}`}
     >
       {spots.length ? (

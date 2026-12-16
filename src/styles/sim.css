@@ -48,13 +48,13 @@
 }
 
 .sim-pad-body {
-  fill: #18241d;
+  fill: #1b1b1d;
   stroke: var(--bezel-strong);
   stroke-width: 1.5;
 }
 
 .sim-pad-part {
-  fill: #223128;
+  fill: #2b2b2e;
   stroke: var(--bezel-strong);
   stroke-width: 1.2;
 }
@@ -65,15 +65,14 @@
 }
 
 .sim-pad-dim {
-  fill: #1f2b24;
+  fill: #242427;
   stroke: var(--bezel);
 }
 
 .sim-pad-text {
   fill: var(--ink);
-  font-family: var(--display);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   text-anchor: middle;
 }
 
@@ -92,12 +91,11 @@
 }
 
 .sim-map-pad {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sim-map-radio {
-  font-family: var(--display);
-  color: var(--label);
+  color: var(--ink);
 }
 
 .sim-map-does {
@@ -105,7 +103,6 @@
 }
 
 .sim-map-state {
-  font-family: var(--display);
   font-size: 0.75rem;
   text-align: right;
 }
@@ -118,7 +115,7 @@
   position: relative;
   width: 100%;
   min-height: 360px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: #a9cde8;
   box-shadow: 0 0 0 1px var(--bezel);
@@ -143,8 +140,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: #0b1610;
-  font-weight: 600;
+  color: var(--accent-ink);
+  font-weight: 500;
 }
 
 .sim-hud {
@@ -171,16 +168,14 @@
   bottom: 12px;
 }
 
-/* The readouts: the app's dark glass over the sky. */
+/* The readouts: small black screens over the sky. */
 .sim-card {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(7, 16, 11, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
-  backdrop-filter: blur(14px) saturate(190%);
+  border-radius: var(--radius-small);
+  background: rgba(4, 4, 4, 0.78);
   color: var(--ink);
   font-size: 0.8125rem;
 }
@@ -198,15 +193,13 @@
 }
 
 .sim-figures span {
-  font-family: var(--display);
+  font-family: var(--print);
   font-size: 0.625rem;
-  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .sim-figures b {
-  font-family: var(--display);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -235,7 +228,7 @@
 
 .sim-done {
   color: var(--good);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sim-source {
@@ -296,7 +289,7 @@
   place-items: center;
   padding: 10px;
   border-radius: 8px;
-  background: rgba(7, 16, 11, 0.85);
+  background: rgba(4, 4, 4, 0.88);
   color: var(--muted);
   font-size: 0.75rem;
   text-align: center;
@@ -313,10 +306,10 @@
   align-items: center;
   gap: 2px;
   padding: 8px 14px;
-  border-radius: 10px;
-  background: rgba(240, 184, 90, 0.92);
-  color: #1d1406;
-  font-weight: 700;
+  border-radius: var(--radius-small);
+  background: var(--caution);
+  color: var(--accent-ink);
+  font-weight: 500;
   font-size: 0.875rem;
   white-space: nowrap;
   pointer-events: none;
@@ -337,9 +330,9 @@
   align-items: center;
   gap: 4px;
   padding: 14px 18px;
-  border-radius: 12px;
-  background: rgba(40, 8, 6, 0.82);
-  color: #ffd8d2;
+  border-radius: var(--radius);
+  background: rgba(4, 4, 4, 0.88);
+  color: var(--warning);
   pointer-events: none;
 }
 
@@ -349,13 +342,6 @@
 
 .sim-toolbar {
   flex-wrap: wrap;
-}
-
-/* The toolbar's on and off buttons (sound, radio screen) show when they are on. */
-.sim-toolbar .button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 .sim-panels {

@@ -233,7 +233,7 @@ export function Sorties() {
                   {plural(tally.crashes, 'crash', 'crashes')}
                 </span>
               </div>
-              <div className="strip-board">
+              <div className="strip-board screen">
                 {group.sorties.map(sortie => (
                   <FlightStrip key={sortie.id} sortie={sortie} inMonth />
                 ))}

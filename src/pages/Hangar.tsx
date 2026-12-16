@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import type {Battery, Heli} from '../types';
 import {useStore} from '../data/store';
-import {Card, Empty, Figure, HeliDot, HeliName, PageHeader, useOverlay} from '../components/ui';
+import {Card, Empty, HeliDot, HeliName, PageHeader, useOverlay} from '../components/ui';
+import {Figure} from '../components/readings';
 import {BatteryForm} from '../components/forms/BatteryForm';
 import {GearForm} from '../components/forms/GearForm';
 import {HeliForm} from '../components/forms/HeliForm';
@@ -52,7 +53,7 @@ const VIEWS = [
   {to: '/hangar/notes', label: 'Notes', view: 'notes'},
 ];
 
-/** A heli on the flight line: its picture lit in its colour, its stamp, its numbers. */
+/** A heli on the flight line: its picture in a well, its light, its numbers. */
 export function HeliCard({heli, tally, wide = false}: {heli: Heli; tally?: GroupTally; wide?: boolean}) {
   const {doc} = useStore();
   const color = useSeriesColor();
@@ -79,13 +80,12 @@ export function HeliCard({heli, tally, wide = false}: {heli: Heli; tally?: Group
           {heliSpecs(heli) && <div className="heli-specs">{heliSpecs(heli)}</div>}
         </div>
         <div className="figures">
-          <div>
-            <div className="figure-label">Hours</div>
-            <div className="figure-meter">
+          <Figure label="Minutes">
+            <span className="figure-meter">
               <MinuteMeter seconds={tally?.airtime ?? 0} small />
-              <span className="figure-value">{formatAirtime(tally?.airtime ?? 0)}</span>
-            </div>
-          </div>
+              {formatAirtime(tally?.airtime ?? 0)}
+            </span>
+          </Figure>
           <Figure label="Packs">{tally?.packs ?? 0}</Figure>
           <Figure label="Clean packs">{since}</Figure>
         </div>

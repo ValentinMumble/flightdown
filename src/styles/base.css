@@ -1,62 +1,77 @@
 /*
- * Flightdown looks like an 80s helicopter cockpit's green displays, made easy to read: a very dark green page (not pure
- * black, so bright text does not halo), pale green-white text in a reading type, a softer phosphor green kept for
- * labels, numbers and what is live, a faint glow on big numbers only, frames marked by corner brackets; amber and red
- * only for trouble. Dark only. Every colour comes from here (see hud.css for the type).
+ * Flightdown looks like a small machine, after Teenage Engineering, the look it shares with HK, Chords and Tillroll
+ * (papyrus/design/teenage-engineering.md): a nearly black case, square keys sunk in black sockets, round dishes for the
+ * rotor and the sticks, true black screens, red seven-bar digits in small windows, small squared capitals printed over
+ * each reading on a thin line, and thin lowercase Helvetica for the rest. Orange is for what is on. Dark only. Every
+ * colour comes from here (see machine.css for the parts).
  */
 :root {
   color-scheme: dark;
-  --page: #07100b;
-  --panel: #0b1610;
-  --panel-2: #0f1c15;
-  --panel-3: #15261c;
-  --bezel: rgba(110, 220, 150, 0.14);
-  --bezel-strong: rgba(110, 220, 150, 0.26);
-  /* The two corner brackets that mark a frame. */
-  --bracket: #3fae6e;
-  /* Text is pale, nearly white: the green is for what matters. */
-  --ink: #dcebe1;
-  --ink-2: #a9c7b3;
-  --muted: #6f9480;
-  --label: #6fd39a;
-  --label-soft: rgba(110, 220, 150, 0.08);
-  /* A soft phosphor green: the tab in use, a choice made, anything live or good. */
-  --accent: #7ee0a0;
-  --accent-ink: #04140b;
-  --accent-soft: rgba(126, 224, 160, 0.12);
-  /* The rotor and the app's mark keep their orange. */
-  --brand: #ff7a1a;
-  --good: #7ee0a0;
-  --good-soft: rgba(126, 224, 160, 0.12);
-  --caution: #f0b85a;
-  --caution-soft: rgba(240, 184, 90, 0.12);
-  --warning: #ff8a7a;
-  --warning-soft: rgba(255, 138, 122, 0.12);
-  --grid: rgba(110, 220, 150, 0.07);
-  --axis: rgba(110, 220, 150, 0.24);
-  /* A faint phosphor glow, on headings and big numbers only. */
-  --glow: 0 0 5px rgba(126, 224, 160, 0.3);
-  --glow-faint: none;
-  --backdrop: rgba(0, 0, 0, 0.6);
+  --page: #0e0e0f;
+  --panel: #161617;
+  --panel-2: #1b1b1d;
+  --panel-3: #242427;
+  /* Hairlines: between sections and rows, and round a field or a screen. */
+  --bezel: #2f2f32;
+  --bezel-strong: #47474b;
+  /* The light that catches the lower edge of anything cut in the case. */
+  --shine: rgba(255, 255, 255, 0.13);
+  --fill: rgba(255, 255, 255, 0.07);
+  --ink: #f3f3f0;
+  --ink-2: #cfcfcc;
+  --muted: #a6a7a9;
+  /* Orange: what is on, the playhead, the blades' tips. Never a title, a link or a decoration. */
+  --accent: #ff4b12;
+  --accent-ink: #111212;
+  --accent-soft: rgba(255, 75, 18, 0.16);
+  /* Keys: the black socket, the cap's lit and shaded sides, its light when off. */
+  --socket: #000;
+  --key-hi: #3e3e42;
+  --key: #2b2b2e;
+  --led-off: #66666b;
+  --blue-hi: #2a55b4;
+  --blue: #142f6c;
+  /* What is cut round in the case, and the light cap standing in it. */
+  --dish: linear-gradient(145deg, #060607, #2b2b2e);
+  --dish-edge: inset 2px 3px 7px rgba(0, 0, 0, 0.6), 0 1px 0 var(--shine);
+  --cap: linear-gradient(145deg, #f0eeec, #bdbab8);
+  /* The black screens, the digits' windows and the digits. */
+  --screen: #040404;
+  --screen-edge: #343437;
+  --window: #0a0606;
+  --window-edge: inset 0 1px 4px #000, 0 1px 0 var(--shine);
+  --digit: #ff2217;
+  /* A chart's bar with no colour of its own, and the part of a bar or a row of ticks not lit. */
+  --bar: #d3d3d0;
+  --rest: #444448;
+  /* States, always beside a word. */
+  --good: #1fc47a;
+  --good-soft: rgba(31, 196, 122, 0.14);
+  --caution: #f5a300;
+  --caution-soft: rgba(245, 163, 0, 0.14);
+  --warning: #ff6a3d;
+  --warning-soft: rgba(255, 106, 61, 0.14);
+  --grid: #202023;
+  --axis: #4a4a4e;
+  --backdrop: rgba(0, 0, 0, 0.66);
 
-  /* Liquid glass (papyrus/design/liquid-glass.md), dark values tinted with the page's green black. */
-  --glass-clear: rgba(7, 16, 11, 0.3);
-  --glass-regular: rgba(7, 16, 11, 0.82);
-  --glass-thick: rgba(11, 22, 16, 0.88);
+  /* Liquid glass (papyrus/design/liquid-glass.md), for the phone's dock only. */
+  --glass-clear: rgba(14, 14, 15, 0.3);
   --glass-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
   --glass-edge:
     inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
     0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.45);
   --lens: rgba(118, 118, 128, 0.24);
   --lens-edge: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* What floats over the page otherwise (a dialog, a menu, a tooltip): solid. */
+  --float: 0 0 0 1px var(--screen-edge), 0 18px 50px rgba(0, 0, 0, 0.6);
 
-  /* IBM Plex Sans to read; Share Tech Mono, an avionics-like display type, for headings and numbers; Plex Mono for
-     the small labels. */
-  --font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --display: 'Share Tech Mono', 'IBM Plex Mono', ui-monospace, monospace;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --radius: 4px;
-  --radius-small: 3px;
+  --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* What is printed on the machine: labels over readings, words on lights, small figures on an instrument. */
+  --print: 'Saira Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --radius: 8px;
+  --radius-small: 5px;
+  --radius-window: 3px;
   --dock-height: 62px;
   --dock-gap: 8px;
   --dock-side: 14px;
@@ -71,8 +86,6 @@
 /* Every font size is in rem, written for a 16px root: this one size scales all the text. */
 html {
   font-size: 18px;
-  /* Share Tech Mono has one weight: a heading asking for bold keeps it crisp rather than smudged by a fake bold. */
-  font-synthesis-weight: none;
   -webkit-text-size-adjust: 100%;
   background: var(--page);
 }
@@ -114,7 +127,7 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--label);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -130,6 +143,12 @@ p {
   color: var(--muted);
 }
 
-.display {
-  font-family: var(--display);
+b,
+strong {
+  font-weight: 500;
+}
+
+/* A name (a heli, a spot, a pack) keeps its capitals where the words round it are lowercase. */
+.name {
+  text-transform: none;
 }

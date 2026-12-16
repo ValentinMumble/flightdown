@@ -1,6 +1,6 @@
 /*
- * The frame. Wide screens: one cockpit bar along the top, its soft keys in the middle and the minute counter beside the
- * log button. Phones: a slim glass bar with the meter, the liquid glass dock and the round log button.
+ * The frame. Wide screens: one bar along the top, a key a page and the blue Log key. Phones: a slim bar with the page's
+ * name, the liquid glass dock (the only glass) and the round log button.
  */
 
 .app {
@@ -12,11 +12,11 @@
 }
 
 .page {
-  max-width: 1240px;
+  max-width: 1280px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 /* Cockpit bar */
@@ -24,98 +24,42 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px 28px;
-  background-color: var(--glass-regular);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  gap: 12px;
+  /* As wide as the page under it. */
+  padding: 14px max(28px, calc((100% - 1280px) / 2));
+  background: var(--page);
   border-bottom: 1px solid var(--bezel);
 }
 
 .logotype {
-  justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--display);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.logotype svg {
-  color: var(--brand);
+  gap: 12px;
+  margin-right: auto;
+  font-size: 1.75rem;
+  font-weight: 200;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-transform: lowercase;
 }
 
 .soft-keys {
   display: flex;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--bezel);
+  gap: 5px;
 }
 
 .soft-key {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 10px;
-  font-family: var(--display);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  transition:
-    color 160ms ease,
-    background 160ms ease;
-}
-
-.soft-key:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-/* The key in use lights up, with a bar under it like a selected page on an MFD. */
-.soft-key[aria-current='page'] {
-  color: var(--ink);
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 16%, transparent),
-    color-mix(in srgb, var(--accent) 4%, transparent)
-  );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-.soft-key[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 5px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--label);
-  box-shadow: 0 0 8px var(--label);
-}
-
-.soft-key[aria-current='page'] svg {
-  color: var(--label);
+  min-width: 72px;
+  min-height: 46px;
+  padding: 11px 10px 0;
 }
 
 .bar-end {
-  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sync {
@@ -127,7 +71,7 @@
   white-space: nowrap;
 }
 
-/* Phone top bar: regular glass, the page scrolls under it. */
+/* Phone top bar: the case itself, the page scrolls under it. */
 .topbar {
   display: none;
 }
@@ -178,7 +122,7 @@
   gap: 2px;
   border-radius: 999px;
   font-size: 0.625rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
   transition: transform 120ms ease;
 }
@@ -187,7 +131,7 @@
   transform: scale(0.95);
 }
 
-.dock-tab[aria-current='page'] {
+.dock-tab[aria-current='page'] svg {
   color: var(--accent);
 }
 
@@ -199,7 +143,7 @@
   border: 0;
   display: grid;
   place-items: center;
-  color: var(--accent);
+  color: var(--ink);
   transition: transform 120ms ease;
 }
 
@@ -207,7 +151,7 @@
   transform: scale(0.94);
 }
 
-/* The More menu: regular glass above the dock's end, a row a view. */
+/* The More menu: a solid panel above the dock's end, a row a view. */
 .dock-menu {
   position: absolute;
   right: calc(var(--dock-height) + 8px);
@@ -216,13 +160,9 @@
   display: flex;
   flex-direction: column;
   padding: 6px;
-  border-radius: 20px;
-  background-color: var(--glass-regular);
-  background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: var(--glass-edge);
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  border-radius: 14px;
+  background: var(--panel-2);
+  box-shadow: var(--float);
 }
 
 .dock-menu-item {
@@ -231,9 +171,9 @@
   gap: 12px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 14px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  border-radius: 8px;
+  font-size: 1rem;
+  text-transform: lowercase;
   color: var(--ink);
 }
 
@@ -241,7 +181,7 @@
   background: var(--lens);
 }
 
-.dock-menu-item[aria-current='page'] {
+.dock-menu-item[aria-current='page'] svg {
   color: var(--accent);
 }
 
@@ -264,10 +204,6 @@ button.dock-tab {
     overflow-x: clip;
   }
 
-  .topbar-count {
-    color: var(--brand);
-  }
-
   .topbar {
     position: sticky;
     top: 0;
@@ -276,25 +212,23 @@ button.dock-tab {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    /* No margin of its own: the page's gap (16px) sits under it, as between its panels. */
+    /* No margin of its own: the page's gap sits under it, as between its panels. */
     margin: 0 -14px;
     padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-    background-color: var(--glass-regular);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
+    background: var(--page);
     border-bottom: 1px solid var(--bezel);
   }
 
   .topbar-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     min-width: 0;
-    font-family: var(--display);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 1.5rem;
+    font-weight: 200;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+    text-transform: lowercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -324,7 +258,7 @@ button.dock-tab {
   }
 }
 
-/* Sheets: thick glass, from the bottom on phones, centred on wide screens. Every one has a ✕. */
+/* Sheets: solid, from the bottom on phones, centred on wide screens. Every one has a ✕. */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -343,13 +277,10 @@ button.dock-tab {
   max-height: min(880px, calc(100dvh - 48px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 24px;
+  border-radius: 12px;
   padding: 20px 20px 22px;
-  background-color: var(--glass-thick);
-  background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: var(--glass-edge);
+  background: var(--panel);
+  box-shadow: var(--float);
   animation: rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -363,25 +294,24 @@ button.dock-tab {
 }
 
 .sheet-title {
-  font-family: var(--display);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 1.5rem;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
 }
 
 .sheet-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 30px;
-  height: 30px;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   display: grid;
   place-items: center;
-  background: var(--lens);
-  color: var(--ink-2);
+  background: var(--fill);
+  color: var(--ink);
 }
 
 @media (max-width: 860px) {
@@ -393,7 +323,7 @@ button.dock-tab {
   .sheet {
     width: 100%;
     max-height: 94dvh;
-    border-radius: 26px 26px 0 0;
+    border-radius: 14px 14px 0 0;
     padding-bottom: calc(22px + env(safe-area-inset-bottom));
   }
 }
@@ -405,9 +335,10 @@ button.dock-tab {
   bottom: calc(var(--dock-height) + var(--dock-gap) + env(safe-area-inset-bottom) + 14px);
   transform: translateX(-50%);
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius);
+  background: var(--panel-3);
+  box-shadow: var(--float);
   font-size: 0.875rem;
-  font-weight: 600;
   white-space: nowrap;
   animation: fade 220ms ease;
 }
@@ -432,11 +363,7 @@ button.dock-tab {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .dock-menu,
-  .sheet,
-  .topbar,
-  .cockpit-bar {
+  .glass {
     background: var(--panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

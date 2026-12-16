@@ -151,7 +151,7 @@ export function PackOverTime({sorties, measure}: {sorties: Sortie[]; measure: Pa
             ? 'var(--warning)'
             : base > 0 && value >= 1.5 * base
               ? 'var(--caution)'
-              : 'var(--accent)';
+              : 'var(--good)';
         const times = pack.readings.map(reading => reading.time);
         const day = 24 * 3600 * 1000;
         const span: [number, number] =

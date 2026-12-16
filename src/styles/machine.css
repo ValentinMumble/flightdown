@@ -1,0 +1,1209 @@
+/*
+ * The machine's parts, shared by every page and last in the cascade: what is printed on the case, the keys in their
+ * sockets, the digits' windows, the knob, the level meter, the wells and the lights. After Teenage Engineering, as HK,
+ * Chords and Tillroll (papyrus/design/teenage-engineering.md).
+ */
+
+/* Printed on the case: small squared capitals, over a reading or at the head of a column. */
+.figure-label,
+.telemetry-label,
+.spot-row.head,
+.heli-table-row.head,
+.stick-row.head,
+.health-row.head,
+.column-label,
+.stick figcaption b,
+.timeline-end,
+.rose-letter,
+.landed-title,
+.sim-figures span,
+.health-card-figures dt {
+  font-family: var(--print);
+  font-size: 0.71875rem;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Over a reading, the label stands on a thin line. */
+.figure-label {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--muted);
+  white-space: nowrap;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The label's line runs as wide as its window, or as its own words when they are longer. */
+.figure > .figure-label {
+  min-width: 100%;
+}
+
+/* A reading in words: as tall as a window, so a row of both lines up. */
+.figure-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-height: 34px;
+  font-size: 1.25rem;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+}
+
+.figure-picto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Red seven-bar digits in a small black window. */
+.window {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  border-radius: var(--radius-window);
+  background: var(--window);
+  box-shadow: var(--window-edge);
+}
+
+.digits {
+  display: block;
+  flex: none;
+  fill: var(--digit);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--digit) 55%, transparent));
+}
+
+.digits .unlit {
+  opacity: 0.11;
+}
+
+/* Keys: a cap sunk in a black socket. */
+.button,
+.icon-button,
+.soft-key,
+.chip,
+.segmented a,
+.segmented button,
+.jump-bar button,
+.stepper button,
+.pack-card,
+.rack-key {
+  --hi: var(--key-hi);
+  --lo: var(--key);
+  --gloss: 0.18;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--socket);
+  box-shadow: 0 1px 0 var(--shine);
+  color: var(--ink);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.button::after,
+.icon-button::after,
+.soft-key::after,
+.chip::after,
+.segmented a::after,
+.segmented button::after,
+.jump-bar button::after,
+.stepper button::after,
+.pack-card::after,
+.rack-key::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: 4px;
+  background: linear-gradient(165deg, var(--hi), var(--lo));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, var(--gloss)),
+    inset -1px -2px 2px rgba(0, 0, 0, 0.22);
+}
+
+/* Pressed, or the one chosen: the cap sits deeper. */
+.button:active:not(:disabled)::after,
+.icon-button:active::after,
+.chip:active::after,
+.stepper button:active::after,
+.soft-key[aria-current='page']::after,
+.button[aria-pressed='true']::after,
+.icon-button[aria-current='page']::after,
+.chip[aria-pressed='true']::after,
+.segmented [aria-current='page']::after,
+.segmented [aria-pressed='true']::after,
+.jump-bar [aria-current='true']::after,
+.pack-card[aria-pressed='true']::after,
+.rack-key.next::after {
+  inset: 3px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+/* A key that can be on has a small light in its corner: grey off, orange on. */
+.soft-key::before,
+.segmented a::before,
+.segmented button::before,
+.jump-bar button::before,
+.pack-card::before,
+.rack-key::before,
+.button[aria-pressed]::before,
+.chip[aria-pressed]::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--led-off);
+}
+
+.soft-key::before,
+.segmented a::before,
+.segmented button::before,
+.jump-bar button::before,
+.pack-card::before,
+.rack-key::before {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+}
+
+.soft-key[aria-current='page']::before,
+.segmented [aria-current='page']::before,
+.segmented [aria-pressed='true']::before,
+.jump-bar [aria-current='true']::before,
+.pack-card[aria-pressed='true']::before,
+.rack-key.next::before,
+.button[aria-pressed='true']::before,
+.chip[aria-pressed='true']::before {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+/* Words on keys are lowercase; a name keeps its capitals (a chip's heli, a spot, mAh, TX16S). */
+.button,
+.soft-key,
+.segmented a,
+.segmented button,
+.jump-bar button {
+  text-transform: lowercase;
+}
+
+.segmented.keep-case button {
+  text-transform: none;
+}
+
+/* Keys side by side in one socket. */
+.segmented a,
+.segmented button,
+.jump-bar button {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Not a key: words that lead somewhere. */
+.button.ghost {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.button.ghost::after {
+  display: none;
+}
+
+.button.ghost:hover {
+  color: var(--ink);
+}
+
+/* Wells: what stands in a hollow of the case (a heli, a pack, a piece of gear). */
+.well,
+.heli-card,
+.data-plate,
+.sortie-heli,
+.flight-line,
+.gear-card,
+.battery-card,
+.note-card,
+.pack-tile,
+.health-card {
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--dish);
+  box-shadow: var(--dish-edge);
+}
+
+.heli-card,
+.data-plate,
+.sortie-heli {
+  padding: 0;
+}
+
+/* Lights: a small lamp beside a word, for a state. */
+.pill.good::before,
+.pill.caution::before,
+.pill.critical::before,
+.stamp::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--tone) 70%, transparent);
+}
+
+.pill.good {
+  --tone: var(--good);
+}
+
+.pill.caution {
+  --tone: var(--caution);
+}
+
+.pill.critical {
+  --tone: var(--warning);
+}
+
+/* The knob: a light cap in a round dish, pointing at its value. */
+.knob {
+  position: relative;
+  flex: none;
+  width: 140px;
+  height: 140px;
+}
+
+.knob svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.knob text {
+  fill: var(--ink);
+  font-family: var(--print);
+  font-size: 9.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.knob-mark {
+  stroke: #5c5c61;
+  stroke-width: 1.6;
+}
+
+.knob-mark.lit {
+  stroke: var(--ink);
+}
+
+.knob-recent {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.knob-dish,
+.knob-cap {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.knob-dish {
+  inset: 27px;
+  background: var(--dish);
+  box-shadow: var(--dish-edge);
+}
+
+.knob-cap {
+  inset: 40px;
+  background: var(--cap);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    5px 9px 10px rgba(0, 0, 0, 0.6);
+}
+
+.knob-pointer {
+  position: absolute;
+  inset: 0;
+}
+
+.knob-pointer::after {
+  content: '';
+  position: absolute;
+  top: 44px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 14px;
+  border-radius: 1px;
+  background: #111212;
+}
+
+/* Level meters: red bars in black columns, lit from the bottom. */
+.meter {
+  display: flex;
+  gap: 12px;
+}
+
+.meter > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.meter .figure-label {
+  align-self: stretch;
+  text-align: center;
+}
+
+.meter-bars {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 7px 8px;
+  border-radius: var(--radius-window);
+  background: var(--window);
+  box-shadow: var(--window-edge);
+}
+
+.meter-bars i {
+  width: 26px;
+  height: 4px;
+  background: var(--digit);
+  opacity: 0.13;
+}
+
+.meter-bars i.lit {
+  opacity: 1;
+}
+
+/* A screen: true black, for what is listed or drawn. */
+.screen {
+  border: 1px solid var(--screen-edge);
+  border-radius: var(--radius);
+  background: var(--screen);
+}
+
+/* The Cockpit's instruments: the rotor, the minutes in the air, the crash knob and the run since the last crash. */
+.airtime {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px 36px;
+  padding: 10px 0 14px;
+}
+
+.airtime-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.airtime-heading {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.airtime-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.airtime-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The label of what the knob's orange mark shows. */
+.figure-label .recent {
+  color: var(--warning);
+}
+
+/* Their captions wrap, so that the four groups stay in one row on a laptop. */
+@media (min-width: 861px) {
+  .airtime-group > .caption {
+    max-width: 16rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .airtime {
+    justify-content: flex-start;
+    gap: 26px 18px;
+  }
+}
+
+/* The Cockpit's packs: a key a pack, its button's number large, grouped by the heli they fly. */
+.rack-group + .rack-group {
+  margin-top: 18px;
+}
+
+.rack-heli {
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.rack-key {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 132px;
+  padding: 12px 8px 10px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.rack-key b {
+  font-size: 1.875rem;
+  font-weight: 200;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.rack-key .name {
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.rack-key .next-word {
+  color: var(--ink);
+}
+
+.rack-key .caution {
+  color: var(--caution);
+}
+
+.rack-key .warning {
+  color: var(--warning);
+}
+
+/* A sortie's head: when and where, then its readings. */
+.sortie-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.sortie-when {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.sortie-when b {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* The flight strips' screen: the day in red digits, the rest in words. */
+.strip-board.screen {
+  overflow: hidden;
+}
+
+/* Sortie photos, from the shared album: a grid on the sortie's page, ticks in the form, one full size in a sheet. */
+.photo-grid,
+.photo-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 6px;
+}
+
+.photo-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.photo-tile,
+.photo-pick {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--bezel);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel-2);
+  aspect-ratio: 4 / 3;
+}
+
+.photo-tile img,
+.photo-pick img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-pick[aria-pressed='false'] img {
+  opacity: 0.35;
+}
+
+.photo-pick[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.photo-tick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.photo-viewer img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #000;
+}
+
+.photo-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+  font-family: var(--print);
+  font-size: 0.75rem;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Spots on a phone: the airtime column goes, the name gets the room. */
+@media (max-width: 560px) {
+  .spots-list .spot-row {
+    grid-template-columns: minmax(0, 1fr) 54px 92px;
+  }
+
+  .spots-list .spot-row > :nth-child(3) {
+    display: none;
+  }
+}
+
+/* Gear that left the hangar (sold, lost, stolen): after the rest, dimmed. */
+.gear-card.gone .gear-icon,
+.gear-card.gone .heli-name {
+  opacity: 0.6;
+}
+
+/* The stick replay: the two gimbals moving, then play, the timeline and the speed. */
+.stick-replay {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bezel);
+}
+
+.stick-shaft {
+  stroke: var(--ink-2);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.stick-knob {
+  stroke: none;
+  filter: drop-shadow(3px 5px 5px rgba(0, 0, 0, 0.6));
+}
+
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 12px;
+}
+
+.replay-scrub {
+  flex: 1 1 180px;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.replay-time,
+.replay-readout {
+  font-family: var(--print);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-readout {
+  margin-top: 8px;
+}
+
+/* The replay's engine instruments beside the sticks: throttle, current and battery as round dials, kept on one row. */
+/* The replay's instruments on one line with the sticks, filling it: the dials join the sticks' row, each an equal
+   share of its width, every face as wide as its share. */
+.stick-pair {
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.dial-row {
+  display: contents;
+}
+
+/* Each as wide as its face, so a caption changing as the replay plays (mAh used, the pitch's side) never shifts the
+   row; captions wrap onto two lines kept for them, so the row's height holds too. */
+.stick-pair .stick {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.stick-pair .stick svg {
+  width: 100%;
+  height: auto;
+}
+
+/* The attitude ball, drawn in its own pixels: one of them its share's width over 140. */
+.stick-pair .stick.attitude {
+  container-type: inline-size;
+}
+
+.stick-pair .adi {
+  --u: calc(100cqw / 140);
+}
+
+.stick-pair .stick figcaption span {
+  min-height: 2.6em;
+  font-family: var(--print);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+}
+
+.dial-lip {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.04);
+}
+
+/* The tank: its shell, and the charge left as fuel in it, toned as the battery dial. */
+.tank-shell {
+  fill: none;
+  stroke: rgba(225, 240, 232, 0.65);
+  stroke-width: 1.3;
+}
+
+.tank-fuel {
+  opacity: 0.8;
+}
+
+.tank-fuel.good {
+  fill: var(--good);
+}
+
+.tank-fuel.caution {
+  fill: var(--caution);
+}
+
+.tank-fuel.warning {
+  fill: var(--warning);
+}
+
+.tank-surface {
+  stroke-width: 1.2;
+}
+
+/* The share left across the tank, outlined so it reads over the fuel and the empty part alike. */
+.tank-share {
+  font-family: var(--font);
+  font-size: 0.5rem;
+  font-weight: 500;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+
+.tank-surface.good {
+  stroke: var(--good);
+}
+
+.tank-surface.caution {
+  stroke: var(--caution);
+}
+
+.tank-surface.warning {
+  stroke: var(--warning);
+}
+
+/* The blade dial: the rotor plane dashed across, the blade's profile turned to its pitch. */
+.blade-plane {
+  stroke: var(--axis);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 2;
+}
+
+.blade-profile {
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 0.6;
+}
+
+.dial-track {
+  fill: none;
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+
+.dial-band {
+  fill: none;
+  stroke-width: 2.4;
+  opacity: 0.85;
+}
+
+.dial-band.good {
+  stroke: var(--good);
+}
+
+.dial-band.caution {
+  stroke: var(--caution);
+}
+
+.dial-band.warning {
+  stroke: var(--warning);
+}
+
+.dial-tick {
+  stroke: rgba(200, 220, 210, 0.3);
+  stroke-width: 0.8;
+}
+
+.dial-tick.major {
+  stroke: rgba(225, 240, 232, 0.65);
+  stroke-width: 1.3;
+}
+
+.dial-number {
+  font-family: var(--print);
+  font-size: 0.46875rem;
+  fill: var(--ink-2);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dial-window {
+  fill: #000;
+  stroke: var(--bezel-strong);
+  stroke-width: 0.8;
+}
+
+.dial-readout {
+  font-family: var(--font);
+  font-size: 0.44rem;
+  font-weight: 500;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+
+.dial-needle {
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.dial-bug {
+  opacity: 0.8;
+}
+
+.dial-hub {
+  fill: #1b2226;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 0.8;
+}
+
+.dial-pin {
+  fill: var(--page);
+}
+
+/* On a phone the two sticks share the width, and the three dials the row under them. */
+@media (max-width: 560px) {
+  .stick-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+
+  .dial-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* Here the grid sizes the sticks and dials: half and a third of the width each, the ball at its own size. */
+  .stick-pair .stick {
+    width: auto;
+    min-width: 0;
+  }
+
+  .stick-pair .adi {
+    --u: 1px;
+  }
+
+  .stick-pair .stick svg {
+    width: 100%;
+    height: auto;
+  }
+
+  /* The small heli: a row of its own under the three dials, centred. */
+  .dial-row .attitude {
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  /* A dial a third of a phone wide: only empty, half and full are numbered, large enough to read. */
+  .dial-number {
+    font-size: 0.65625rem;
+  }
+
+  .dial-number:not(.key) {
+    display: none;
+  }
+}
+
+.replay-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.replay-footer .replay-readout {
+  margin-top: 0;
+}
+
+.battery-dead {
+  color: var(--warning);
+}
+
+/* A heli's own counter (Cockpit's flight line, the Hangar), its hours in words beside it. */
+.figure-meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 1rem;
+  color: var(--ink-2);
+}
+
+/* The Cockpit's last session: its figures, its packs with their notes, then what happened in flight. */
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A heli's sortie in the last session: its name and crashes, its packs, then its notes. */
+.session-sortie {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bezel);
+}
+
+.session-sortie-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.session-sortie-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.session-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.session-pack-time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.session-events,
+.radio-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.session-events li {
+  padding-left: 10px;
+  border-left: 2px solid var(--caution);
+  color: var(--ink-2);
+}
+
+.session-events li.warning {
+  border-left-color: var(--warning);
+}
+
+.session-event-clock {
+  font-family: var(--print);
+  color: var(--ink);
+}
+
+/* What changed on the radio since: each commit's first line, linked, and when. */
+.radio-changes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bezel);
+}
+
+.radio-changes li:last-child {
+  border-bottom: none;
+}
+
+.radio-changes a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.radio-changes a:hover {
+  text-decoration: underline;
+}
+
+.radio-changes small {
+  color: var(--muted);
+}
+
+/* A heli's data plate: its hour meter, mid-sized, beside its time in the air. */
+/* The Sorties page's summary: the sorties shown on a small hour meter, then in words. */
+.summary-meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+/* A large counter: its label on a line over the window, the same time in words under it. */
+.airtime-count {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+}
+
+/* Flight time: an odometer of rolling drums in a black window (MinuteMeter). A click rolls it up from zero. */
+.hobbs {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: stretch;
+  gap: 3px;
+  padding: 6px;
+  border-radius: var(--radius-window);
+  background: var(--window);
+  box-shadow: var(--window-edge);
+  font-size: 3.375rem;
+  cursor: pointer;
+}
+
+.hobbs.small {
+  gap: 2px;
+  padding: 3px;
+  font-size: 1.125rem;
+}
+
+@media (max-width: 860px) {
+  .hobbs:not(.small) {
+    font-size: 2.5rem;
+  }
+}
+
+/*
+ * A digit's window onto its drum: a little taller than a digit, so the faces before and after show as they curve away,
+ * shaded dark towards the top and bottom as a cylinder is. The drum itself is ten faces in 3D, each face a hair taller
+ * than the geometry needs (1.1em) so the facets meet with no seam.
+ */
+.hobbs-digit {
+  position: relative;
+  width: 0.7em;
+  height: 1.45em;
+  overflow: hidden;
+  perspective: 7em;
+  border-radius: 2px;
+  background: var(--screen);
+  color: var(--ink);
+  font-family: var(--print);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.hobbs-digit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.92),
+    rgba(0, 0, 0, 0.35) 24%,
+    rgba(255, 255, 255, 0.05) 46%,
+    rgba(0, 0, 0, 0) 54%,
+    rgba(0, 0, 0, 0.35) 76%,
+    rgba(0, 0, 0, 0.92)
+  );
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset -1px 0 0 rgba(0, 0, 0, 0.7);
+}
+
+.hobbs-drum {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.15, 0.6, 0.2, 1);
+}
+
+.hobbs-drum > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.12em;
+  margin-top: -0.56em;
+  line-height: 1.12em;
+  text-align: center;
+  background: var(--panel-2);
+  backface-visibility: hidden;
+}
+
+/* The last drum, the one that moves, is white. */
+.hobbs-digit.tenth {
+  color: var(--accent-ink);
+}
+
+.hobbs-digit.tenth .hobbs-drum > span {
+  background: #e6e6e3;
+}
+
+.rotor-blade {
+  fill: #0c0c0d;
+}
+
+.rotor-tip {
+  fill: var(--accent);
+}
+
+.rotor-grip {
+  fill: #39393c;
+}
+
+.rotor-hub {
+  fill: #131314;
+  stroke: #4a4a4e;
+}
+
+.rotor-pin {
+  fill: #b8b8b6;
+}
+
+.replay-play {
+  min-width: 64px;
+}
+
+/* A date or a heli beside a figure in words: small, so the figure reads first. */
+.figure-value small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* The sticks' map: a square a stick, never wider than a hand. */
+.stick-map .stick {
+  flex: 0 1 260px;
+}
+
+/* A list's own heading keeps clear of its first row. */
+.bar-list > .figure-label,
+.figure-label + .bar-line {
+  margin-top: 6px;
+}
+
+@media (max-width: 860px) {
+  /* On a phone the rotor stands beside the counter, the counts in one row under both. */
+  .airtime > .rotor + .airtime-group {
+    display: contents;
+  }
+
+  .airtime > .rotor + .airtime-group > .figures {
+    flex: 1 0 100%;
+  }
+
+  .airtime > .airtime-group {
+    flex: 1 0 100%;
+  }
+}

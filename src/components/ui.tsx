@@ -4,7 +4,7 @@ import {ArrowLeft, Minus, Plus, X} from 'lucide-react';
 import type {Heli, Spot} from '../types';
 import {useSeriesColor} from './colors';
 
-/** A sheet over the page (thick glass), and a toast: one of each at a time. */
+/** A sheet over the page, and a toast: one of each at a time. */
 interface Overlay {
   open: (content: ReactNode) => void;
   close: () => void;
@@ -65,7 +65,7 @@ export function OverlayProvider({children}: {children: ReactNode}) {
         </div>
       )}
       {message && (
-        <div className="toast glass" role="status">
+        <div className="toast" role="status">
           {message}
         </div>
       )}
@@ -73,7 +73,7 @@ export function OverlayProvider({children}: {children: ReactNode}) {
   );
 }
 
-export function SheetHead({title, children}: {title: string; children?: ReactNode}) {
+export function SheetHead({title, children}: {title: ReactNode; children?: ReactNode}) {
   return (
     <div className="sheet-head">
       <h2 className="sheet-title">{title}</h2>
@@ -82,7 +82,7 @@ export function SheetHead({title, children}: {title: string; children?: ReactNod
   );
 }
 
-/** A view's title: display type on wide screens, in the glass top bar on phones, with a way back on inner pages. */
+/** A view's title: thin and large on wide screens, in the top bar on phones, with a way back on inner pages. */
 export function PageHeader({
   title,
   sub,
@@ -241,14 +241,17 @@ export function Segmented<T extends string>({
   value,
   onChange,
   label,
+  keepCase = false,
 }: {
   options: {value: T; label: string}[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** The options are names, so they keep their capitals (TX16S). */
+  keepCase?: boolean;
 }) {
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className={keepCase ? 'segmented keep-case' : 'segmented'} role="group" aria-label={label}>
       {options.map(option => (
         <button
           key={option.value}
@@ -259,16 +262,6 @@ export function Segmented<T extends string>({
           {option.label}
         </button>
       ))}
-    </div>
-  );
-}
-
-/** A figure in a row of them: its name over its value. */
-export function Figure({label, children}: {label: ReactNode; children: ReactNode}) {
-  return (
-    <div>
-      <div className="figure-label">{label}</div>
-      <div className="figure-value">{children}</div>
     </div>
   );
 }

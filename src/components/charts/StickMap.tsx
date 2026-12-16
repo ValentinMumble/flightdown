@@ -1,6 +1,6 @@
 import type {TelemetrySeries} from '../../types';
 import {formatNumber} from '../../model/format';
-import {Figure} from '../ui';
+import {Figure} from '../readings';
 
 const SIZE = 150;
 
@@ -70,9 +70,9 @@ export function StickMap({series}: {series: TelemetrySeries}) {
     <div className="stick-map">
       <div className="stick-pair">
         {rud.length > 0 && thr.length > 0 && (
-          <Square x={rud} y={thr} color="#ffb020" label="Left stick" xLabel="rudder" yLabel="throttle" />
+          <Square x={rud} y={thr} color="#f3f3f0" label="Left stick" xLabel="rudder" yLabel="throttle" />
         )}
-        <Square x={ail} y={ele} color="#49cfe6" label="Right stick" xLabel="aileron" yLabel="elevator" />
+        <Square x={ail} y={ele} color="#f3f3f0" label="Right stick" xLabel="aileron" yLabel="elevator" />
       </div>
       <div className="figures">
         <Figure label="Cyclic, average">{formatNumber(cyclic.mean)} %</Figure>

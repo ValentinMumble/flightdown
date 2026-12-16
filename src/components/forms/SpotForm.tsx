@@ -95,7 +95,17 @@ export function SpotForm({spot}: {spot?: Spot}) {
         toast('Spot saved');
       }}
     >
-      <SheetHead title={spot ? `Edit ${spot.name}` : 'New spot'} />
+      <SheetHead
+        title={
+          spot ? (
+            <>
+              Edit <span className="name">{spot.name}</span>
+            </>
+          ) : (
+            'New spot'
+          )
+        }
+      />
       <div className="field-row" style={{gridTemplateColumns: '80px 1fr'}}>
         <div className="field">
           <label htmlFor="spot-emoji">Emoji</label>
