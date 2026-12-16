@@ -45,7 +45,7 @@ const NO_VOLTAGE = 0.5;
 /** Samples further apart than this (s) have a gap between them, a pack's two files: the lines break there. */
 const GAP = 2;
 /** A crash's line across the lanes. */
-const CRASH = '#ff6a3d';
+const CRASH = 'var(--warning)';
 /** A flip or roll's band across the lanes, from going over to coming back. */
 const FLIP = '#e8c547';
 /** A calibration mark's band across the lanes (SB down), numbered on the top one. */

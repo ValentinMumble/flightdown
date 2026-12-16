@@ -32,7 +32,7 @@
   --key: #2b2b2e;
   --led-off: #66666b;
   --blue-hi: #2a55b4;
-  --blue: #142f6c;
+  --blue: color-mix(in srgb, var(--blue-hi), #000 40%);
   /* What is cut round in the case, and the light cap standing in it. */
   --dish: linear-gradient(145deg, #060607, #2b2b2e);
   --dish-edge: inset 2px 3px 7px rgba(0, 0, 0, 0.6), 0 1px 0 var(--shine);
@@ -46,13 +46,13 @@
   /* A chart's bar with no colour of its own, and the part of a bar or a row of ticks not lit. */
   --bar: #d3d3d0;
   --rest: #444448;
-  /* States, always beside a word. */
+  /* States, always beside a word. Shared and set on Usage too, as the blue key is. */
   --good: #1fc47a;
-  --good-soft: rgba(31, 196, 122, 0.14);
+  --good-soft: color-mix(in srgb, var(--good) 14%, transparent);
   --caution: #f5a300;
-  --caution-soft: rgba(245, 163, 0, 0.14);
+  --caution-soft: color-mix(in srgb, var(--caution) 14%, transparent);
   --warning: #ff6a3d;
-  --warning-soft: rgba(255, 106, 61, 0.14);
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, transparent);
   --grid: #202023;
   --axis: #4a4a4e;
   --backdrop: rgba(0, 0, 0, 0.66);
