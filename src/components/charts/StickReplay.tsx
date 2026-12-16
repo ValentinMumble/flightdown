@@ -255,7 +255,7 @@ export function StickReplay({
                 value={at('throttle', second)}
                 max={100}
                 step={20}
-                color="#f3f3f0"
+                color="var(--ink)"
                 readout={`${formatNumber(at('throttle', second))} %`}
                 label="Throttle"
               />
@@ -270,7 +270,7 @@ export function StickReplay({
                 value={power}
                 max={watts.max}
                 step={watts.step}
-                color="#ff4b12"
+                color="var(--accent)"
                 readout={`${formatNumber(power)} W`}
                 label="Power"
                 bug={available ?? undefined}
@@ -299,7 +299,7 @@ export function StickReplay({
           )}
           {channels.blade?.length ? (
             <figure className="stick dial blade">
-              <BladeDial degrees={at('blade', second)} color="#f3f3f0" invertedColor={INVERTED} />
+              <BladeDial degrees={at('blade', second)} color="var(--ink)" invertedColor={INVERTED} />
               <figcaption>
                 <b>Blade pitch</b>
                 <span style={at('blade', second) < 0 ? {color: INVERTED} : undefined}>

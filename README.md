@@ -6,7 +6,8 @@ A flight log for RC helicopters: every sortie, nice stats, the fleet, and what k
 
 It looks like a small machine in the spirit of Teenage Engineering's: a near-black case, keys with an orange light,
 red digits in small black windows, a knob and level meters, thin lowercase type, and small square capitals over each
-reading (the rules are in `papyrus/design/teenage-engineering.md`). Dark only.
+reading (the rules are in `papyrus/design/teenage-engineering.md`). Dark only. Its main colours come from the author's Usage page,
+shared with Tillroll, Chords and HK (the script in `index.html`, remove it to keep your own).
 
 - **Cockpit:** the minutes in the air on an odometer (its drums roll up on a click) beside a rotor that spins on a click,
   packs per crash on a knob and the time in the air per crash (all time, and the last 20 sorties), the crash-free run

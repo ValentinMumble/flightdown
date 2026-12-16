@@ -7,26 +7,28 @@
  */
 :root {
   color-scheme: dark;
-  --page: #0e0e0f;
-  --panel: #161617;
-  --panel-2: #1b1b1d;
-  --panel-3: #242427;
+  /* The page, the keys, the hairlines, the text, orange and the red digits are shared with Tillroll, Chords and HK and
+     can be changed on Usage (see index.html): a shade that goes with one of them is mixed from it. */
+  --page: #0b0b0c;
+  --panel: color-mix(in srgb, var(--page), #fff 4.5%);
+  --panel-2: color-mix(in srgb, var(--page), #fff 6.5%);
+  --panel-3: color-mix(in srgb, var(--page), #fff 10%);
   /* Hairlines: between sections and rows, and round a field or a screen. */
   --bezel: #2f2f32;
-  --bezel-strong: #47474b;
+  --bezel-strong: color-mix(in srgb, var(--bezel), #fff 11.5%);
   /* The light that catches the lower edge of anything cut in the case. */
   --shine: rgba(255, 255, 255, 0.13);
   --fill: rgba(255, 255, 255, 0.07);
   --ink: #f3f3f0;
-  --ink-2: #cfcfcc;
+  --ink-2: color-mix(in srgb, var(--ink), var(--page) 15.5%);
   --muted: #a6a7a9;
   /* Orange: what is on, the playhead, the blades' tips. Never a title, a link or a decoration. */
   --accent: #ff4b12;
   --accent-ink: #111212;
-  --accent-soft: rgba(255, 75, 18, 0.16);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
   /* Keys: the black socket, the cap's lit and shaded sides, its light when off. */
   --socket: #000;
-  --key-hi: #3e3e42;
+  --key-hi: color-mix(in srgb, var(--key), #fff 9%);
   --key: #2b2b2e;
   --led-off: #66666b;
   --blue-hi: #2a55b4;
@@ -38,8 +40,8 @@
   /* The black screens, the digits' windows and the digits. */
   --screen: #040404;
   --screen-edge: #343437;
-  --window: #0a0606;
-  --window-edge: inset 0 1px 4px #000, 0 1px 0 var(--shine);
+  --window: #000;
+  --window-edge: 0 1px 0 var(--shine), 0 0 0 1px rgba(255, 255, 255, 0.09);
   --digit: #ff2217;
   /* A chart's bar with no colour of its own, and the part of a bar or a row of ticks not lit. */
   --bar: #d3d3d0;
@@ -56,7 +58,7 @@
   --backdrop: rgba(0, 0, 0, 0.66);
 
   /* Liquid glass (papyrus/design/liquid-glass.md), for the phone's dock only. */
-  --glass-clear: rgba(14, 14, 15, 0.3);
+  --glass-clear: color-mix(in srgb, var(--page) 30%, transparent);
   --glass-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
   --glass-edge:
     inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),

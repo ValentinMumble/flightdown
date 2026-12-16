@@ -17,9 +17,9 @@ export function useChartInk() {
   return {
     grid: '#202023',
     axis: '#4a4a4e',
-    muted: '#a6a7a9',
+    muted: 'var(--muted)',
     surface: '#040404',
-    ink: '#f3f3f0',
-    label: '#f3f3f0',
+    ink: 'var(--ink)',
+    label: 'var(--ink)',
   };
 }

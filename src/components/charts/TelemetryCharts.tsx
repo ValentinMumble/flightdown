@@ -31,8 +31,8 @@ import {CautionPanel, EventList, EventStrip} from './FlightMonitor';
 
 /** A colour a sensor, the case's own: white volts, orange amps, blue throttle. */
 const TRACE: Partial<Record<Channel, string>> = {
-  voltage: '#f3f3f0',
-  current: '#ff4b12',
+  voltage: 'var(--ink)',
+  current: 'var(--accent)',
   rssi: '#1fc47a',
   throttle: '#2f7dff',
 };
@@ -232,7 +232,7 @@ export function TelemetryCharts({
         <EventStrip events={events} first={first} last={last} />
         {channels.map((channel, index) => {
           const {label, unit} = CHANNELS[channel];
-          const stroke = TRACE[channel] ?? '#f3f3f0';
+          const stroke = TRACE[channel] ?? 'var(--ink)';
           const last = index === channels.length - 1;
           const values = (shown.channels[channel] ?? []).filter(value => channel !== 'voltage' || value >= NO_VOLTAGE);
           const low = values.length ? Math.min(...values) : 0;

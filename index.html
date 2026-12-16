@@ -8,7 +8,60 @@
       name="description"
       content="Flightdown: a flight log for RC helicopters, with stats, your fleet, spare parts and telemetry."
     />
-    <meta name="theme-color" content="#0e0e0f" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <!-- The dark colours shared with Tillroll, Chords and HK, set on Usage's Teenage Engineering card: the ones
+         this device kept, before the first paint, then the latest when the page opens or is come back to. A colour not
+         set there stays as src/styles/base.css has it. The same script is in the four apps. -->
+    <script>
+      (() => {
+        const KEPT = 'flightdown.theme';
+        const TOKENS = {
+          page: '--page',
+          key: '--key',
+          line: '--bezel',
+          ink: '--ink',
+          muted: '--muted',
+          orange: '--accent',
+          digit: '--digit',
+        };
+        const bar = document.querySelector('meta[name="theme-color"]');
+        const ownBar = bar.content;
+        const sheet = document.createElement('style');
+        document.head.append(sheet);
+
+        const show = theme => {
+          const changed = Object.keys(TOKENS).filter(name => /^#[0-9a-f]{6}$/.test(theme[name]));
+          const rules = changed.map(name => `${TOKENS[name]}: ${theme[name]};`).join(' ');
+          // :root twice, to win over the app's own :root wherever its stylesheet lands in the page.
+          sheet.textContent = `:root:root {${rules}}`;
+          bar.content = changed.includes('page') ? theme.page : ownBar;
+        };
+
+        let readAt = 0;
+        const read = async () => {
+          if (document.visibilityState !== 'visible' || Date.now() - readAt < 2000) return;
+          readAt = Date.now();
+          try {
+            const response = await fetch('https://usage.vumble.dev/api/summary?theme');
+            if (!response.ok) return;
+            const theme = await response.json();
+            show(theme);
+            localStorage.setItem(KEPT, JSON.stringify(theme));
+          } catch {
+            // Offline, or no storage: the colours stay as they are.
+          }
+        };
+
+        try {
+          show(JSON.parse(localStorage.getItem(KEPT)) ?? {});
+        } catch {
+          // Nothing kept that can be read: the app's own colours.
+        }
+        addEventListener('load', read);
+        addEventListener('focus', read);
+        document.addEventListener('visibilitychange', read);
+      })();
+    </script>
     <!-- Added to the home screen, it opens full screen like an app, and offline at the field (sw/sw.js). -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
