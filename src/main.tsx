@@ -3,9 +3,10 @@ import {createRoot} from 'react-dom/client';
 import {BrowserRouter} from 'react-router';
 import {App} from './App';
 import {StoreProvider} from './data/store';
-// The labels' lettering ships with the app (the service worker keeps its Latin files), so the field gets it with no
-// signal; the rest is the device's own Helvetica.
+// The labels' lettering and the odometer's ship with the app (the service worker keeps their Latin files), so the field
+// gets them with no signal; the rest is the device's own Helvetica.
 import '@fontsource-variable/saira';
+import '@fontsource/share-tech-mono/400.css';
 // Leaflet's styles first, so the cockpit's own map styles come after and win.
 import 'leaflet/dist/leaflet.css';
 import './styles/base.css';

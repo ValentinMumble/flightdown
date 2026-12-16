@@ -1096,8 +1096,8 @@
   border-radius: 2px;
   background: var(--screen);
   color: var(--ink);
-  font-family: var(--print);
-  font-weight: 500;
+  font-family: var(--odometer);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 

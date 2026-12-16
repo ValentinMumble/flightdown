@@ -69,6 +69,8 @@
   --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* What is printed on the machine: labels over readings, words on lights, small figures on an instrument. */
   --print: 'Saira Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* The odometer's figures (flight time), nothing else. */
+  --odometer: 'Share Tech Mono', ui-monospace, monospace;
   --radius: 8px;
   --radius-small: 5px;
   --radius-window: 3px;
