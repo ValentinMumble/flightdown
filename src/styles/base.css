@@ -99,7 +99,6 @@ body {
   font-family: var(--font);
   font-size: 0.875rem;
   line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   background: var(--page);
 }
