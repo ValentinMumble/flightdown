@@ -190,6 +190,13 @@ export function readTelemetry(rows: Cell[][], name: string): {log: TelemetryLog;
       (CHANNELS[channel].columns as readonly string[]).map(column => header.indexOf(column)).find(index => index >= 0),
     ]),
   ) as Record<Channel, number | undefined>;
+  // A model that changed receivers logs its old sensors too, at 0 all along (the M2 EVO OMP has two RSSI columns): the
+  // signal is the first column that heard something.
+  columns.rssi =
+    CHANNELS.rssi.columns
+      .flatMap(column => header.flatMap((name, index) => (name === column ? [index] : [])))
+      .find(index => rows.slice(headerIndex + 1).some(row => row && (toNumber(row[index] ?? null) ?? 0) !== 0)) ??
+    columns.rssi;
   const switchButtons = BUTTON_COLUMNS.map(column => header.indexOf(column));
   const buttonsFromSwitches = switchButtons.every(index => index >= 0);
   if (buttonsFromSwitches) columns.buttons = undefined;

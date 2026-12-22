@@ -7,7 +7,7 @@ import {Empty} from './ui';
 import {Figure} from './readings';
 import {InvertedMark, Panel} from './instruments';
 import {packTimes} from './PackTimes';
-import {packDebrief} from '../model/cockpit';
+import {packDebrief, signalQuality, type SignalQuality} from '../model/cockpit';
 import {joinSeries, packRecords, sortiePacks} from '../model/packs';
 import {clockAt, lastSession, packEvents, type SessionEvent} from '../model/session';
 import {modelFromFileName} from '../model/telemetry';
@@ -16,9 +16,29 @@ import {sortSorties} from '../model/stats';
 import {holdSwitch, switchRole} from '../radio/roles';
 import type {Sortie, TelemetrySeries} from '../types';
 
+/** How many of the four bars light for each grade. */
+const SIGNAL_BARS = {strong: 4, fair: 3, weak: 1};
+
+/** A pack's signal as a phone shows it: bars lit by its grade, then its usual reading and its lows. */
+function SignalMark({signal}: {signal: SignalQuality}) {
+  return (
+    <span
+      className={`signal-mark ${signal.tone}`}
+      title={`Signal in the air: usually ${signal.usual}, above ${signal.low} for 19 readings in 20. The radio warns under 45.`}
+    >
+      <span className="signal-bars" aria-hidden>
+        {[1, 2, 3, 4].map(bar => (
+          <i key={bar} className={bar <= SIGNAL_BARS[signal.word] ? 'lit' : undefined} />
+        ))}
+      </span>
+      {signal.word} signal, {signal.usual} <span className="muted">low {signal.low}</span>
+    </span>
+  );
+}
+
 /**
- * One sortie of the day: its heli, its crashes and broken parts, then each pack (time in the air, the charge left, what
- * its log says of it), what happened in flight by the samples, and its notes. A heli with no telemetry (the K110S) still
+ * One sortie of the day: its heli, its crashes and broken parts, then each pack (time in the air, the charge left, its
+ * signal, what its log says of it), what happened in flight by the samples, and its notes. A heli with no telemetry (the K110S) still
  * shows its packs' times, its crashes and its notes.
  */
 function DaySortie({sortie}: {sortie: Sortie}) {
@@ -29,24 +49,26 @@ function DaySortie({sortie}: {sortie: Sortie}) {
     () => packDebrief(sortie, doc.batteries, packRecords(doc.sorties, doc.batteries)),
     [sortie, doc.batteries, doc.sorties],
   );
-  // The samples are read for the events only, after the rest shows.
+  // The samples are read for the events and the signal only, after the rest shows.
   const ids = useMemo(() => packs.flatMap(pack => pack.files.map(file => file.id)), [packs]);
   const loaded = useSeries(ids);
-  const events = useMemo(() => {
+  const {events, signals} = useMemo(() => {
     const found: {pack: string; clock: string; event: SessionEvent}[] = [];
-    if (!loaded) return found;
+    const heard: (SignalQuality | null)[] = [];
+    if (!loaded) return {events: found, signals: heard};
     const model = modelFromFileName(sortie.telemetry[0]?.name ?? '') ?? undefined;
     for (const [index, pack] of packs.entries()) {
       const parts = pack.files.map(file => loaded.get(file.id));
       if (parts.some(part => !part)) continue;
       const series = joinSeries(pack, parts as TelemetrySeries[]);
+      heard[index] = signalQuality(series);
       const hold = holdSwitch(pack.start);
       const running = switchRole(model, hold, pack.start)?.running ?? 'up';
       for (const event of packEvents(series, running, hold.toLowerCase())) {
         found.push({pack: times[index]?.name ?? `Pack ${index + 1}`, clock: clockAt(pack.start, event.at), event});
       }
     }
-    return found;
+    return {events: found, signals: heard};
   }, [sortie, packs, times, loaded]);
 
   const heli = doc.helis.find(one => one.id === sortie.heliId);
@@ -76,6 +98,7 @@ function DaySortie({sortie}: {sortie: Sortie}) {
       <div className="pack-debrief">
         {times.map((pack, index) => {
           const said = notes.find(one => one.index === index)?.notes ?? [];
+          const signal = signals[index];
           return (
             <div key={`${pack.name}-${index}`} className="pack-debrief-row">
               <span className="pack-debrief-name">
@@ -86,6 +109,7 @@ function DaySortie({sortie}: {sortie: Sortie}) {
                 </small>
               </span>
               <span className="pack-debrief-notes">
+                {signal && <SignalMark signal={signal} />}
                 {pack.flips && <span className="muted">{pack.flips}</span>}
                 {said.map(note => (
                   <span key={note.text} className={`pill ${note.tone === 'warning' ? 'critical' : note.tone}`}>

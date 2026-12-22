@@ -13,7 +13,7 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   packs per crash on a knob and the time in the air per crash (all time, and the last 20 sorties), the crash-free run
   in packs and days on level meters, the last five sorties by month beside the helis on the flight line (each with its own minutes,
   as in the Hangar), the last day flown at a glance (every heli of
-  the day, its crashes and broken parts, each pack with its charge left and notes, a throttle hold undone in flight,
+  the day, its crashes and broken parts, each pack with its charge left, signal (strong, fair or weak) and notes, a throttle hold undone in flight,
   the link lost, a hard stop) beside the flying weather at your latest spot for three days (Open-Meteo, each day a go,
   careful or no-go from how often you crash in its wind), then the live packs (the next to take, most rested first, and
   those to put at storage charge)

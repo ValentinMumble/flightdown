@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {Battery, BrokenPart, Sortie, TelemetryLog} from '../types';
-import {availablePower, cautions, exceedances, packDebrief, packHealth, partTimes} from './cockpit';
+import {availablePower, cautions, exceedances, packDebrief, packHealth, partTimes, signalQuality} from './cockpit';
 import type {PackRecord} from './packs';
 
 // 20 s at five samples a second: a full 3S pack at rest for a second, then 11.1 V and 10 A, a cell dipping under 3.3 V
@@ -55,6 +55,24 @@ const record = (readings: number[]): PackRecord => ({
   readings,
   mahs: [],
   lows: [],
+});
+
+describe('signalQuality', () => {
+  const graded = (rssi: number[], current = rssi.map(() => 8)) =>
+    signalQuality({id: 'pack', time: rssi.map((_, index) => index), channels: {current, rssi}});
+  const spread = (usual: number, low: number) => [...Array(40).keys()].map(index => (index < 4 ? low : usual));
+
+  it('grades the signal in the air by its usual reading and its lows', () => {
+    expect(graded(spread(81, 63))).toEqual({usual: 81, low: 63, word: 'strong', tone: 'good'});
+    expect(graded(spread(92, 49))).toEqual({usual: 92, low: 49, word: 'fair', tone: 'caution'});
+    expect(graded(spread(46, 33))).toEqual({usual: 46, low: 33, word: 'weak', tone: 'warning'});
+  });
+
+  it('leaves out one bad reading, the ground, and a heli that sends nothing', () => {
+    expect(graded([...Array(39).fill(80), 20])?.word).toBe('strong');
+    expect(graded([30, 30, 30, 80], [0, 0, 0, 8])).toMatchObject({usual: 80, low: 80});
+    expect(graded([0, 0])).toBeNull();
+  });
 });
 
 describe('packHealth', () => {

@@ -1020,6 +1020,54 @@
   color: var(--ink-2);
 }
 
+/* A pack's signal: four rising bars, lit in its grade's colour. */
+.signal-mark {
+  --tone: var(--good);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-right: 6px;
+  color: var(--ink);
+}
+
+.signal-mark.caution {
+  --tone: var(--caution);
+}
+
+.signal-mark.warning {
+  --tone: var(--warning);
+}
+
+.signal-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.signal-bars i {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--tone);
+  opacity: 0.2;
+}
+
+.signal-bars i:nth-child(2) {
+  height: 6px;
+}
+
+.signal-bars i:nth-child(3) {
+  height: 9px;
+}
+
+.signal-bars i:nth-child(4) {
+  height: 12px;
+}
+
+.signal-bars i.lit {
+  opacity: 1;
+}
+
 .session-pack-time {
   display: block;
   color: var(--muted);

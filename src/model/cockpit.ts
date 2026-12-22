@@ -47,6 +47,31 @@ export interface Exceedance {
 /** The current a pack can give for long, in amps: its size times PACK_C. */
 export const currentLimit = (capacity: number | undefined) => (capacity ? (capacity / 1000) * PACK_C : undefined);
 
+/** How well the radio heard a pack in the air: its usual signal, and what 19 readings in 20 stayed above. */
+export interface SignalQuality {
+  usual: number;
+  low: number;
+  word: 'strong' | 'fair' | 'weak';
+  tone: 'good' | 'caution' | 'warning';
+}
+
+/**
+ * A pack's signal while the motor ran, graded by EdgeTX's own warning: weak when the lows went under it or the usual
+ * was near it, fair when the lows came near. Null when nothing was heard (the K110S sends nothing back).
+ */
+export function signalQuality(series: TelemetrySeries): SignalQuality | null {
+  const running = motorRunning(series.channels);
+  const heard = (series.channels.rssi ?? [])
+    .filter((value, index) => running[index] && value > 0)
+    .sort((left, right) => left - right);
+  if (!heard.length) return null;
+  const usual = Math.round(heard[Math.floor(heard.length / 2)]);
+  const low = Math.round(heard[Math.floor(heard.length / 20)]);
+  if (low < LINK_LOW || usual < LINK_CAUTION) return {usual, low, word: 'weak', tone: 'warning'};
+  if (low < LINK_CAUTION) return {usual, low, word: 'fair', tone: 'caution'};
+  return {usual, low, word: 'strong', tone: 'good'};
+}
+
 /** The runs of samples where a test holds, at least EVENT_SECONDS long, as index ranges (last included). */
 function runs(time: number[], holds: (index: number) => boolean): [number, number][] {
   const found: [number, number][] = [];

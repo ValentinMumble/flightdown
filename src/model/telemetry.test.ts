@@ -139,6 +139,17 @@ describe('readTelemetry', () => {
   });
 });
 
+describe('a log with two RSSI columns', () => {
+  it('reads the one that heard something, not the old receiver left at 0', () => {
+    const rows = parseCsv(
+      'Date,Time,RSSI(dB),Curr(A),RSSI\n2026-12-22,13:01:41.000,0,6.6,0\n2026-12-22,13:01:42.000,0,6.6,46\n2026-12-22,13:01:43.000,0,6.6,33',
+    );
+    const read = readTelemetry(rows, 'M2 EVO OMP-2026-12-22-130141.csv');
+    expect(read?.series.channels.rssi).toEqual([0, 46, 33]);
+    expect(read?.log.minRssi).toBe(33);
+  });
+});
+
 describe('invertedStretches', () => {
   // Hover at +1.5° on a reversed CH6 (1436 µs); upside down at -9° (1884 µs) from 5 s to 10 s, a 1 s flip at 12 s.
   const time = Array.from({length: 41}, (_, index) => index / 2);
