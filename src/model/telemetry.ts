@@ -223,6 +223,13 @@ export function readTelemetry(rows: Cell[][], name: string): {log: TelemetryLog;
     }
   }
   if (time.length < 2 || firstClock === null) return null;
+  // On OMP the outputs are the receiver's: CH3 the collective (CH6 on the SBUS model), CH6 the idle up, and no motor
+  // output, so the time in the air comes from the current (the radio's estimate).
+  if (isOmpLog(name)) {
+    if (channels.ch3) channels.ch6 = channels.ch3;
+    else delete channels.ch6;
+    delete channels.ch3;
+  }
 
   const duration = time[time.length - 1];
   const round = (value: number) => Math.round(value * 100) / 100;
@@ -302,10 +309,20 @@ export function readTelemetry(rows: Cell[][], name: string): {log: TelemetryLog;
   return {log, series};
 }
 
-/** "M2 EVO-2023-04-28-121854.csv" → "M2 EVO", the model's name on the radio. */
+/** A model flown on a heli's own OMP receiver is named for the heli plus this ("M2 EVO OMP"). */
+const OMP_MODEL = /\s+OMP$/i;
+
+/**
+ * "M2 EVO-2023-04-28-121854.csv" → "M2 EVO", the heli's name as the radio's model names it ("M2 EVO OMP-..." too: the
+ * same heli on its own receiver).
+ */
 export function modelFromFileName(fileName: string) {
-  return /^(.*)-\d{4}-\d{2}-\d{2}-\d{6}\.csv$/i.exec(fileName)?.[1]?.trim() ?? null;
+  return /^(.*)-\d{4}-\d{2}-\d{2}-\d{6}\.csv$/i.exec(fileName)?.[1]?.trim().replace(OMP_MODEL, '') ?? null;
 }
+
+/** Whether a log is of a model flown on the heli's own OMP receiver, whose outputs are its OMP channels. */
+export const isOmpLog = (fileName: string) =>
+  OMP_MODEL.test(/^(.*)-\d{4}-\d{2}-\d{2}-\d{6}\.csv$/i.exec(fileName)?.[1]?.trim() ?? '');
 
 export const simple = (text: string) =>
   text

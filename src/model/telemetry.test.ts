@@ -130,6 +130,7 @@ describe('readTelemetry', () => {
     ];
     const names: Record<string, string> = {m1: 'M1', m2: 'M2 EVO 🟠', k1: 'WLtoys K110S'};
     expect(modelFromFileName('M2 EVO-2023-05-03-124800.csv')).toBe('M2 EVO');
+    expect(modelFromFileName('M2 EVO OMP-2026-12-23-124800.csv')).toBe('M2 EVO');
     expect(matchSortie(read.log, 'M2 EVO', sorties, id => names[id])?.id).toBe('b');
     // The model's name may start any word of the heli's, not only its first.
     expect(matchSortie(read.log, 'K110S', sorties, id => names[id])?.id).toBe('c');

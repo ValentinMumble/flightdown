@@ -1,12 +1,36 @@
 /* Sections and controls. The keys, the windows and the wells are in machine.css. */
 
-/* A section: no frame, a line across the case above it. What is cut in the case (a heli, a pack) is a well. */
+/*
+ * A section: a screen set in the case, as Tillroll's receipt: a little lighter than the case, a faint edge round it and
+ * a darker rim inside. Inside it the page is the screen, so what paints the page (a pinned row, a map) matches it. A
+ * section inside another is only parted by a line. What is cut in the case (a heli, a pack) is a well.
+ */
 .panel,
 .card {
+  --page: var(--section);
   position: relative;
   min-width: 0;
+  padding: 18px 20px 16px;
+  border-radius: var(--radius);
+  background: var(--page);
+  box-shadow:
+    0 0 0 1px var(--section-edge),
+    inset 0 0 0 5px var(--section-rim);
+}
+
+:is(.panel, .card) :is(.panel, .card) {
   padding: 18px 0 10px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   border-top: 1px solid var(--bezel);
+}
+
+@media (max-width: 600px) {
+  .panel,
+  .card {
+    padding: 16px 14px 14px;
+  }
 }
 
 .panel-head,
@@ -83,8 +107,7 @@
 .bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 24px 34px;
-  align-items: start;
+  gap: 20px;
 }
 
 .span-3 {

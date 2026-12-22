@@ -34,7 +34,8 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   disarmed and armed again on that pack; with volts in the log, a file starting at rest where the one before stopped
   is that pack flown on, one starting higher a fresh pack; one row pinned under the top bar, so another pack is
   one tap away from anywhere in the charts), each pack's volts at rest once landed typed in or stepped under them (Enter to the
-  next, the charge they mean beside; what the K110S, with no telemetry, has), and for the chosen pack: voltage, current, signal and
+  next, the charge they mean beside; what the K110S, with no telemetry, has) and the mAh the charger put back (the
+  pack's true count, with how far the log's was off), and for the chosen pack: voltage, current, signal and
   throttle as lanes of one recorder (each reads out at the cursor; the flight only, the quiet start and end cut, or the
   whole log; its exceedances marked along the top; crashes marked by a tap at their moment, a red line across the
   lanes; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's marks (SB, SD on the GX10) numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle and power

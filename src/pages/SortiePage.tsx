@@ -183,6 +183,15 @@ export function SortiePage() {
             }),
           })
         }
+        onCharged={(logId, mah) =>
+          patch('sorties', sortie.id, {
+            telemetry: sortie.telemetry.map(log => {
+              if (log.id !== logId) return log;
+              const {chargedMah: _old, ...rest} = log;
+              return mah === undefined ? rest : {...rest, chargedMah: mah};
+            }),
+          })
+        }
       />
     </Card>
   );

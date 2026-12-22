@@ -323,6 +323,13 @@
   font-size: 0.9375rem;
 }
 
+/* The charger's mAh: the same bed with no minus or plus (a count is typed, not stepped). */
+.landed-stepper .charged-input {
+  width: 3.6em;
+  height: 28px;
+  padding: 0 6px;
+}
+
 @media (max-width: 860px) {
   .landed {
     margin-top: -4px;

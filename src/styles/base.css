@@ -13,6 +13,10 @@
   --panel: color-mix(in srgb, var(--page), #fff 4.5%);
   --panel-2: color-mix(in srgb, var(--page), #fff 6.5%);
   --panel-3: color-mix(in srgb, var(--page), #fff 10%);
+  /* A section's screen, as Tillroll's receipt: the case a little lighter, a faint edge round it, a darker rim inside. */
+  --section: color-mix(in srgb, var(--page), #fff 5%);
+  --section-edge: color-mix(in srgb, var(--page), #fff 10%);
+  --section-rim: color-mix(in srgb, var(--page), #fff 2%);
   /* Hairlines: between sections and rows, and round a field or a screen. */
   --bezel: #2f2f32;
   --bezel-strong: color-mix(in srgb, var(--bezel), #fff 11.5%);

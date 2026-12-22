@@ -30,6 +30,14 @@ const readVolts = (text: string) => {
   return Number.isFinite(volts) && volts > 0 && volts < 60 ? Math.round(volts * 100) / 100 : undefined;
 };
 
+/** mAh typed in as 455; null when empty, undefined when not a count. */
+const readMah = (text: string) => {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const mah = Number(trimmed.replace(',', '.'));
+  return Number.isFinite(mah) && mah > 0 && mah < 20000 ? Math.round(mah) : undefined;
+};
+
 /** A tap on the minus or plus: a hundredth of a volt. */
 const VOLT_STEP = 0.01;
 /** Taps on the minus or plus are saved once they stop for this long (ms), not one write a tap. */
@@ -102,6 +110,61 @@ function LandedInput({
   );
 }
 
+/**
+ * The mAh the charger put back into a pack, typed in after the flight: saved when the field is left or Enter is pressed
+ * (Enter moves to the next one). Beside it, how far the log's own count was off, to correct an estimated current.
+ */
+function ChargedInput({
+  label,
+  mah,
+  logged,
+  onSave,
+}: {
+  label: string;
+  mah?: number;
+  logged?: number;
+  onSave: (mah: number | undefined) => void;
+}) {
+  const [text, setText] = useState(mah?.toString() ?? '');
+  useEffect(() => setText(mah?.toString() ?? ''), [mah]);
+  const save = () => {
+    const read = readMah(text);
+    if (read === undefined) return setText(mah?.toString() ?? '');
+    if ((read ?? undefined) !== mah) onSave(read ?? undefined);
+  };
+  const off = mah !== undefined && logged ? Math.round((logged / mah - 1) * 100) : undefined;
+  return (
+    <label className="landed-pack">
+      <span className="landed-label">{label}</span>
+      <span className="stepper landed-stepper">
+        <input
+          className="stepper-input landed-input charged-input"
+          inputMode="numeric"
+          enterKeyHint="next"
+          placeholder={logged ? String(Math.round(logged)) : 'mAh'}
+          value={text}
+          onChange={event => setText(event.target.value)}
+          onBlur={save}
+          onKeyDown={event => {
+            if (event.key !== 'Enter') return;
+            const inputs = [...document.querySelectorAll<HTMLInputElement>('.landed-input')];
+            const next = inputs[inputs.indexOf(event.currentTarget) + 1];
+            if (next) next.focus();
+            else event.currentTarget.blur();
+          }}
+        />
+      </span>
+      <span className="landed-unit">mAh</span>
+      {off !== undefined && (
+        <span className="landed-charge" title="How far the log's own count was from the charger's">
+          log {off > 0 ? '+' : ''}
+          {off}%
+        </span>
+      )}
+    </label>
+  );
+}
+
 /** A pack's voltage as a small line, on a scale shared by every pack of the sortie so their sag compares. */
 function Sparkline({series, low, high}: {series?: TelemetrySeries | null; low: number; high: number}) {
   const voltage = series?.channels.voltage;
@@ -138,6 +201,7 @@ export function TelemetryPacks({
   packs,
   onRemove,
   onLanded,
+  onCharged,
 }: {
   logs: TelemetryLog[];
   /** How many packs the sortie says were flown: logs close in time join to make that many. */
@@ -152,6 +216,8 @@ export function TelemetryPacks({
   onRemove: (logId: string) => void;
   /** Saves a pack's landed volts (on its last file), or clears them. */
   onLanded?: (logId: string, volts: number | undefined) => void;
+  /** Saves the mAh the charger put back into a pack (on its last file), or clears them. */
+  onCharged?: (logId: string, mah: number | undefined) => void;
 }) {
   const {doc} = useStore();
   const flights = useMemo(() => groupPacks(logs, packCount), [logs, packCount]);
@@ -339,6 +405,29 @@ export function TelemetryPacks({
                 volts={one.files.find(file => file.landedVoltage !== undefined)?.landedVoltage}
                 cells={kind?.battery.cells ?? pack?.cells}
                 onSave={volts => onLanded(last.id, volts)}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {onCharged && (
+        <div className="landed" role="group" aria-label="mAh the charger put back">
+          <span className="landed-title">Charger put back</span>
+          {flights.map((one, index) => {
+            const last = one.files[one.files.length - 1];
+            const counted = one.files.filter(file => file.mAh !== undefined);
+            return (
+              <ChargedInput
+                key={last.id}
+                label={packName(one, doc.batteries, heliId) ?? `Pack ${index + 1}`}
+                mah={one.files.find(file => file.chargedMah !== undefined)?.chargedMah}
+                logged={
+                  counted.length
+                    ? counted.reduce((sum, file) => sum + (file.mAh ?? 0) - (file.mAhFrom ?? 0), 0)
+                    : undefined
+                }
+                onSave={mah => onCharged(last.id, mah)}
               />
             );
           })}

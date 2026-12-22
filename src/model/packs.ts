@@ -84,12 +84,14 @@ function summarise(files: TelemetryLog[]): PackLog {
   const timed = files.filter(file => file.avgCurrent !== undefined);
   const time = timed.reduce((sum, file) => sum + file.duration, 0);
   const used = files.filter(file => file.mAh !== undefined);
+  const charged = files.find(file => file.chargedMah !== undefined)?.chargedMah;
   return {
     files,
     duration,
     start: files[0].start,
     packButton: files[0].packButton,
-    mAh: used.length ? used.reduce((sum, file) => sum + (file.mAh ?? 0) - (file.mAhFrom ?? 0), 0) : undefined,
+    mAh:
+      charged ?? (used.length ? used.reduce((sum, file) => sum + (file.mAh ?? 0) - (file.mAhFrom ?? 0), 0) : undefined),
     minVoltage: smallest(files.map(file => file.minVoltage)),
     maxCurrent: largest(files.map(file => file.maxCurrent)),
     heldCurrent: largest(files.map(file => file.heldCurrent)),

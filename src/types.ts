@@ -76,6 +76,11 @@ export interface TelemetryLog {
    * no telemetry (the K110S) tells what a pack has left.
    */
   landedVoltage?: number;
+  /**
+   * The mAh the charger put back into the pack after the flight, typed in on its last file: what it really used, truer
+   * than a count from an estimated current (the M2 EVO on OMP sends no current).
+   */
+  chargedMah?: number;
   maxCurrent?: number;
   /** The highest current held for 2 s (its average over them), A: what the pack gave for long, not in a punch. */
   heldCurrent?: number;
