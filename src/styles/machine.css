@@ -514,13 +514,54 @@
   color: var(--warning);
 }
 
-/* A sortie's head: when and where, then its readings. */
+/* A sortie's head: the heli, when and where, its readings, and what is set in a tap (crashes, spot, indoors). */
 .sortie-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
+  display: grid;
+  grid-template-columns: 230px minmax(230px, 1fr) auto;
+  grid-template-areas:
+    'heli when figures'
+    'heli facts facts';
+  align-items: start;
+  gap: 18px 28px;
+}
+
+.sortie-head .sortie-heli {
+  grid-area: heli;
+  align-self: stretch;
+}
+
+.sortie-head .sortie-when {
+  grid-area: when;
+}
+
+.sortie-head .figures {
+  grid-area: figures;
+}
+
+.sortie-head .quick-facts {
+  grid-area: facts;
+  flex-flow: row wrap;
+  gap: 14px 32px;
+}
+
+@media (max-width: 860px) {
+  .sortie-head {
+    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-areas:
+      'heli when'
+      'figures figures'
+      'facts facts';
+    gap: 16px;
+  }
+
+  .sortie-head .sortie-heli {
+    align-self: start;
+  }
+
+  .sortie-head .sortie-heli-photo {
+    min-height: 100px;
+    font-size: 2.5rem;
+  }
 }
 
 .sortie-when {

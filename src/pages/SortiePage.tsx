@@ -3,7 +3,7 @@ import {Link, useParams} from 'react-router';
 import {ChevronRight, ExternalLink, FileUp, MapPin, Pencil, Wrench} from 'lucide-react';
 import type {TurnWay} from '../types';
 import {useStore} from '../data/store';
-import {Card, Empty, HeliName, PageHeader, spotLabel, useOverlay} from '../components/ui';
+import {Card, Empty, PageHeader, spotLabel, useOverlay} from '../components/ui';
 import {SortieQuickFacts} from '../components/SortieQuickFacts';
 import {InvertedMark, Panel} from '../components/instruments';
 import {Figure} from '../components/readings';
@@ -209,6 +209,10 @@ export function SortiePage() {
       />
 
       <div className="sortie-head">
+        {/* The heli flown, its photo in a well: on to its page. */}
+        <Link to={`/helis/${sortie.heliId}`} className="sortie-heli" aria-label={`${one?.name ?? 'The heli'}'s page`}>
+          <span className="sortie-heli-photo">{one?.photo ? <HeliPhoto url={one.photo} /> : '🚁'}</span>
+        </Link>
         <div className="sortie-when">
           <b>
             {near && `${near}, `}
@@ -250,8 +254,9 @@ export function SortiePage() {
               {formatTimer(inverted)}
             </Figure>
           )}
-          <Figure label="Crashes">{sortie.crashes ?? 'not noted'}</Figure>
         </div>
+        {/* The crashes, the spot and indoors, one tap each, saved at once. */}
+        <SortieQuickFacts sortie={sortie} />
       </div>
 
       <div className="bento">
@@ -259,8 +264,6 @@ export function SortiePage() {
 
         <Panel label="Debrief" className="span-7">
           <div className="stack" style={{gap: 16}}>
-            {/* The crashes, the spot and indoors, one tap each, saved at once. */}
-            <SortieQuickFacts sortie={sortie} />
             {/* Its packs as their logs flew them, and the share upside down. */}
             {logged && (
               <div className="debrief-packs">
@@ -294,15 +297,6 @@ export function SortiePage() {
         </Panel>
 
         <div className="span-5 stack">
-          {/* The heli flown, its photo in a well: on to its page. */}
-          <Link to={`/helis/${sortie.heliId}`} className="sortie-heli">
-            <span className="sortie-heli-photo">
-              {one?.photo ? <HeliPhoto url={one.photo} alt={one.name} /> : '🚁'}
-            </span>
-            <span className="sortie-heli-name">
-              <HeliName heli={one} /> <ChevronRight size={14} />
-            </span>
-          </Link>
           {place &&
             (hasLocation(place) ? (
               <MiniMap spot={place} />
