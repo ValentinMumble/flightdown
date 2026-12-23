@@ -38,7 +38,7 @@ const TRACE: Partial<Record<Channel, string>> = {
   throttle: '#2f7dff',
 };
 
-/** The lanes in order; the mAh used is the replay's tank, not a lane. */
+/** The lanes in order; the mAh used is the replay's pack ring, not a lane. */
 const ORDER: Channel[] = ['voltage', 'current', 'rssi', 'throttle'];
 
 /** Below this the radio lost the voltage for a sample. */

@@ -7,7 +7,7 @@ import {availablePower} from '../../model/cockpit';
 import {INVERTED} from '../PackTimes';
 import {batteryAt, usedMah} from '../../model/battery';
 import {formatNumber, formatTimer} from '../../model/format';
-import {BladeDial, Dial, TankGauge} from '../instruments';
+import {BladeDial, Dial, PackRing} from '../instruments';
 
 const SIZE = 150;
 /** The trail behind each stick: this many seconds, a point every tenth of one. */
@@ -285,8 +285,8 @@ export function StickReplay({
             </figure>
           ) : null}
           {battery && (
-            <figure className="stick dial tank">
-              <TankGauge left={battery.left} mahLeft={battery.mahLeft} />
+            <figure className="stick dial">
+              <PackRing left={battery.left} mahLeft={battery.mahLeft} />
               <figcaption>
                 <b>Pack</b>
                 <span>

@@ -767,58 +767,38 @@
   stroke: rgba(255, 255, 255, 0.04);
 }
 
-/* The tank: its shell, and the charge left as fuel in it, toned as the battery dial. */
-.tank-shell {
-  fill: none;
-  stroke: rgba(225, 240, 232, 0.65);
-  stroke-width: 1.3;
+/* The pack's ring: a tick for each 2.5 % of it, lit while it is left, and the share left in the middle. */
+.ring-tick {
+  stroke: #2b2b2e;
+  stroke-width: 2.6;
 }
 
-.tank-fuel {
-  opacity: 0.8;
+.ring-tick.good {
+  stroke: var(--good);
 }
 
-.tank-fuel.good {
-  fill: var(--good);
+.ring-tick.caution {
+  stroke: var(--caution);
 }
 
-.tank-fuel.caution {
-  fill: var(--caution);
+.ring-tick.warning {
+  stroke: var(--warning);
 }
 
-.tank-fuel.warning {
-  fill: var(--warning);
-}
-
-.tank-surface {
-  stroke-width: 1.2;
-}
-
-/* The share left across the tank, outlined so it reads over the fuel and the empty part alike. */
-.tank-share {
+.ring-share {
   font-family: var(--font);
-  font-size: 0.5rem;
-  font-weight: 500;
+  font-size: 23px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
   fill: var(--ink);
   text-anchor: middle;
   dominant-baseline: central;
   font-variant-numeric: tabular-nums;
-  paint-order: stroke;
-  stroke: #000;
-  stroke-width: 2.4px;
-  stroke-linejoin: round;
 }
 
-.tank-surface.good {
-  stroke: var(--good);
-}
-
-.tank-surface.caution {
-  stroke: var(--caution);
-}
-
-.tank-surface.warning {
-  stroke: var(--warning);
+.ring-unit {
+  font-size: 11px;
+  fill: var(--muted);
 }
 
 /* The blade dial: the rotor plane dashed across, the blade's profile turned to its pitch. */

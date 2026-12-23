@@ -1,4 +1,4 @@
-import {useEffect, useId, useState, type ReactNode} from 'react';
+import {useEffect, useState, type ReactNode} from 'react';
 import type {GearGone, HeliStatus} from '../types';
 import {formatAirtime, formatNumber} from '../model/format';
 import {ChevronDown} from 'lucide-react';
@@ -296,74 +296,49 @@ export function Dial({
   );
 }
 
-/** The tank's inside, in the dial's 100 × 100 box: from its top to its bottom, and its sides. */
-const TANK = {top: 19, bottom: 66, left: 31, right: 61};
+/** The ring's ticks, round the dials' own sweep: one for each 2.5 % of the pack. */
+const RING_TICKS = 40;
 
 /**
- * The pack as a tank emptying (`left`, %): its level falling as the pack is used, green, then amber under 40 %
- * and red under 20 %, as the battery dial; the share left written across it, marks at empty, half and full beside it,
- * the mAh left in the window under (or "by volts" when only its voltage tells).
+ * The pack as a ring of ticks going out as it empties (`left`, %): those left green, then amber under 40 % and red
+ * under 20 %; the share left large in the middle, the mAh left in the window under (or "by volts" when only its
+ * voltage tells).
  */
-export function TankGauge({left, mahLeft}: {left: number; mahLeft?: number}) {
-  const clip = useId();
+export function PackRing({left, mahLeft}: {left: number; mahLeft?: number}) {
   const share = Math.max(0, Math.min(1, left / 100));
-  const height = TANK.bottom - TANK.top;
-  const level = TANK.bottom - share * height;
+  const percent = Math.round(share * 100);
   const tone = share < 0.2 ? 'warning' : share < 0.4 ? 'caution' : 'good';
-  const marks = [
-    {at: 0, text: 'E'},
-    {at: 0.25, text: null},
-    {at: 0.5, text: '½'},
-    {at: 0.75, text: null},
-    {at: 1, text: 'F'},
-  ];
+  // The last tick stays lit until the pack is empty.
+  const lit = percent > 0 ? Math.max(1, Math.round(share * RING_TICKS)) : 0;
   return (
     <svg
       viewBox="0 0 100 100"
       className="dial-face"
       role="img"
-      aria-label={`Pack: ${Math.round(left)} % left${mahLeft !== undefined ? `, ${formatNumber(mahLeft)} mAh` : ''}`}
+      aria-label={`Pack: ${percent} % left${mahLeft !== undefined ? `, ${formatNumber(mahLeft)} mAh` : ''}`}
     >
       <circle cx={50} cy={50} r={48} className="stick-gate" />
       <circle cx={50} cy={50} r={45.5} className="dial-lip" />
-      {/* The fuel, cut to the shell's rounded inside. */}
-      <clipPath id={clip}>
-        <rect x={TANK.left} y={TANK.top} width={TANK.right - TANK.left} height={height} rx={3} />
-      </clipPath>
-      <g clipPath={`url(#${clip})`}>
-        <rect
-          x={TANK.left}
-          y={level}
-          width={TANK.right - TANK.left}
-          height={TANK.bottom - level}
-          className={`tank-fuel ${tone}`}
-        />
-        {share > 0 && share < 1 && (
-          <line x1={TANK.left} y1={level} x2={TANK.right} y2={level} className={`tank-surface ${tone}`} />
-        )}
-      </g>
-      <rect x={TANK.left} y={TANK.top} width={TANK.right - TANK.left} height={height} rx={3} className="tank-shell" />
-      {marks.map(({at, text}) => {
-        const y = TANK.bottom - at * height;
+      {Array.from({length: RING_TICKS}, (_, index) => {
+        const angle = DIAL_FROM + ((index + 0.5) / RING_TICKS) * DIAL_SWEEP;
+        const outer = around(50, 42, angle);
+        const inner = around(50, 35, angle);
         return (
-          <g key={at}>
-            <line
-              x1={TANK.right + 2}
-              y1={y}
-              x2={TANK.right + (text ? 6 : 4.5)}
-              y2={y}
-              className={text ? 'dial-tick major' : 'dial-tick'}
-            />
-            {text && (
-              <text x={TANK.right + 10} y={y} className="dial-number key">
-                {text}
-              </text>
-            )}
-          </g>
+          <line
+            key={index}
+            x1={outer.x}
+            y1={outer.y}
+            x2={inner.x}
+            y2={inner.y}
+            className={index < lit ? `ring-tick ${tone}` : 'ring-tick'}
+          />
         );
       })}
-      <text x={(TANK.left + TANK.right) / 2} y={(TANK.top + TANK.bottom) / 2} className="tank-share">
-        {Math.round(share * 100)} %
+      <text x={50} y={49} className="ring-share">
+        {percent}
+        <tspan dx={1.2} className="ring-unit">
+          %
+        </tspan>
       </text>
       <rect x={32} y={75.5} width={36} height={13} rx={2.5} className="dial-window" />
       <text x={50} y={82.3} className="dial-readout">
