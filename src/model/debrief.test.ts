@@ -64,6 +64,8 @@ describe('crash causes', () => {
     expect(causesOf('Crashed into trees when overshooting')).toEqual(['overshoot', 'obstacle']);
     expect(causesOf('😳Tail blade broke in mid-air')).toEqual(['failure']);
     expect(causesOf('Too much wind, not very pleasing')).toEqual(['wind']);
+    expect(causesOf('Overshot a circle')).toEqual(['overshoot']);
+    expect(causesOf('Flew at Mellinet')).toEqual([]);
   });
 
   it('counts crashes by cause and the ones with no cause', () => {

@@ -81,14 +81,14 @@ export const CAUSES = [
     key: 'low',
     label: 'Too low',
     icon: '⬇️',
-    pattern: /too low|undershoot|close to (the )?ground|not enough collective/i,
+    pattern: /too low|undershoo?t|close to (the )?ground|not enough (collective|pitch)/i,
   },
-  {key: 'overshoot', label: 'Overshot', icon: '↪️', pattern: /overshoot/i},
+  {key: 'overshoot', label: 'Overshot', icon: '↪️', pattern: /overshoo?t/i},
   {
     key: 'obstacle',
     label: 'Trees and obstacles',
     icon: '🌳',
-    pattern: /tree|branch|bush|wall|fence|house|pole|net\b|case/i,
+    pattern: /tree|branch|bush|wall|fence|house|pole|\bnet\b|case/i,
   },
   {key: 'wind', label: 'Wind', icon: '💨', pattern: /wind|gust/i},
   {
