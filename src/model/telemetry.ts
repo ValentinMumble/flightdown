@@ -237,6 +237,12 @@ export function readTelemetry(rows: Cell[][], name: string): {log: TelemetryLog;
     else delete channels.ch6;
     delete channels.ch3;
   }
+  // On S-FHSS the model reverses every channel the other way: turned over, they read as the M2 EVO's always do.
+  if (isSfhssLog(name)) {
+    for (const channel of ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6']) {
+      if (channels[channel]) channels[channel] = channels[channel].map(value => 2 * CENTRE - value);
+    }
+  }
 
   const duration = time[time.length - 1];
   const round = (value: number) => Math.round(value * 100) / 100;
@@ -318,18 +324,27 @@ export function readTelemetry(rows: Cell[][], name: string): {log: TelemetryLog;
 
 /** A model flown on a heli's own OMP receiver is named for the heli plus this ("M2 EVO OMP"). */
 const OMP_MODEL = /\s+OMP$/i;
+/** And one flown on an S-FHSS receiver plus this ("M2 EVO SFHSS"). */
+const SFHSS_MODEL = /\s+SFHSS$/i;
+/** An output's centre (µs). */
+const CENTRE = 1500;
+
+/** The radio's model a log is named after ("M2 EVO SFHSS"). */
+const loggedModel = (fileName: string) => /^(.*)-\d{4}-\d{2}-\d{2}-\d{6}\.csv$/i.exec(fileName)?.[1]?.trim();
 
 /**
  * "M2 EVO-2023-04-28-121854.csv" → "M2 EVO", the heli's name as the radio's model names it ("M2 EVO OMP-..." too: the
- * same heli on its own receiver).
+ * same heli on its own receiver, "M2 EVO SFHSS-..." on the S-FHSS one).
  */
 export function modelFromFileName(fileName: string) {
-  return /^(.*)-\d{4}-\d{2}-\d{2}-\d{6}\.csv$/i.exec(fileName)?.[1]?.trim().replace(OMP_MODEL, '') ?? null;
+  return loggedModel(fileName)?.replace(OMP_MODEL, '').replace(SFHSS_MODEL, '') ?? null;
 }
 
 /** Whether a log is of a model flown on the heli's own OMP receiver, whose outputs are its OMP channels. */
-export const isOmpLog = (fileName: string) =>
-  OMP_MODEL.test(/^(.*)-\d{4}-\d{2}-\d{2}-\d{6}\.csv$/i.exec(fileName)?.[1]?.trim() ?? '');
+export const isOmpLog = (fileName: string) => OMP_MODEL.test(loggedModel(fileName) ?? '');
+
+/** Whether a log is of a model flown on an S-FHSS receiver, whose outputs run upside down against the FrSky one's. */
+export const isSfhssLog = (fileName: string) => SFHSS_MODEL.test(loggedModel(fileName) ?? '');
 
 export const simple = (text: string) =>
   text

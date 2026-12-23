@@ -139,6 +139,19 @@ describe('readTelemetry', () => {
   });
 });
 
+describe('a log flown on the S-FHSS receiver', () => {
+  const text = 'Date,Time,CH3(us),CH6(us)\n2026-12-23,13:01:41.000,988,1500\n2026-12-23,13:01:42.000,1700,1800';
+
+  it('is the M2 EVO, its outputs turned over to read as on the FrSky one', () => {
+    expect(modelFromFileName('M2 EVO SFHSS-2026-12-23-130141.csv')).toBe('M2 EVO');
+    const flipped = readTelemetry(parseCsv(text), 'M2 EVO SFHSS-2026-12-23-130141.csv')?.series.channels;
+    const plain = readTelemetry(parseCsv(text), 'M2 EVO-2026-12-23-130141.csv')?.series.channels;
+    expect(plain?.ch3).toEqual([988, 1700]);
+    expect(flipped?.ch3).toEqual([2012, 1300]);
+    expect(flipped?.ch6).toEqual([1500, 1200]);
+  });
+});
+
 describe('a log with two RSSI columns', () => {
   it('reads the one that heard something, not the old receiver left at 0', () => {
     const rows = parseCsv(
