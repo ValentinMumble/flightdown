@@ -136,6 +136,7 @@ export function Sorties() {
         const haystack = plain(
           [
             sortie.notes,
+            ...(sortie.crashCauses ?? []),
             heli(sortie.heliId)?.name,
             spot(sortie.spotId)?.name,
             sortie.date,

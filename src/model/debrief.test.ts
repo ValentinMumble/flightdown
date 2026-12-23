@@ -79,6 +79,19 @@ describe('crash causes', () => {
     expect(total).toBe(3);
   });
 
+  it('counts a crash by its own cause when written, the others by the notes', () => {
+    const {causes, silent} = crashCauses([
+      sortie({date: '2023-01-01'}),
+      sortie({date: '2023-01-02'}),
+      sortie({crashes: 3, notes: 'Windy', crashCauses: ['The tail lost authority', 'No idea', '']}),
+      sortie({crashes: 2, notes: '', crashCauses: ['Wind']}),
+    ]);
+    expect(causes.get('failure')).toEqual({sorties: 1, crashes: 1});
+    expect(causes.get('other')).toEqual({sorties: 1, crashes: 1});
+    expect(causes.get('wind')).toEqual({sorties: 2, crashes: 2});
+    expect(silent).toBe(1);
+  });
+
   it('puts crashes on the first two sorties of a heli down to a new heli', () => {
     const {causes} = crashCauses([
       sortie({date: '2023-01-01', heliId: 'k123', crashes: 2}),

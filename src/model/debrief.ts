@@ -1,4 +1,5 @@
 import type {Heli, Sortie} from '../types';
+import {crashList} from './crashes';
 import {partKey, WHOLE_HELI} from './parts';
 import {SKILLS} from './skills';
 import {airtime, sortSorties} from './stats';
@@ -101,7 +102,7 @@ export const CAUSES = [
     label: 'Something failed',
     icon: '🔩',
     pattern:
-      /broke in mid-?air|stopped responding|on its own|popped|stripped|came off|failed\b|weird|stops with|slows down/i,
+      /broke in mid-?air|stopped responding|on its own|popped|stripped|came off|failed\b|weird|stops with|slows down|(los[ei]\w*|lost) (tail )?authority|lost signal|failsafe/i,
   },
   {key: 'power', label: 'Battery', icon: '🪫', pattern: /battery|pack (died|cut)|ran flat|low voltage|exhausted/i},
   {
@@ -113,19 +114,23 @@ export const CAUSES = [
   {key: 'goggles', label: 'Goggles on', icon: '🥽', pattern: /goggles|\bfpv\b/i},
   {key: 'newheli', label: 'A new heli', icon: '🆕', pattern: /^$/},
   {key: 'others', label: 'Someone else on the sticks', icon: '🤝', pattern: /tried to fly|tried it/i},
+  {key: 'other', label: 'Something else', icon: '❔', pattern: /^$/},
 ] as const;
 
 export type Cause = (typeof CAUSES)[number]['key'];
 
-/** The causes a crash's notes give; "a new heli" comes from the log itself, not the notes. */
+/** The causes a crash's notes or its written cause give; "a new heli" and "something else" are not read from words. */
 export function causesOf(notes: string): Cause[] {
-  return CAUSES.filter(cause => cause.key !== 'newheli' && cause.pattern.test(notes)).map(cause => cause.key);
+  return CAUSES.filter(cause => notes && cause.pattern.test(notes)).map(cause => cause.key);
 }
 
 /** A heli's first two sorties: crashes there come with getting to know it. */
 const NEW_HELI_SORTIES = 2;
 
-/** For each cause, the crash sorties whose notes give it, and their crashes; and the crashes with no cause written. */
+/**
+ * For each cause, the crash sorties that give it, and their crashes; and the crashes with no cause written. A crash with
+ * its own cause written counts by it, the sortie's others by its notes.
+ */
 export function crashCauses(sorties: Sortie[]) {
   const tallies = new Map<Cause, {sorties: number; crashes: number}>(
     CAUSES.map(({key}) => [key, {sorties: 0, crashes: 0}]),
@@ -138,13 +143,21 @@ export function crashCauses(sorties: Sortie[]) {
     flown.set(sortie.heliId, nth);
     if (!sortie.crashes) continue;
     total += sortie.crashes;
-    const causes = causesOf(sortie.notes);
-    if (nth <= NEW_HELI_SORTIES) causes.push('newheli');
-    if (!causes.length) silent += sortie.crashes;
-    for (const cause of causes) {
+    const found = new Map<Cause, number>();
+    const add = (causes: Cause[], crashes: number) => {
+      for (const cause of causes) found.set(cause, (found.get(cause) ?? 0) + crashes);
+    };
+    const written = crashList(sortie).flatMap(crash => (crash.cause ? [causesOf(crash.cause)] : []));
+    for (const causes of written) add(causes.length ? causes : ['other'], 1);
+    const left = Math.max(0, sortie.crashes - written.length);
+    const noted = causesOf(sortie.notes);
+    if (left) add(noted, left);
+    if (nth <= NEW_HELI_SORTIES) add(['newheli'], sortie.crashes);
+    else if (!noted.length) silent += left;
+    for (const [cause, crashes] of found) {
       const tally = tallies.get(cause)!;
       tally.sorties += 1;
-      tally.crashes += sortie.crashes;
+      tally.crashes += crashes;
     }
   }
   return {causes: tallies, silent, total};

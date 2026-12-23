@@ -300,7 +300,7 @@ export function Stats() {
             {shows('crashes') && (
               <Panel
                 label="What brings it down"
-                note={`From the notes of ${plural(all.crashes, 'crash', 'crashes')}`}
+                note={`From the causes and notes of ${plural(all.crashes, 'crash', 'crashes')}`}
                 className="span-5"
               >
                 <BarList
@@ -321,7 +321,7 @@ export function Stats() {
                 />
                 {causes.silent > 0 && (
                   <p className="caption">
-                    {plural(causes.silent, 'crash', 'crashes')} with no cause in the notes: write one down next time.
+                    {plural(causes.silent, 'crash', 'crashes')} with no cause: write it in the sortie's debrief.
                   </p>
                 )}
               </Panel>

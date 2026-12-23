@@ -122,6 +122,8 @@ export interface Sortie {
   crashes: number | null;
   /** When each crash happened (local time, YYYY-MM-DDTHH:MM:SS), when marked on a pack's timeline. */
   crashTimes?: string[];
+  /** What caused each crash, in the order of `crashList`: the marked ones by time, then the ones only counted. */
+  crashCauses?: string[];
   broken: BrokenPart[];
   /** Manoeuvres practised (see SKILLS). */
   skills: string[];

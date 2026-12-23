@@ -186,6 +186,28 @@
   margin-top: 2px;
 }
 
+/* What caused each crash: its pack and moment, then a line to type in that grows with its words. */
+.crash-causes {
+  display: grid;
+  gap: 10px;
+}
+
+.crash-cause {
+  display: grid;
+  gap: 6px;
+}
+
+.crash-cause-label {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+.crash-cause .input {
+  field-sizing: content;
+  min-height: 42px;
+  resize: none;
+}
+
 /* A heli on the flight line: its name and picture, its readings beside. */
 .flight-line {
   display: grid;

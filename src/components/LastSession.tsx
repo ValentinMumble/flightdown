@@ -8,6 +8,7 @@ import {PhoneFold} from './PhoneFold';
 import {Figure} from './readings';
 import {InvertedMark, Panel} from './instruments';
 import {packTimes} from './PackTimes';
+import {crashList} from '../model/crashes';
 import {packDebrief, signalQuality, type SignalQuality} from '../model/cockpit';
 import {joinSeries, packRecords, sortiePacks} from '../model/packs';
 import {clockAt, lastSession, packEvents, type SessionEvent} from '../model/session';
@@ -74,10 +75,13 @@ function DaySortie({sortie}: {sortie: Sortie}) {
 
   const heli = doc.helis.find(one => one.id === sortie.heliId);
   const crashes = sortie.crashes ?? 0;
-  const lines = sortie.notes
-    .split('\n')
-    .map(line => line.replace(/^\s*-\s*/, '').trim())
-    .filter(line => line && line !== 'From the radio logs');
+  const lines = [
+    ...crashList(sortie).flatMap(crash => (crash.cause ? [`Crash: ${crash.cause}`] : [])),
+    ...sortie.notes
+      .split('\n')
+      .map(line => line.replace(/^\s*-\s*/, '').trim())
+      .filter(line => line && line !== 'From the radio logs'),
+  ];
 
   return (
     <section className="session-sortie">

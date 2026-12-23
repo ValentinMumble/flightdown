@@ -38,7 +38,7 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   pack's true count, with how far the log's was off), and for the chosen pack: voltage, current, signal and
   throttle as lanes of one recorder (each reads out at the cursor; the flight only, the quiet start and end cut, or the
   whole log; its exceedances marked along the top; crashes marked by a tap at their moment, a red line across the
-  lanes and on its pack's card; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's marks (SB, SD on the GX10) numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle and power
+  lanes and on its pack's card, its cause typed in the debrief; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's marks (SB, SD on the GX10) numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle and power
   dials, the pack as a ring of ticks going out (its % left in the middle, the mAh left under), a blade pitch dial (the blade's profile turned to its pitch against the rotor plane, drawn 3× so a few degrees show, the readout in true degrees) (the power with a mark for what the pack could still give before a cell drops to 3.3 V, from its resistance;
   the ring from the pack's charge at rest when plugged in, less the mAh used, else its voltage) and an attitude ball (banked and pitched by
   the sticks, turned over through each flip the way they took it, the small heli fixed in its middle), then a caution
@@ -56,7 +56,7 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   over every heli (each naming the heli that set it), where the
   heli breaks (a damage map on a 3D Huey you turn by dragging, a part's breaks on hover or tap; the flat drawing
   while it loads; the low-poly Huey by Sami, CC BY 4.0, turned into the zones by `scripts/huey.ts`, see
-  `assets/huey/CREDIT.md`), what brings it down (crash causes read from the notes), crash patterns (after a crash,
+  `assets/huey/CREDIT.md`), what brings it down (from each crash's written cause, else the notes), crash patterns (after a crash,
   indoors, days since the last sortie) and crashes by wind, the fleet's
   history, the skill ladder, the flying season, packs a sortie, spots, hours by heli (each heli's share as a ring, in
   its chart colour), every pack's voltage under load, each pack's resistance over time (a chart a pack on one scale,

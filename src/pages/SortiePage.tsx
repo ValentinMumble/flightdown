@@ -13,6 +13,7 @@ import {MiniMap} from '../components/MiniMap';
 import {SortiePhotos} from '../components/SortiePhotos';
 import {HeliPhoto} from '../components/HeliPhoto';
 import {PackCharge} from '../components/PackCharge';
+import {CrashCauses} from '../components/CrashCauses';
 import {usePhone} from '../components/usePhone';
 import {TelemetryPacks} from '../components/TelemetryPacks';
 import {InvertedRing, PackRows, packTimes} from '../components/PackTimes';
@@ -22,6 +23,7 @@ import {readTelemetry} from '../model/telemetry';
 import {addFlips, describeFlips, packOf} from '../model/insights';
 import {packDebrief} from '../model/cockpit';
 import {packRecords} from '../model/packs';
+import {withCrashTimes} from '../model/crashes';
 import {parseCsv} from '../model/csv';
 import {hasLocation} from '../model/geo';
 import {weatherEmoji, weatherNote} from '../model/pastWeather';
@@ -180,9 +182,7 @@ export function SortiePage() {
         packCount={sortie.packs}
         heliId={sortie.heliId}
         crashTimes={sortie.crashTimes ?? []}
-        onCrashTimes={times =>
-          patch('sorties', sortie.id, {crashTimes: times, crashes: Math.max(sortie.crashes ?? 0, times.length)})
-        }
+        onCrashTimes={times => patch('sorties', sortie.id, withCrashTimes(sortie, times))}
         pack={pack}
         packs={packs}
         onRemove={removeLog}
@@ -285,6 +285,7 @@ export function SortiePage() {
                 )}
               </div>
             )}
+            <CrashCauses sortie={sortie} />
             {sortie.skills.length > 0 && (
               <div className="chips">
                 {sortie.skills.map(skill => (
