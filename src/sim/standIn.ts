@@ -38,12 +38,13 @@ export interface StandInTuning {
 
 /**
  * Tuned by replaying every 2026 log on the physics fitted to each heli's calibration flights (the FBL answering the
- * stick in a straight line: an expo scored worse). On 7 Dec 2026, 35 of the M2 EVO's 36 packs fly to the end (none
- * crashed for real), 297.5 of their 330.5 turns made; the K110S's sim crashes all come within 3 s of a real one, once the
- * stand-in lets go before them (`LET_CRASH`). `npm run replay` scores it again on every log.
+ * stick in a straight line: an expo scored worse). On 23 Dec 2026, 45 of the M2 EVO's 49 packs fly to the end (2 of the
+ * other 4 crashed for real), 409.5 of their 450 turns made, with the heli brought back to level over 0.16 s: over 0.3 it
+ * was still leaning when the next flip came (43 packs, 393 turns). The K110S's sim crashes come within 3 s of a real one,
+ * all but one, once the stand-in lets go before them (`LET_CRASH`). `npm run replay` scores it again on every log.
  */
 export const STAND_IN: StandInTuning = {
-  attitudeLag: 0.3,
+  attitudeLag: 0.16,
   reach: 6,
   lean: 0.25,
   brake: 0.04,

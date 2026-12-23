@@ -75,8 +75,8 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   keyboard, these two flown through the model's own mixer from the card (its rates, curves and switches; it gives back
   the logged outputs from the logged sticks). A logged pack replays: Watch it (its sticks fly the heli, a stand-in pilot adding the corrections a log
   cannot hold, each flip and roll read from the sticks and flown to the whole turns the real heli made, the heli put down
-  before each motor cut, inverted flight levelled upside down (scored on every 2026 log: all 26 of the M2 EVO's packs fly to
-  the end, 187 of their 197 flips and rolls made, `npm run replay` scoring it again after new logs; before a crash marked on the timeline the
+  before each motor cut, inverted flight levelled upside down (scored on every 2026 log: 45 of the M2 EVO's 49 packs fly to
+  the end, 409.5 of their 450 flips and rolls made, `npm run replay` scoring it again after new logs; before a crash marked on the timeline the
   stand-in lets go, and the K110S's two real crashes come back within 2 s; a crash is picked up
   and the log goes on); touching a stick takes over), or Follow it (you fly, an amber mark on each stick where the real
   pack's was, scored by the share of time on the marks, the best kept by pack). Replays play at 1×, ½× or ¼×, their
