@@ -38,7 +38,7 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   pack's true count, with how far the log's was off), and for the chosen pack: voltage, current, signal and
   throttle as lanes of one recorder (each reads out at the cursor; the flight only, the quiet start and end cut, or the
   whole log; its exceedances marked along the top; crashes marked by a tap at their moment, a red line across the
-  lanes; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's marks (SB, SD on the GX10) numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle and power
+  lanes and on its pack's card; each flip and roll a gold band, its way marked, the pack's count above; a calibration flight's marks (SB, SD on the GX10) numbered blue bands; the lines broken between a pack's files), under it a replay of the sticks with throttle and power
   dials, the pack as a tank emptying (its % left written on it, the mAh left under), a blade pitch dial (the blade's profile turned to its pitch against the rotor plane, drawn 3× so a few degrees show, the readout in true degrees) (the power with a mark for what the pack could still give before a cell drops to 3.3 V, from its resistance;
   the tank from the pack's charge at rest when plugged in, less the mAh used, else its voltage) and an attitude ball (banked and pitched by
   the sticks, turned over through each flip the way they took it, the small heli fixed in its middle), then a caution

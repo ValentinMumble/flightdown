@@ -21,8 +21,21 @@ import {topBarHeight} from './topBar';
 /** Below this the radio lost the voltage for a sample: left out of the lines. */
 const NO_VOLTAGE = 0.5;
 
-/** A pack's voltage as a small line, on a scale shared by every pack of the sortie so their sag compares. */
-function Sparkline({series, low, high}: {series?: TelemetrySeries | null; low: number; high: number}) {
+/**
+ * A pack's voltage as a small line, on a scale shared by every pack of the sortie so their sag compares, with a red bar
+ * where it crashed (s of its log).
+ */
+function Sparkline({
+  series,
+  low,
+  high,
+  crashes,
+}: {
+  series?: TelemetrySeries | null;
+  low: number;
+  high: number;
+  crashes: number[];
+}) {
   const voltage = series?.channels.voltage;
   const end = series?.time[series.time.length - 1] ?? 0;
   const points: string[] = [];
@@ -39,6 +52,12 @@ function Sparkline({series, low, high}: {series?: TelemetrySeries | null; low: n
   return (
     <svg className="pack-spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden>
       {points.length > 1 && <polyline points={points.join(' ')} />}
+      {end > 0 &&
+        crashes.map(second => {
+          // A crash can be marked just after the last sample: kept inside the drawing.
+          const place = Math.min(99.5, (second / end) * 100);
+          return <line key={second} x1={place} x2={place} y1={0} y2={24} />;
+        })}
     </svg>
   );
 }
@@ -114,6 +133,7 @@ export function TelemetryPacks({
     [flights, loaded],
   );
 
+  const crashesOf = flights.map(one => crashesIn(one, crashTimes));
   // One voltage scale for every card's line.
   const volts = joined.flatMap(series => (series?.channels.voltage ?? []).filter(value => value >= NO_VOLTAGE));
   const low = volts.length ? Math.min(...volts) : 0;
@@ -128,7 +148,7 @@ export function TelemetryPacks({
   const selected = Math.min(chosen, flights.length - 1);
   const flight = flights[selected];
   // The pack's crashes as seconds of its log (whose 0 is the pack's start), and back to times when marked or unmarked.
-  const crashes = crashesIn(flight, crashTimes);
+  const crashes = crashesOf[selected];
   const startedAt = flight.start ? radioSeconds(flight.start) : null;
   const markCrashes =
     onCrashTimes && startedAt !== null
@@ -243,8 +263,16 @@ export function TelemetryPacks({
                 {formatTimer(one.flying ?? one.duration)}
                 {usedBy[index] !== undefined && <small> · {usedBy[index]} mAh</small>}
               </span>
-              <Sparkline series={joined[index]} low={low} high={high} />
+              <Sparkline series={joined[index]} low={low} high={high} crashes={crashesOf[index]} />
               {one.minVoltage !== undefined && <span className="pack-card-note">low {one.minVoltage} V</span>}
+              {one.start && crashesOf[index].length > 0 && (
+                <span className="pack-card-note pack-card-crash">
+                  crash{' '}
+                  {crashesOf[index]
+                    .map(second => radioTime(radioSeconds(one.start ?? '') + second).slice(11, 16))
+                    .join(', ')}
+                </span>
+              )}
               {one.files.length > 1 && <span className="pack-card-note">{one.files.length} files</span>}
             </button>
           ))}

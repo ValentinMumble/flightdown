@@ -145,6 +145,16 @@
   vector-effect: non-scaling-stroke;
 }
 
+.pack-spark line {
+  stroke: var(--warning);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.pack-card-crash {
+  color: var(--warning);
+}
+
 /* The files a pack was logged in, each removable. */
 .pack-files {
   display: flex;
