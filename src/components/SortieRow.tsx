@@ -62,7 +62,9 @@ export function FlightStrip({
               {weatherEmoji(sortie.weather)}
             </span>
           )}
-          {sortie.notes && <span className="strip-notes"> · {sortie.notes.split('\n')[0]}</span>}
+          {sortie.notes && (
+            <span className="strip-notes"> · {sortie.notes.split('\n')[0].replace(/^\s*-\s*/, '')}</span>
+          )}
         </span>
       </span>
       <span className="strip-cell strip-packs">
@@ -84,7 +86,7 @@ export function FlightStrip({
         <span className="strip-icons">
           {sortie.indoor && (
             <span className="pill label" title="Flown indoors">
-              <House size={12} /> Indoor
+              <House size={12} /> <span className="strip-word">Indoor</span>
             </span>
           )}
           {parts > 0 && (
@@ -99,7 +101,7 @@ export function FlightStrip({
           )}
           {sortie.telemetry.length > 0 && (
             <span className="pill label" title="Telemetry">
-              <Activity size={12} /> Log
+              <Activity size={12} /> <span className="strip-word">Log</span>
             </span>
           )}
         </span>

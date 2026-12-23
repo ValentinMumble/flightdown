@@ -17,12 +17,41 @@ import {SHOW_SPARES, spareStock} from '../model/parts';
 import {partTimes} from '../model/cockpit';
 import {HeliPhoto} from '../components/HeliPhoto';
 import {PersonalBests} from '../components/PersonalBests';
+import {PhoneFold} from '../components/PhoneFold';
+import {usePhone} from '../components/usePhone';
+
+/** A part's time since it last broke, as a bar towards how long it lasts there. */
+function PartTimeLine({part}: {part: ReturnType<typeof partTimes>[number]}) {
+  const share = part.every ? part.since / part.every : 0;
+  return (
+    <div className="part-time">
+      <div className="bar-line">
+        <span className="name">{part.name}</span>
+        <span className="value">{formatAirtime(part.since)}</span>
+      </div>
+      <div className="bar-track">
+        <div
+          className="bar-fill"
+          style={{
+            width: `${Math.min(100, share * 100)}%`,
+            background: share >= 1 ? 'var(--caution)' : 'var(--bar)',
+          }}
+        />
+      </div>
+      <div className="muted part-time-note">
+        {plural(part.packsSince, 'pack')} since {formatDay(part.last, {weekday: false, year: true})} · lasts ~
+        {formatAirtime(part.every)} · broke {part.breaks}×
+      </div>
+    </div>
+  );
+}
 
 /** One heli: its data plate, its months, where it breaks, its spares, its setup and its sorties. */
 export function HeliPage() {
   const {id} = useParams();
   const {doc, heli: findHeli} = useStore();
   const {open} = useOverlay();
+  const phone = usePhone();
   const color = useSeriesColor();
   const heli = findHeli(id);
   const sorties = useMemo(() => sortSorties(doc.sorties.filter(sortie => sortie.heliId === id)), [doc.sorties, id]);
@@ -103,41 +132,38 @@ export function HeliPage() {
       </section>
 
       <div className="bento">
-        <Panel label="Personal bests" note="On this heli, from its sorties and their logs" className="span-12">
+        <Panel
+          label="Personal bests"
+          note="On this heli, from its sorties and their logs"
+          className="span-12 at-6"
+          fold="heli-bests"
+        >
           <PersonalBests sorties={sorties} />
         </Panel>
 
-        <Panel label="Where it breaks" note="Parts replaced on this heli" className="span-7">
+        <Panel label="Where it breaks" note="Parts replaced on this heli" className="span-7 at-4" fold="heli-breaks">
           <DamageMap sorties={sorties} />
         </Panel>
 
-        <Panel label="Part times" note="Since each part last broke, against how long it lasts here" className="span-5">
+        <Panel
+          label="Part times"
+          note="Since each part last broke, against how long it lasts here"
+          className="span-5 at-2"
+        >
           {parts.length ? (
             <div className="part-times">
-              {parts.slice(0, 8).map(part => {
-                const share = part.every ? part.since / part.every : 0;
-                return (
-                  <div key={part.key} className="part-time">
-                    <div className="bar-line">
-                      <span className="name">{part.name}</span>
-                      <span className="value">{formatAirtime(part.since)}</span>
-                    </div>
-                    <div className="bar-track">
-                      <div
-                        className="bar-fill"
-                        style={{
-                          width: `${Math.min(100, share * 100)}%`,
-                          background: share >= 1 ? 'var(--caution)' : 'var(--bar)',
-                        }}
-                      />
-                    </div>
-                    <div className="muted part-time-note">
-                      {plural(part.packsSince, 'pack')} since {formatDay(part.last, {weekday: false, year: true})} ·
-                      lasts ~{formatAirtime(part.every)} · broke {part.breaks}×
-                    </div>
+              {parts.slice(0, phone ? 4 : 8).map(part => (
+                <PartTimeLine key={part.key} part={part} />
+              ))}
+              {phone && parts.length > 4 && (
+                <PhoneFold name="heli-parts" summary={`${plural(parts.slice(4, 8).length, 'part')} further off`}>
+                  <div className="part-times">
+                    {parts.slice(4, 8).map(part => (
+                      <PartTimeLine key={part.key} part={part} />
+                    ))}
                   </div>
-                );
-              })}
+                </PhoneFold>
+              )}
             </div>
           ) : (
             <Empty emoji="🛠️">Nothing broke on it yet.</Empty>
@@ -147,7 +173,8 @@ export function HeliPage() {
         {SHOW_SPARES && (
           <Panel
             label="Spares"
-            className="span-5"
+            className="span-5 at-3"
+            fold="heli-spares"
             action={
               <button className="button small" onClick={() => open(<SpareForm heliId={heli.id} />)}>
                 <Plus size={14} /> Add
@@ -187,19 +214,20 @@ export function HeliPage() {
         )}
 
         {months.length > 0 && (
-          <Panel label="Airtime" note="Month by month" className="span-12">
+          <Panel label="Airtime" note="Month by month" className="span-12 at-7" fold="heli-airtime">
             <AirtimeChart months={months} short />
           </Panel>
         )}
 
-        <Panel label="Setup" className={tips.length ? 'span-6' : 'span-12'}>
+        <Panel label="Setup" className={tips.length ? 'span-6 at-8' : 'span-12 at-8'} fold="heli-setup">
           {heli.setup ? <p className="prose">{heli.setup}</p> : <p className="muted">No setup written yet.</p>}
         </Panel>
 
         {tips.length > 0 && (
           <Panel
             label="Notes"
-            className="span-6"
+            className="span-6 at-5"
+            fold="heli-notes"
             action={
               <Link to="/hangar/notes" className="button small ghost">
                 All <ChevronRight size={14} />
@@ -217,7 +245,7 @@ export function HeliPage() {
 
         <Panel
           label="Sorties"
-          className="span-12"
+          className="span-12 at-1"
           action={
             <Link to={`/sorties?heli=${heli.id}`} className="button small ghost">
               All {sorties.length} <ChevronRight size={14} />
@@ -228,7 +256,7 @@ export function HeliPage() {
             <div className="strip-board screen">
               {[...sorties]
                 .reverse()
-                .slice(0, 8)
+                .slice(0, phone ? 3 : 8)
                 .map(sortie => (
                   <FlightStrip key={sortie.id} sortie={sortie} />
                 ))}

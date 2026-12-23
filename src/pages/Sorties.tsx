@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {useSearchParams} from 'react-router';
-import {Activity, House, Search, SlidersHorizontal} from 'lucide-react';
+import {Activity, ChevronDown, House, Search, SlidersHorizontal} from 'lucide-react';
 import {useStore} from '../data/store';
 import {Empty, HeliDot, PageHeader, Segmented} from '../components/ui';
 import {FlightStrip} from '../components/SortieRow';
@@ -11,6 +11,8 @@ import {monthOf, sortSorties, totals} from '../model/stats';
 import {partKey} from '../model/parts';
 import {sortSpots} from '../model/geo';
 import {readJson, writeJson} from '../data/storage';
+import {useFold, usePhone} from '../components/usePhone';
+import type {Sortie} from '../types';
 
 type CrashFilter = 'all' | 'crashed' | 'clean';
 
@@ -33,6 +35,45 @@ const readRemembered = () => readJson<Record<string, string>>(FILTERS_KEY) ?? {}
 function remember(params: URLSearchParams) {
   const kept = REMEMBERED.filter(key => params.get(key)).map(key => [key, params.get(key) ?? '']);
   writeJson(FILTERS_KEY, Object.fromEntries(kept));
+}
+
+/** A month's sorties: its name and totals, then a strip each. */
+function Month({month, sorties}: {month: string; sorties: Sortie[]}) {
+  const tally = totals(sorties);
+  return (
+    <section className="log-month">
+      <div className="month-head">
+        <h3>{formatMonth(month, true)}</h3>
+        <span>
+          {formatAirtime(tally.airtime)} · {plural(tally.packs, 'pack')} · {plural(tally.crashes, 'crash', 'crashes')}
+        </span>
+      </div>
+      <div className="strip-board screen">
+        {sorties.map(sortie => (
+          <FlightStrip key={sortie.id} sortie={sortie} inMonth />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** An older year on a phone: one line with its totals, its months under it once tapped. */
+function Year({year, months}: {year: string; months: {month: string; sorties: Sortie[]}[]}) {
+  const {open, toggle} = useFold(`sorties-${year}`);
+  const tally = totals(months.flatMap(group => group.sorties));
+  return (
+    <section className="log-year">
+      <button type="button" className="year-head" aria-expanded={open} onClick={toggle}>
+        <b>{year}</b>
+        <span>
+          {plural(tally.sorties, 'sortie')} · {formatAirtime(tally.airtime)} ·{' '}
+          {plural(tally.crashes, 'crash', 'crashes')}
+        </span>
+        <ChevronDown size={18} aria-hidden />
+      </button>
+      {open && months.map(group => <Month key={group.month} {...group} />)}
+    </section>
+  );
 }
 
 /** Every sortie as a flight strip, newest first, a month at a time, with filters kept in the address. */
@@ -117,6 +158,14 @@ export function Sorties() {
     }
     return groups;
   }, [filtered]);
+
+  // On a phone the years before the latest fold to a line each, unless something is searched or filtered.
+  const phone = usePhone();
+  const latestYear = months[0]?.month.slice(0, 4);
+  const folds = phone && !activeFilters && !part && !query.trim();
+  const olderYears = folds
+    ? [...new Set(months.map(group => group.month.slice(0, 4)))].filter(year => year !== latestYear)
+    : [];
 
   const shown = totals(filtered);
   const helis = doc.helis.filter(one => doc.sorties.some(sortie => sortie.heliId === one.id));
@@ -222,25 +271,20 @@ export function Sorties() {
       </div>
 
       {months.length ? (
-        months.map(group => {
-          const tally = totals(group.sorties);
-          return (
-            <section key={group.month} className="log-month">
-              <div className="month-head">
-                <h3>{formatMonth(group.month, true)}</h3>
-                <span>
-                  {formatAirtime(tally.airtime)} · {plural(tally.packs, 'pack')} ·{' '}
-                  {plural(tally.crashes, 'crash', 'crashes')}
-                </span>
-              </div>
-              <div className="strip-board screen">
-                {group.sorties.map(sortie => (
-                  <FlightStrip key={sortie.id} sortie={sortie} inMonth />
-                ))}
-              </div>
-            </section>
-          );
-        })
+        <>
+          {months
+            .filter(group => !folds || group.month.startsWith(latestYear))
+            .map(group => (
+              <Month key={group.month} {...group} />
+            ))}
+          {olderYears.length > 0 && (
+            <div className="log-years">
+              {olderYears.map(year => (
+                <Year key={year} year={year} months={months.filter(group => group.month.startsWith(year))} />
+              ))}
+            </div>
+          )}
+        </>
       ) : (
         <div className="card">
           <Empty emoji="🔍">{doc.sorties.length ? 'No sortie matches.' : 'No sortie logged yet.'}</Empty>

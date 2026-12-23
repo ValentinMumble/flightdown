@@ -78,7 +78,12 @@ export function RadioChanges({className = ''}: {className?: string}) {
   }, [since]);
 
   return (
-    <Panel label="Radio changes to test" note="On the radio's card since your last flight" className={className}>
+    <Panel
+      label="Radio changes to test"
+      note="On the radio's card since your last flight"
+      className={className}
+      fold="radio-changes"
+    >
       {!since ? (
         <Empty>No flight with radio logs yet.</Empty>
       ) : changes === null ? (

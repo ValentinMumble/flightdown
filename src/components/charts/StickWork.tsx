@@ -203,7 +203,7 @@ export function IdleUpDraw({flown}: {flown: FlownSortie[] | null}) {
   if (!draw.some(one => one.amps !== null)) {
     return <div className="muted">No log with the current in this period.</div>;
   }
-  const columns = {['--columns' as string]: `minmax(0, 1fr) auto auto ${kinds.map(() => 'auto').join(' ')}`};
+  const columns = {['--columns' as string]: `minmax(4em, 1fr) auto auto ${kinds.map(() => 'auto').join(' ')}`};
   return (
     <>
       <div className="heli-table" style={columns}>

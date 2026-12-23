@@ -1,7 +1,8 @@
 import {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {Maximize, Play, RotateCcw, Smartphone, Square, Volume2, VolumeX, ZoomIn} from 'lucide-react';
 import {useStore} from '../data/store';
-import {Segmented} from '../components/ui';
+import {PageHeader, Segmented} from '../components/ui';
+import {PhoneFold} from '../components/PhoneFold';
 import {Panel} from '../components/instruments';
 import {useSeriesColor} from '../components/colors';
 import {heliParams} from '../sim/physics';
@@ -281,6 +282,7 @@ export function Sim() {
 
   return (
     <div className="page sim-page">
+      <PageHeader title="Sim" menuNamed />
       <div className="toolbar sim-toolbar">
         <Segmented label="Drill" value={drill} onChange={setDrill} options={DRILLS} />
         {drill === 'hover' && (
@@ -333,7 +335,8 @@ export function Sim() {
         >
           <Smartphone size={15} /> Radio screen
         </button>
-        <button className="button" onClick={() => void stage.current?.requestFullscreen?.()}>
+        {/* An iPhone gives no page the whole screen: a computer only. */}
+        <button className="button desktop-only" onClick={() => void stage.current?.requestFullscreen?.()}>
           <Maximize size={15} /> Full screen
         </button>
       </div>
@@ -393,7 +396,7 @@ export function Sim() {
                     />
                     <span>{(settings.zoom ?? 1).toFixed(1)}×</span>
                   </label>
-                  <span className="sim-card sim-source">
+                  <span className={sourceName ? 'sim-card sim-source' : 'sim-card sim-source none'}>
                     {sourceName
                       ? `${radio ? 'Radio' : 'Game controller'}: ${sourceName.replace(/\s*\(.*$/, '')}`
                       : 'Keyboard: plug in the radio and move a stick'}
@@ -414,7 +417,8 @@ export function Sim() {
         <Panel
           label="Sticks"
           note={sourceName ? 'What the sim reads from the controller' : 'Keyboard until a controller shows up'}
-          className="span-5"
+          className="span-5 at-2"
+          fold="sim-sticks"
         >
           <LiveSticks live={live} mapping={mapping} radio={radio} />
           <LivePadPicker live={live} onPick={setPad} />
@@ -451,7 +455,7 @@ export function Sim() {
         <Panel
           label="Replay a pack"
           note="A real pack of this heli, from its log: watch it flown again, or try to fly it yourself"
-          className="span-7"
+          className="span-7 at-1"
         >
           {packs.length ? (
             <div className="sim-replay">
@@ -492,16 +496,18 @@ export function Sim() {
             <div className="muted">No radio log for this heli yet.</div>
           )}
           {replayProblem && <p className="caption">{replayProblem}</p>}
-          <p className="caption">
-            Watch it: the logged sticks fly the heli, as you flew that pack, with the radio screen as it was. A log
-            holds the sticks, not where the heli was, so a stand-in pilot adds the small corrections you made by eye and
-            keeps it at a safe height (it stays out of the flips); after a crash it picks the heli up and the log goes
-            on. Move a stick to take over. Follow it: you fly, and in the Sticks panel an amber mark on each bar shows
-            where your stick was at that moment of the real pack: keep your sticks on the marks to fly it again.
-          </p>
+          <PhoneFold name="sim-replay" summary="How it works">
+            <p className="caption">
+              Watch it: the logged sticks fly the heli, as you flew that pack, with the radio screen as it was. A log
+              holds the sticks, not where the heli was, so a stand-in pilot adds the small corrections you made by eye
+              and keeps it at a safe height (it stays out of the flips); after a crash it picks the heli up and the log
+              goes on. Move a stick to take over. Follow it: you fly, and in the Sticks panel an amber mark on each bar
+              shows where your stick was at that moment of the real pack: keep your sticks on the marks to fly it again.
+            </p>
+          </PhoneFold>
         </Panel>
 
-        <Panel label="Plugging in the TX16S" className="span-12">
+        <Panel label="Plugging in the TX16S" className="span-12 at-3" fold="sim-help">
           <ol className="sim-help">
             <li>
               Pick the model you fly (the M2 EVO&apos;s): the sim reads its outputs, so its rates, curves, idle ups,

@@ -127,7 +127,8 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   Set a spot's GPS point by tapping the map, pasting coordinates or a Maps link, or from the phone's position; each
   sortie then shows its spot from above.
 - **Phones:** a liquid glass dock (as in `papyrus/design/liquid-glass.md`): Cockpit, Sorties, Hangar, Debrief and More
-  (Radio, Spots, Sim, Settings), with a round log button; swipe sideways to change tab. The Sorties title counts them. Add it to the home screen: it
+  (Radio, Spots, Sim, Settings), with a round log button; swipe sideways to change tab. The Sorties title counts them. Long
+  sections and older years fold to a line, and the Debrief shows one section at a time. Add it to the home screen: it
   opens like an app, with its own icon, at once and offline at the field (as in `papyrus/guidelines/web-apps.md`),
   and reloads into a new deploy by itself. The log, the latest 40 logs' samples (and any opened since) and the radio's
   card stay on the phone (IndexedDB), so packs, the Debrief and replays work with no signal.

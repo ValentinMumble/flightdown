@@ -39,7 +39,7 @@ export function FleetTimeline({helis, sorties}: {helis: Heli[]; sorties: Sortie[
   if (!lives.length) return <div className="muted">No sortie yet.</div>;
 
   const nameRoom = width < NARROW ? 90 : 128;
-  const endRoom = width < NARROW ? 50 : 70;
+  const endRoom = width < NARROW ? 60 : 70;
 
   const start = lives[0].first;
   const end = today();

@@ -25,6 +25,7 @@ import {
 } from '../model/weather';
 import {Panel} from './instruments';
 import {Empty, spotLabel} from './ui';
+import {usePhone} from './usePhone';
 import {readJson, writeJson} from '../data/storage';
 import {crashesByWind, recordText, windRecord, type WindBand, type WindRecord} from '../model/pastWeather';
 
@@ -137,13 +138,32 @@ const RECORD_WORD: Record<WindRecord['verdict'], {label: string; pill: string}> 
 
 /**
  * A day: its name and best stretch, your own record in that stretch's wind (go, careful, no-go), then its daylight
- * hours, each on the spot's shared hour scale.
+ * hours, each on the spot's shared hour scale. On a phone a later day is its first line only, until it is tapped.
  */
-function DayRow({day, first, span, bands}: {day: DayWeather; first: number; span: number; bands: WindBand[]}) {
+function DayRow({
+  day,
+  first,
+  span,
+  bands,
+  later,
+}: {
+  day: DayWeather;
+  first: number;
+  span: number;
+  bands: WindBand[];
+  later: boolean;
+}) {
   const record = day.best ? windRecord(bands, day.best.wind) : null;
+  const folds = usePhone() && later;
+  const [open, setOpen] = useState(false);
+  const shown = open || !folds;
+  const Head = folds ? 'button' : 'div';
   return (
     <div className="weather-day">
-      <div className="weather-day-head">
+      <Head
+        className="weather-day-head"
+        {...(folds && {type: 'button' as const, 'aria-expanded': open, onClick: () => setOpen(!open)})}
+      >
         <span className="weather-day-name">{day.label}</span>
         <span className={`weather-verdict ${day.best ? 'good' : ''}`}>{dayVerdict(day)}</span>
         {record && (
@@ -154,26 +174,28 @@ function DayRow({day, first, span, bands}: {day: DayWeather; first: number; span
             {RECORD_WORD[record.verdict].label}
           </span>
         )}
-      </div>
-      {record && record.verdict !== 'go' && (
+      </Head>
+      {shown && record && record.verdict !== 'go' && (
         <div className="weather-record-note">
           At {day.best!.wind} km/h, {recordText(record)}
         </div>
       )}
-      <div className="weather-hours" style={{gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))`}}>
-        {day.hours.map(hour => (
-          <span
-            key={hour.time}
-            className={`weather-hour ${hour.rating} ${hour.reason === 'rain' ? 'rain' : ''} ${hour.past ? 'past' : ''}`}
-            style={{gridColumn: hour.hour - first + 1}}
-            title={`${hourTitle(hour)} · ${RATING_WORD[hour.rating]}${hour.reason ? `: ${REASON_WORD[hour.reason]}` : ''}`}
-          >
-            {/* As tall as its wind: the top is the wind nobody flies in. */}
-            <i style={{height: `${Math.max(4, Math.min(1, hour.wind / TALLEST_WIND) * 100)}%`}} />
-            {hour.hour}
-          </span>
-        ))}
-      </div>
+      {shown && (
+        <div className="weather-hours" style={{gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))`}}>
+          {day.hours.map(hour => (
+            <span
+              key={hour.time}
+              className={`weather-hour ${hour.rating} ${hour.reason === 'rain' ? 'rain' : ''} ${hour.past ? 'past' : ''}`}
+              style={{gridColumn: hour.hour - first + 1}}
+              title={`${hourTitle(hour)} · ${RATING_WORD[hour.rating]}${hour.reason ? `: ${REASON_WORD[hour.reason]}` : ''}`}
+            >
+              {/* As tall as its wind: the top is the wind nobody flies in. */}
+              <i style={{height: `${Math.max(4, Math.min(1, hour.wind / TALLEST_WIND) * 100)}%`}} />
+              {hour.hour}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -205,8 +227,8 @@ function SpotWeather({spot, bands}: {spot: Spot & LatLng; bands: WindBand[]}) {
       </div>
       {days.length ? (
         <div className="weather-days">
-          {days.map(day => (
-            <DayRow key={day.date} day={day} first={first} span={span} bands={bands} />
+          {days.map((day, index) => (
+            <DayRow key={day.date} day={day} first={first} span={span} bands={bands} later={index > 0} />
           ))}
         </div>
       ) : (

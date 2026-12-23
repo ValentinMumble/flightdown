@@ -1296,3 +1296,10 @@
     flex: 1 0 100%;
   }
 }
+
+/* The foot of a sortie: the one before on the left, the one after on the right. */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}

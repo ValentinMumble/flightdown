@@ -1,9 +1,14 @@
 import {useEffect, useId, useState, type ReactNode} from 'react';
 import type {GearGone, HeliStatus} from '../types';
 import {formatAirtime, formatNumber} from '../model/format';
+import {ChevronDown} from 'lucide-react';
 import {INVERTED} from './PackTimes';
+import {useFold, usePhone} from './usePhone';
 
-/** A section of the case: its name along the top, under a line. */
+/**
+ * A section of the case: its name along the top, under a line. With `fold`, a phone shows only that line until it is
+ * tapped, and keeps it open or folded for next time under that name.
+ */
 export function Panel({
   label,
   note,
@@ -11,6 +16,7 @@ export function Panel({
   children,
   className = '',
   id,
+  fold,
 }: {
   label?: ReactNode;
   note?: ReactNode;
@@ -18,7 +24,25 @@ export function Panel({
   children: ReactNode;
   className?: string;
   id?: string;
+  fold?: string;
 }) {
+  const phone = usePhone();
+  const {open, toggle} = useFold(fold);
+  if (fold && phone) {
+    return (
+      <section id={id} className={`panel folds ${className}`}>
+        <div className="panel-head">
+          <h2 className="panel-label">
+            <button type="button" className="panel-fold" aria-expanded={open} onClick={toggle}>
+              {label} <ChevronDown size={18} aria-hidden />
+            </button>
+          </h2>
+          {open && action}
+        </div>
+        {open && children}
+      </section>
+    );
+  }
   return (
     <section id={id} className={`panel ${className}`}>
       {(label || action) && (

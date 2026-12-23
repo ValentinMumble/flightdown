@@ -18,15 +18,18 @@ import {daysSinceCrash, groupBy, monthOf, packsSinceCrash, sortSorties, streaks,
 import {SHOW_SPARES, spareStock} from '../model/parts';
 import {nextPacks, packRecords, packWear, STORAGE_DAYS} from '../model/packs';
 import {HeliPhoto} from '../components/HeliPhoto';
+import {usePhone} from '../components/usePhone';
 
 /**
  * The cockpit: the instruments a pilot glances at before going out to fly: the airtime and the crash gauges, the last
  * sorties beside the helis ready to fly, the last session at a glance beside the flying weather, then the packs beside
- * what changed on the radio (Debrief keeps the skills and the months).
+ * what changed on the radio (Debrief keeps the skills and the months). A phone starts with what the next flight needs:
+ * the helis, the weather, the packs, then what was flown.
  */
 export function Home() {
   const {doc} = useStore();
   const {open} = useOverlay();
+  const phone = usePhone();
   const sorties = useMemo(() => sortSorties(doc.sorties), [doc.sorties]);
   const all = useMemo(() => totals(sorties), [sorties]);
   const recent = useMemo(() => totals(sorties.slice(-20)), [sorties]);
@@ -38,7 +41,7 @@ export function Home() {
   const flightLine = doc.helis.filter(heli => heli.status === 'active' || heli.status === 'grounded');
   const last = sorties[sorties.length - 1];
   const best = runs.longestCrashFree?.packs ?? 0;
-  const newest = [...sorties].reverse().slice(0, 5);
+  const newest = [...sorties].reverse().slice(0, phone ? 3 : 5);
   // The newest sorties by month, the latest month first.
   const newestByMonth: {month: string; sorties: Sortie[]}[] = [];
   for (const sortie of newest) {
@@ -155,7 +158,7 @@ export function Home() {
         <Panel
           label="Last sorties"
           note={last ? `The latest ${ago(last.date)}` : undefined}
-          className="span-7"
+          className="span-7 at-5"
           action={
             <span className="panel-actions">
               <button className="button small solid" onClick={logSortie}>
@@ -194,7 +197,7 @@ export function Home() {
           )}
         </Panel>
 
-        <Panel label="Flight line" note="Helis ready to fly" className="span-5">
+        <Panel label="Flight line" note="Helis ready to fly" className="span-5 at-1">
           {flightLine.length ? (
             <div className="stack">
               {flightLine.map(heli => {
@@ -231,15 +234,15 @@ export function Home() {
           )}
         </Panel>
 
-        <LastSession className="span-7" />
+        <LastSession className="span-7 at-4" />
 
-        <FlyingWeather className="span-5" />
+        <FlyingWeather className="span-5 at-2" />
 
         {/* The packs beside what changed on the radio since the last flight. */}
         <Panel
           label="Packs"
           note={`By their buttons. The lit ones fly next, the most rested first; storage charge after ${STORAGE_DAYS} days unflown${deadPacks ? `; ${plural(deadPacks, 'dead pack')} left out` : ''}`}
-          className="span-7"
+          className="span-7 at-3"
           action={
             <Link to="/hangar/batteries" className="button small ghost">
               Hangar <ChevronRight size={14} />
@@ -287,7 +290,7 @@ export function Home() {
           )}
         </Panel>
 
-        <RadioChanges className="span-5" />
+        <RadioChanges className="span-5 at-6" />
       </div>
     </div>
   );

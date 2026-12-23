@@ -1077,3 +1077,27 @@ textarea.input.radio-code {
   color: var(--ink);
   font-weight: 400;
 }
+
+@media (max-width: 860px) {
+  /* On a phone what picks the radio, the model and the view comes first, not under the switches. */
+  .radio-view {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .radio-view > .radio-bar {
+    order: -1;
+    margin: 0;
+  }
+
+  /* The knob, the six buttons and the replay light in the phone's width. */
+  .radio-buttons {
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .radio-buttons-row {
+    gap: 5px;
+  }
+}

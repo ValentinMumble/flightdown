@@ -23,7 +23,8 @@ import {
 } from '../../model/insights';
 import {INVERTED} from '../PackTimes';
 import {StickMap} from './StickMap';
-import {formatTimer} from '../../model/format';
+import {formatTimer, plural} from '../../model/format';
+import {PhoneFold} from '../PhoneFold';
 import {useChartInk} from '../colors';
 import {StickReplay} from './StickReplay';
 import {cautions, exceedances} from '../../model/cockpit';
@@ -381,8 +382,14 @@ export function TelemetryCharts({
           ))}
         </div>
       )}
-      <EventList events={events} />
-      <StickMap series={shown} />
+      {events.length > 0 && (
+        <PhoneFold name="events" summary={plural(events.length, 'event')}>
+          <EventList events={events} />
+        </PhoneFold>
+      )}
+      <PhoneFold name="stick-map" summary="Where the sticks went">
+        <StickMap series={shown} />
+      </PhoneFold>
       {details}
     </>
   );

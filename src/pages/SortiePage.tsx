@@ -12,6 +12,8 @@ import {SpotForm} from '../components/forms/SpotForm';
 import {MiniMap} from '../components/MiniMap';
 import {SortiePhotos} from '../components/SortiePhotos';
 import {HeliPhoto} from '../components/HeliPhoto';
+import {PackCharge} from '../components/PackCharge';
+import {usePhone} from '../components/usePhone';
 import {TelemetryPacks} from '../components/TelemetryPacks';
 import {InvertedRing, PackRows, packTimes} from '../components/PackTimes';
 import {daysBetween, formatDay, formatTimer, plural, today} from '../model/format';
@@ -67,6 +69,7 @@ export function SortiePage() {
   const {id} = useParams();
   const {doc, heli, spot, patch, saveSeries} = useStore();
   const {open, toast} = useOverlay();
+  const phone = usePhone();
   const fileInput = useRef<HTMLInputElement>(null);
   const sortie = doc.sorties.find(one => one.id === id);
   const neighbours = useMemo(() => {
@@ -138,10 +141,12 @@ export function SortiePage() {
     patch('sorties', sortie.id, {telemetry: sortie.telemetry.filter(log => log.id !== logId)});
   };
 
-  // What the radio logged: first on the page when there is a log, else last, to add one.
+  // Typed in once home: in the telemetry on a wide screen, a card before it on a phone, so it is not under the charts.
+  const charge = sortie.telemetry.length > 0 && <PackCharge sortie={sortie} usualCells={pack?.cells} />;
+  // What the radio logged: first on the page when there is a log (last on a phone, the longest), else last, to add one.
   const telemetry = (
     <Card
-      className="span-12"
+      className="span-12 at-4"
       title="Telemetry"
       sub={sortie.telemetry.length ? undefined : 'Add the EdgeTX logs from your radio (LOGS folder on its SD card)'}
       action={
@@ -164,6 +169,7 @@ export function SortiePage() {
       }
     >
       <TelemetryPacks
+        charge={!phone && charge}
         logs={sortie.telemetry}
         packCount={sortie.packs}
         heliId={sortie.heliId}
@@ -174,24 +180,6 @@ export function SortiePage() {
         pack={pack}
         packs={packs}
         onRemove={removeLog}
-        onLanded={(logId, volts) =>
-          patch('sorties', sortie.id, {
-            telemetry: sortie.telemetry.map(log => {
-              if (log.id !== logId) return log;
-              const {landedVoltage: _old, ...rest} = log;
-              return volts === undefined ? rest : {...rest, landedVoltage: volts};
-            }),
-          })
-        }
-        onCharged={(logId, mah) =>
-          patch('sorties', sortie.id, {
-            telemetry: sortie.telemetry.map(log => {
-              if (log.id !== logId) return log;
-              const {chargedMah: _old, ...rest} = log;
-              return mah === undefined ? rest : {...rest, chargedMah: mah};
-            }),
-          })
-        }
       />
     </Card>
   );
@@ -262,7 +250,13 @@ export function SortiePage() {
       <div className="bento">
         {sortie.telemetry.length > 0 && telemetry}
 
-        <Panel label="Debrief" className="span-7">
+        {phone && charge && (
+          <Card title="Volts and charge" className="span-12 at-2">
+            {charge}
+          </Card>
+        )}
+
+        <Panel label="Debrief" className="span-7 at-1">
           <div className="stack" style={{gap: 16}}>
             {/* Its packs as their logs flew them, and the share upside down. */}
             {logged && (
@@ -296,7 +290,7 @@ export function SortiePage() {
           </div>
         </Panel>
 
-        <div className="span-5 stack">
+        <div className="span-5 stack at-3 sortie-side">
           {place &&
             (hasLocation(place) ? (
               <MiniMap spot={place} />

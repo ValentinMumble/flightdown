@@ -4,6 +4,7 @@ import {ChevronRight} from 'lucide-react';
 import {useStore} from '../data/store';
 import {useSeries} from '../data/useSeries';
 import {Empty} from './ui';
+import {PhoneFold} from './PhoneFold';
 import {Figure} from './readings';
 import {InvertedMark, Panel} from './instruments';
 import {packTimes} from './PackTimes';
@@ -122,20 +123,24 @@ function DaySortie({sortie}: {sortie: Sortie}) {
         })}
       </div>
       {events.length > 0 && (
-        <ul className="session-events">
-          {events.map(({pack, clock, event}) => (
-            <li key={`${pack}-${event.at}-${event.text}`} className={event.tone}>
-              <span className="session-event-clock">{clock}</span> {pack}: {event.text}
-            </li>
-          ))}
-        </ul>
+        <PhoneFold name="session-events" summary={`${plural(events.length, 'warning')} in flight`}>
+          <ul className="session-events">
+            {events.map(({pack, clock, event}) => (
+              <li key={`${pack}-${event.at}-${event.text}`} className={event.tone}>
+                <span className="session-event-clock">{clock}</span> {pack}: {event.text}
+              </li>
+            ))}
+          </ul>
+        </PhoneFold>
       )}
       {lines.length > 0 && (
-        <ul className="session-notes">
-          {lines.map(line => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+        <PhoneFold name="session-notes" summary={plural(lines.length, 'note')}>
+          <ul className="session-notes">
+            {lines.map(line => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </PhoneFold>
       )}
     </section>
   );

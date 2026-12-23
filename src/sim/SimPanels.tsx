@@ -171,7 +171,7 @@ function KeyMap({info}: {info: SimInfo | null}) {
     },
   ];
   return (
-    <aside className="sim-side panel">
+    <aside className="sim-side keys panel">
       <div className="sim-side-title">
         <b>Keyboard → GX10</b>
         <small className="muted">Plug in the radio or a game controller to fly with sticks</small>
