@@ -88,6 +88,13 @@ describe('groupPacks', () => {
     expect(joined.avgCurrent).toBeCloseTo((7 * 175 + 10 * 161) / 336, 2);
   });
 
+  it("adds up its files' time in the air, and says none when a file does not know its own", () => {
+    const first = file('one', '2026-12-22T13:01:41', 374, {flying: 89});
+    const next = file('two', '2026-12-22T13:08:00', 60, {flying: 21});
+    expect(groupPacks([first, next]).map(pack => pack.flying)).toEqual([110]);
+    expect(groupPacks([first, {...next, flying: undefined}])[0].flying).toBeUndefined();
+  });
+
   it('counts a file whose mAh count carried on from the file before from where it started', () => {
     const [pack] = groupPacks([
       file('one', '2026-11-20T16:32:08', 133, {mAh: 290}),

@@ -227,6 +227,11 @@ export function TelemetryPacks({
               type="button"
               className="pack-card"
               aria-pressed={index === selected}
+              title={
+                one.flying === undefined
+                  ? undefined
+                  : `Motor on for ${formatTimer(one.flying)}, of ${formatTimer(one.duration)} recorded`
+              }
               onClick={() => setChosen(index)}
             >
               <span className="pack-card-label">
@@ -234,7 +239,8 @@ export function TelemetryPacks({
                 {one.start && ` · ${one.start.slice(11, 16)}`}
               </span>
               <span className="pack-card-value">
-                {formatTimer(one.duration)}
+                {/* Its time in the air: the radio also records on the ground, before and after. */}
+                {formatTimer(one.flying ?? one.duration)}
                 {usedBy[index] !== undefined && <small> · {usedBy[index]} mAh</small>}
               </span>
               <Sparkline series={joined[index]} low={low} high={high} />

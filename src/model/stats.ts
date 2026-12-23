@@ -15,9 +15,12 @@ export function loggedTimes(sortie: Sortie): number[] | null {
   return packs.map(pack => pack.files.reduce((sum, file) => sum + (file.flying ?? 0), 0));
 }
 
+/** No log for this long (s) is a break away from the field, not time between packs: the session stops, then goes on. */
+const LONG_BREAK = 3600;
+
 /**
  * A sortie's session at the field, s: from its first log's start to its last log's end, the time on the ground between
- * packs included; null without logs that say when they started.
+ * packs included but not a break of an hour or more; null without logs that say when they started.
  */
 export function sessionLength(sortie: Sortie): number | null {
   const spans = sortie.telemetry.flatMap(log => {
@@ -25,7 +28,14 @@ export function sessionLength(sortie: Sortie): number | null {
     return Number.isNaN(start) ? [] : [{start, end: start + log.duration * 1000}];
   });
   if (!spans.length) return null;
-  return (Math.max(...spans.map(span => span.end)) - Math.min(...spans.map(span => span.start))) / 1000;
+  spans.sort((left, right) => left.start - right.start);
+  let {end} = spans[0];
+  let away = 0;
+  for (const span of spans) {
+    if (span.start - end >= LONG_BREAK * 1000) away += span.start - end;
+    end = Math.max(end, span.end);
+  }
+  return (end - spans[0].start - away) / 1000;
 }
 
 /** A sortie's time in the air: its logs' when they cover every pack, else its packs times its timer. */

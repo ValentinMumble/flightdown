@@ -226,7 +226,7 @@ export function SortiePage() {
           {sessionLength(sortie) !== null && (
             <Figure
               label="Session"
-              title="From the first log's start to the last one's end, the time between packs included"
+              title="From the first log's start to the last one's end, the time between packs included, breaks of an hour or more left out"
             >
               {formatTimer(sessionLength(sortie) ?? 0)}
             </Figure>

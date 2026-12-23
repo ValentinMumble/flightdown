@@ -20,7 +20,7 @@ shared with Tillroll, Chords and HK (the script in `index.html`, remove it to ke
   by their buttons (flights, last flown, resistance, tiring or worn against their first reading and the freshest
   pack's) beside what changed on the radio since the last flight (edge-tx's commits).
 - **Sorties:** every sortie as a flight strip (today's and yesterday's say so), a month at a time, the airtime in
-  minutes, with the session's length (first log to last) under it (each sortie's page has its own, headed by the heli's photo and its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
+  minutes, with the session's length (first log to last, long breaks left out) under it (each sortie's page has its own, headed by the heli's photo and its crashes, spot and indoors set in one tap, the spots folded to the one set until Change). Search notes,
   parts, places and days; filter by heli, spot, crashes, a broken part, sorties with a radio log or flown indoors
   (behind one Filters button on a phone).
 - **Photos:** they stay in Apple Photos, in an iCloud shared album with its public website on (its link goes in

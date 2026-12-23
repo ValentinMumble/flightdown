@@ -24,6 +24,8 @@ export interface PackLog {
   files: TelemetryLog[];
   /** Seconds from the start of the first file to the end of the last. */
   duration: number;
+  /** Seconds of that with the motor on: its time in the air. None when a file does not say. */
+  flying?: number;
   start?: string;
   mAh?: number;
   minVoltage?: number;
@@ -88,6 +90,9 @@ function summarise(files: TelemetryLog[]): PackLog {
   return {
     files,
     duration,
+    ...(files.every(file => file.flying !== undefined) && {
+      flying: files.reduce((sum, file) => sum + (file.flying ?? 0), 0),
+    }),
     start: files[0].start,
     packButton: files[0].packButton,
     mAh:

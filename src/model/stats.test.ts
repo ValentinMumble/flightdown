@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {Sortie} from '../types';
-import {crashTrend, daysSinceCrash, monthly, monthRange, streaks, totals} from './stats';
+import {crashTrend, daysSinceCrash, monthly, monthRange, sessionLength, streaks, totals} from './stats';
 
 let count = 0;
 const sortie = (date: string, packs: number, crashes: number | null, timer: number | null = 300): Sortie => ({
@@ -70,6 +70,21 @@ describe('streaks', () => {
       loggedAt: '2026-11-24T14:00:00',
     };
     expect(streaks([after, crashed], '2026-11-24').crashFreePacks).toBe(5);
+  });
+});
+
+describe('sessionLength', () => {
+  const logs = (...starts: string[]) =>
+    starts.map(start => ({id: start, name: `${start}.csv`, start, duration: 200, samples: 1000}));
+  const session = (...starts: string[]) =>
+    sessionLength({...sortie('2026-12-22', starts.length, 0), telemetry: logs(...starts)});
+
+  it('counts the time between packs', () => {
+    expect(session('2026-12-22T13:00:00', '2026-12-22T13:30:00')).toBe(2000);
+  });
+
+  it('leaves out a break of an hour or more', () => {
+    expect(session('2026-12-22T15:38:00', '2026-12-22T13:00:00', '2026-12-22T13:10:00')).toBe(1000);
   });
 });
 
