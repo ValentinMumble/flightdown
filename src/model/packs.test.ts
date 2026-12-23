@@ -5,15 +5,40 @@ import {
   crashesIn,
   groupPacks,
   joinSeries,
+  landedReading,
   nextPacks,
   type PackRecord,
   packUsed,
   radioSeconds,
   radioTime,
+  withLanded,
 } from './packs';
 
 const file = (id: string, start: string | undefined, duration: number, extra: Partial<TelemetryLog> = {}) =>
   ({id, name: `${id}.csv`, start, duration, samples: duration, ...extra}) as TelemetryLog;
+
+describe('volts at rest once landed', () => {
+  const log = file('landed', '2026-12-23T15:54:40', 108);
+
+  it('adds the cells up once they are all in', () => {
+    const two = withLanded(log, [3.54, 3.7, undefined]);
+    expect(landedReading([two], 3)).toEqual({cells: [3.54, 3.7, undefined], total: undefined});
+    const three = withLanded(two, [3.54, 3.7, 3.69]);
+    expect(landedReading([log, three], 3)).toEqual({cells: [3.54, 3.7, 3.69], total: 10.93});
+  });
+
+  it('goes back to nothing when the cells are emptied', () => {
+    expect(withLanded(withLanded(log, [3.8]), [undefined])).toEqual(log);
+  });
+
+  it('reads a whole pack kept without its cells', () => {
+    expect(landedReading([{...log, landedVoltage: 3.78}], 1)).toEqual({cells: [3.78], total: 3.78});
+    expect(landedReading([{...log, landedVoltage: 11.34}], 3)).toEqual({
+      cells: [undefined, undefined, undefined],
+      total: 11.34,
+    });
+  });
+});
 
 describe('groupPacks', () => {
   // The files of 28 Apr 2023: the second pack was logged in two files 5 seconds apart.

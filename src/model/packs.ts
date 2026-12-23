@@ -73,6 +73,33 @@ const largest = (values: (number | undefined)[]) => {
 };
 
 /**
+ * A pack's volts at rest once landed: each cell's, undefined where not typed in, and the whole pack's. A reading kept
+ * before the cells were asked for has only the whole pack's (a one-cell pack's is its cell's).
+ */
+export function landedReading(files: TelemetryLog[], cells: number) {
+  const log = files.find(file => file.landedCells ?? file.landedVoltage !== undefined);
+  const typed = log?.landedCells ?? (cells === 1 ? [log?.landedVoltage] : []);
+  return {
+    cells: Array.from({length: cells}, (_, index) => typed[index] ?? undefined),
+    total: log?.landedVoltage,
+  };
+}
+
+/** A log with these cells' volts at rest on it, the whole pack's added up once every cell is in; none takes them off. */
+export function withLanded(log: TelemetryLog, cells: (number | undefined)[]): TelemetryLog {
+  const {landedCells: _cells, landedVoltage: _volts, ...rest} = log;
+  const known = cells.filter(volts => volts !== undefined);
+  if (!known.length) return rest;
+  return {
+    ...rest,
+    landedCells: cells.map(volts => volts ?? null),
+    ...(known.length === cells.length && {
+      landedVoltage: Math.round(known.reduce((sum, volts) => sum + volts, 0) * 100) / 100,
+    }),
+  };
+}
+
+/**
  * One pack's figures from its files: the lowest and highest of each, the average current weighted by time, and the mAh
  * each file used (a count carried on from the file before starts from there).
  */

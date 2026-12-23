@@ -76,6 +76,8 @@ export interface TelemetryLog {
    * no telemetry (the K110S) tells what a pack has left.
    */
   landedVoltage?: number;
+  /** Each cell's own volts at rest once landed, null for one not typed in yet: added up, they make `landedVoltage`. */
+  landedCells?: (number | null)[];
   /**
    * The mAh the charger put back into the pack after the flight, typed in on its last file: what it really used, truer
    * than a count from an estimated current (the M2 EVO on OMP sends no current).

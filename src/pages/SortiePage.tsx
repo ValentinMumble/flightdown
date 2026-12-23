@@ -1,4 +1,4 @@
-import {useMemo, useRef} from 'react';
+import {useMemo, useRef, useState} from 'react';
 import {Link, useParams} from 'react-router';
 import {ChevronRight, ExternalLink, FileUp, MapPin, Pencil, Wrench} from 'lucide-react';
 import type {TurnWay} from '../types';
@@ -67,6 +67,10 @@ function SortieNotes({text}: {text: string}) {
 
 export function SortiePage() {
   const {id} = useParams();
+  // The pack chosen in the telemetry, whose volts and charge are typed in: another sortie starts at its first.
+  const [picked, setPicked] = useState<{sortie?: string; pack: number}>({pack: 0});
+  const chosen = picked.sortie === id ? picked.pack : 0;
+  const choose = (pack: number) => setPicked({sortie: id, pack});
   const {doc, heli, spot, patch, saveSeries} = useStore();
   const {open, toast} = useOverlay();
   const phone = usePhone();
@@ -142,7 +146,9 @@ export function SortiePage() {
   };
 
   // Typed in once home: in the telemetry on a wide screen, a card before it on a phone, so it is not under the charts.
-  const charge = sortie.telemetry.length > 0 && <PackCharge sortie={sortie} usualCells={pack?.cells} />;
+  const charge = sortie.telemetry.length > 0 && (
+    <PackCharge sortie={sortie} usualCells={pack?.cells} chosen={chosen} onChoose={phone ? choose : undefined} />
+  );
   // What the radio logged: first on the page when there is a log (last on a phone, the longest), else last, to add one.
   const telemetry = (
     <Card
@@ -180,6 +186,8 @@ export function SortiePage() {
         pack={pack}
         packs={packs}
         onRemove={removeLog}
+        chosen={chosen}
+        onChoose={choose}
       />
     </Card>
   );

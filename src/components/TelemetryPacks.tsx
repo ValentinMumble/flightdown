@@ -76,6 +76,8 @@ export function TelemetryPacks({
   packs,
   onRemove,
   charge,
+  chosen,
+  onChoose,
 }: {
   logs: TelemetryLog[];
   /** How many packs the sortie says were flown: logs close in time join to make that many. */
@@ -88,8 +90,11 @@ export function TelemetryPacks({
   pack?: {cells?: number; capacity?: number};
   packs: number[];
   onRemove: (logId: string) => void;
-  /** The packs' volts and charge to type in, between their cards and the charts. */
+  /** The chosen pack's volts and charge to type in, between the cards and the charts. */
   charge?: ReactNode;
+  /** The pack chosen, by its place in the sortie, and how to choose another. */
+  chosen: number;
+  onChoose: (index: number) => void;
 }) {
   const {doc} = useStore();
   const flights = useMemo(() => groupPacks(logs, packCount), [logs, packCount]);
@@ -101,7 +106,6 @@ export function TelemetryPacks({
     () => (read ? Object.fromEntries(ids.map(id => [id, read.get(id) ?? null])) : {}),
     [read, ids],
   );
-  const [chosen, setChosen] = useState(0);
   // The packs' row stays pinned under the top bar, so another pack is one tap away from anywhere in the charts: it sits
   // as far down as that bar is tall.
   const row = useRef<HTMLDivElement>(null);
@@ -252,7 +256,7 @@ export function TelemetryPacks({
                   ? undefined
                   : `Motor on for ${formatTimer(one.flying)}, of ${formatTimer(one.duration)} recorded`
               }
-              onClick={() => setChosen(index)}
+              onClick={() => onChoose(index)}
             >
               <span className="pack-card-label">
                 {packName(one, doc.batteries, heliId) ?? `pack ${index + 1}`}

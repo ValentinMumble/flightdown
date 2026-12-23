@@ -281,7 +281,16 @@
   color: var(--muted);
 }
 
-/* Each pack's volts at rest once landed, typed in after the flight: one small field a pack, in a row, Enter to the next. */
+/*
+ * The chosen pack's volts at rest once landed, typed in after the flight: a small field a cell, then what they add up
+ * to, and beside them the charger's mAh. Enter goes to the next field.
+ */
+.pack-charge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 34px;
+}
+
 .landed {
   display: flex;
   flex-wrap: wrap;
@@ -313,6 +322,18 @@
 
 .landed-charge {
   color: var(--muted);
+}
+
+.landed-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.landed-total b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The app's stepper, small: the volts between a minus and a plus. */
