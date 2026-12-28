@@ -1,4 +1,4 @@
-import {lazy, Suspense, useEffect, useRef, useState} from 'react';
+import {lazy, Suspense, useEffect} from 'react';
 import {Link, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType} from 'react-router';
 import {
   BookOpen,
@@ -14,7 +14,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import {useStore, type Mode} from './data/store';
-import {OverlayProvider, useOverlay} from './components/ui';
+import {OverlayProvider, SheetHead, useOverlay} from './components/ui';
 import {RotorMark} from './components/instruments';
 import {SortieForm} from './components/forms/SortieForm';
 import {Home} from './pages/Home';
@@ -109,50 +109,18 @@ function CockpitBar() {
 }
 
 /**
- * The phone dock: liquid glass, four tabs and More (Radio, Spots, Sim, Settings in a menu above it), a lens under the open
+ * The phone dock: liquid glass, four tabs and More (Radio, Spots, Sim, Settings in a sheet), a lens under the open
  * tab, and the round log button beside it. A page from the menu has no lens: More takes the accent instead.
  */
 function Dock() {
   const {pathname} = useLocation();
   const logSortie = useLogSortie();
-  const [menu, setMenu] = useState(false);
-  const row = useRef<HTMLDivElement>(null);
+  const {open} = useOverlay();
   const current = DOCK_TABS.findIndex(({to}) => isActive(to, pathname));
   const inMore = MORE.some(({to}) => isActive(to, pathname));
 
-  // The menu closes on a page change, a tap elsewhere or Escape.
-  useEffect(() => setMenu(false), [pathname]);
-  useEffect(() => {
-    if (!menu) return;
-    const away = (event: PointerEvent) => {
-      if (!row.current?.contains(event.target as Node)) setMenu(false);
-    };
-    const escape = (event: KeyboardEvent) => event.key === 'Escape' && setMenu(false);
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [menu]);
-
   return (
-    <div className="dock-row phone-only" ref={row}>
-      {menu && (
-        <nav className="dock-menu" aria-label="More">
-          {MORE.map(({to, label, icon: Icon}) => (
-            <Link
-              key={to}
-              to={to}
-              className="dock-menu-item"
-              aria-current={isActive(to, pathname) ? 'page' : undefined}
-            >
-              <Icon size={19} strokeWidth={1.8} />
-              {label}
-            </Link>
-          ))}
-        </nav>
-      )}
+    <div className="dock-row phone-only">
       <nav className="dock glass" aria-label="Flightdown" style={{['--count' as string]: DOCK_TABS.length + 1}}>
         {current >= 0 && <div className="dock-lens" aria-hidden style={{['--index' as string]: current}} />}
         {DOCK_TABS.map(({to, label, icon: Icon}, index) => (
@@ -170,9 +138,9 @@ function Dock() {
         <button
           type="button"
           className="dock-tab"
-          aria-expanded={menu}
+          aria-haspopup="dialog"
           aria-current={inMore ? 'page' : undefined}
-          onClick={() => setMenu(open => !open)}
+          onClick={() => open(<MoreSheet />)}
         >
           <Ellipsis size={22} strokeWidth={1.8} />
           More
@@ -182,6 +150,31 @@ function Dock() {
         <Plus size={26} strokeWidth={2.2} />
       </button>
     </div>
+  );
+}
+
+/** The views without a tab in the phone dock. */
+function MoreSheet() {
+  const {pathname} = useLocation();
+  const {close} = useOverlay();
+  return (
+    <>
+      <SheetHead title="More" />
+      <nav className="dock-menu" aria-label="More">
+        {MORE.map(({to, label, icon: Icon}) => (
+          <Link
+            key={to}
+            to={to}
+            className="dock-menu-item"
+            aria-current={isActive(to, pathname) ? 'page' : undefined}
+            onClick={close}
+          >
+            <Icon size={19} strokeWidth={1.8} />
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }
 

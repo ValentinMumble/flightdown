@@ -106,6 +106,7 @@ export function HeliForm({heli}: {heli?: Heli}) {
           onChange={event => setName(event.target.value)}
           required
           autoFocus={!heli}
+          data-focused-first={!heli || undefined}
         />
       </div>
       <div className="field-row">

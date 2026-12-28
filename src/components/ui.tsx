@@ -3,6 +3,7 @@ import {Link, useLocation, useNavigate} from 'react-router';
 import {ArrowLeft, Minus, Plus, X} from 'lucide-react';
 import type {Heli, Spot} from '../types';
 import {useSeriesColor} from './colors';
+import {useDrawer} from './useDrawer';
 
 /** A sheet over the page, and a toast: one of each at a time. */
 interface Overlay {
@@ -54,22 +55,31 @@ export function OverlayProvider({children}: {children: ReactNode}) {
   return (
     <OverlayContext.Provider value={overlay}>
       {children}
-      {content && (
-        <div className="sheet-backdrop" onMouseDown={event => event.target === event.currentTarget && close()}>
-          <div className="sheet" role="dialog" aria-modal="true">
-            <button className="sheet-close" aria-label="Close" onClick={close}>
-              <X size={17} strokeWidth={2.2} />
-            </button>
-            {content}
-          </div>
-        </div>
-      )}
+      {content && <Sheet onClose={close}>{content}</Sheet>}
       {message && (
         <div className="toast" role="status">
           {message}
         </div>
       )}
     </OverlayContext.Provider>
+  );
+}
+
+/** In the middle of a wide screen; on a phone a drawer from the bottom, closed by a swipe down. */
+function Sheet({onClose, children}: {onClose: () => void; children: ReactNode}) {
+  const {drawerRef, close} = useDrawer<HTMLDivElement>(onClose);
+  return (
+    <>
+      <div className="sheet-backdrop drawer-backdrop" onClick={close} />
+      <div ref={drawerRef} className="sheet" role="dialog" aria-modal="true">
+        <div className="drawer-bar">
+          <button className="sheet-close" aria-label="Close" onClick={close}>
+            <X size={17} strokeWidth={2.2} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </>
   );
 }
 
