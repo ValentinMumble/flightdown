@@ -28,6 +28,22 @@ describe('the owner check', () => {
     expect(isOwner(request({cookie: `flightdown_session=${KEY}`}))).toBe(false);
   });
 
+  it('takes no change asked by another site, or another vumble.dev app, with the cookie', () => {
+    const cookie = ownerCookies(request(), true)[0].split(';')[0];
+    const from = (site: string, method: string, headers: Record<string, string> = {cookie}) =>
+      isOwner(
+        new Request('https://flightdown.vumble.dev/api/data', {method, headers: {...headers, 'sec-fetch-site': site}}),
+      );
+    expect(from('same-origin', 'POST')).toBe(true);
+    expect(from('none', 'POST')).toBe(true);
+    for (const site of ['same-site', 'cross-site']) {
+      for (const method of ['POST', 'PUT', 'DELETE']) expect(from(site, method)).toBe(false);
+      // A link from elsewhere still opens
+      expect(from(site, 'GET')).toBe(true);
+      expect(from(site, 'POST', {authorization: `Bearer ${KEY}`})).toBe(true);
+    }
+  });
+
   it('signs every browser out when the key changes', () => {
     const session = ownerCookies(request(), true)[0].split(';')[0];
     process.env.OWNER_KEY = 'a-new-key';

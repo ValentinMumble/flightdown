@@ -28,10 +28,20 @@ function cookie(request: Request, name: string) {
   return null;
 }
 
+/**
+ * True when another site's page asks to change something. Browsers say where a request comes from. The cookie alone is
+ * not enough: every other app on vumble.dev counts as the same site for SameSite, so it goes with their requests too.
+ */
+function isForeignWrite(request: Request) {
+  if (request.method === 'GET' || request.method === 'HEAD') return false;
+  const from = request.headers.get('sec-fetch-site');
+  return from !== null && from !== 'same-origin' && from !== 'none';
+}
+
 /** True when the request carries the owner's session cookie, or the owner key itself as a bearer token. */
 export function isOwner(request: Request) {
   return (
-    sameSecret(cookie(request, SESSION_COOKIE), sessionToken()) ||
+    (!isForeignWrite(request) && sameSecret(cookie(request, SESSION_COOKIE), sessionToken())) ||
     sameSecret(bearerToken(request), process.env.OWNER_KEY)
   );
 }
