@@ -3,6 +3,26 @@ import {handle, HttpError} from './_lib/http.js';
 import {kindKey, readCutout, redis} from './_lib/store.js';
 
 const MAX_BYTES = 8_000_000;
+/** Plain pictures only: an SVG can hold a script, which would run here as this site's own, with your sign-in. */
+const PICTURES = /^image\/(jpeg|png|webp|gif|avif)\b/i;
+
+/** The photos set on something of the log, as last read: anyone may ask for one, and each reading is four lists. */
+const FRESH = 5_000;
+let photos: {at: number; known: Set<string>} | null = null;
+
+async function isInLog(source: string) {
+  if (photos?.known.has(source)) return true;
+  if (photos && Date.now() - photos.at < FRESH) return false;
+  const store = redis();
+  const kinds = await Promise.all([
+    store.hvals(kindKey('helis')) as Promise<Heli[]>,
+    store.hvals(kindKey('gear')) as Promise<Gear[]>,
+    store.hvals(kindKey('batteries')) as Promise<Battery[]>,
+    store.hvals(kindKey('spares')) as Promise<Spare[]>,
+  ]);
+  photos = {at: Date.now(), known: new Set(kinds.flat().flatMap(item => (item.photo ? [item.photo] : [])))};
+  return photos.known.has(source);
+}
 
 /**
  * GET /api/photo?url=...: the photo of a heli, a radio, a pack or a spare, served from this site so the page may read its pixels
@@ -24,18 +44,10 @@ export function GET(request: Request) {
         headers: {'Content-Type': type, 'Cache-Control': 'public, max-age=86400, s-maxage=604800'},
       });
     }
-    const store = redis();
-    const kinds = await Promise.all([
-      store.hvals(kindKey('helis')) as Promise<Heli[]>,
-      store.hvals(kindKey('gear')) as Promise<Gear[]>,
-      store.hvals(kindKey('batteries')) as Promise<Battery[]>,
-      store.hvals(kindKey('spares')) as Promise<Spare[]>,
-    ]);
-    if (!kinds.flat().some(item => item.photo === source))
-      throw new HttpError(404, 'Nothing in the log has this photo');
+    if (!(await isInLog(source))) throw new HttpError(404, 'Nothing in the log has this photo');
     const upstream = await fetch(source, {headers: {'User-Agent': 'Mozilla/5.0 (Flightdown)'}});
     const type = upstream.headers.get('content-type') ?? '';
-    if (!upstream.ok || !type.startsWith('image/')) throw new HttpError(502, 'The photo could not be fetched');
+    if (!upstream.ok || !PICTURES.test(type)) throw new HttpError(502, 'The photo could not be fetched');
     const bytes = await upstream.arrayBuffer();
     if (bytes.byteLength > MAX_BYTES) throw new HttpError(413, 'This photo is too big');
     return new Response(bytes, {
