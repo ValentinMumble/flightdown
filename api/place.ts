@@ -1,8 +1,10 @@
 import {handle, HttpError, json} from './_lib/http.js';
 import {parseLocation, type LatLng} from '../src/model/geo.js';
 
-/** The hosts a shared Maps link starts on or goes through. */
-const MAPS = /^(maps\.app\.goo\.gl|goo\.gl|g\.co|maps\.apple|maps\.apple\.com|((www|maps|consent)\.)?google\.[a-z.]+)$/;
+/** The hosts a shared Maps link starts on or goes through. Google's are google.com, .cat, .fr or .co.uk, and no other. */
+const MAPS =
+  /^(maps\.app\.goo\.gl|goo\.gl|g\.co|maps\.apple|maps\.apple\.com|((www|maps|consent)\.)?google\.(com|cat|(com?\.)?[a-z]{2}))$/;
+export const isMapsHost = (host: string) => MAPS.test(host);
 const HOPS = 6;
 
 /**
@@ -32,7 +34,7 @@ export function GET(request: Request) {
       } catch {
         throw new HttpError(400, 'Expected a Maps link');
       }
-      if (link.protocol !== 'https:' || !MAPS.test(link.hostname)) {
+      if (link.protocol !== 'https:' || !isMapsHost(link.hostname)) {
         throw new HttpError(400, 'Only Google Maps and Apple Maps links can be read');
       }
       const inAddress = parseLocation(address);
