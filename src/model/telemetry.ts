@@ -393,3 +393,19 @@ export function sampleAt(time: number[], values: number[] | undefined, second: n
   const span = time[high] - time[low] || 1;
   return values[low] + ((values[high] - values[low]) * (second - time[low])) / span;
 }
+
+/**
+ * A log read again from its file: the new figures, with what no file holds kept from before. That is its id, what was
+ * typed in after the flight, and the pack button, set by hand on some (the K110S's, by their order in the day).
+ */
+export function rereadLog(before: TelemetryLog, fresh: TelemetryLog): TelemetryLog {
+  const {id, packButton = fresh.packButton, landedVoltage, landedCells, chargedMah} = before;
+  return {
+    ...fresh,
+    id,
+    ...(packButton !== undefined && {packButton}),
+    ...(landedVoltage !== undefined && {landedVoltage}),
+    ...(landedCells !== undefined && {landedCells}),
+    ...(chargedMah !== undefined && {chargedMah}),
+  };
+}

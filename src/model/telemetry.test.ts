@@ -8,6 +8,7 @@ import {
   modelFromFileName,
   motorRunning,
   readDay,
+  rereadLog,
   readTelemetry,
   sampleAt,
 } from './telemetry';
@@ -346,5 +347,20 @@ describe('flipCounts', () => {
     expect(flipCounts(k110s)).toEqual({back: 1});
     // With current, a quarter of the travel still: -15 % is no flip.
     expect(flipCounts({...k110s, channels: {...k110s.channels, current: time.map(() => 8)}})).toEqual({});
+  });
+});
+
+describe('rereadLog', () => {
+  const fresh = {id: 'new', name: 'K110S.csv', duration: 200, samples: 900, flying: 180, packButton: 1};
+
+  it('takes the new figures and keeps what was typed in', () => {
+    const typed = {packButton: 3, landedVoltage: 11.12, landedCells: [3.7, 3.72, null], chargedMah: 512};
+    const before = {id: 'old', name: 'K110S.csv', duration: 199, samples: 800, minRssi: 40, ...typed};
+    expect(rereadLog(before, fresh)).toEqual({...fresh, id: 'old', ...typed});
+  });
+
+  it('takes the button from the file when the log had none, and adds no empty fields', () => {
+    const before = {id: 'old', name: 'K110S.csv', duration: 199, samples: 800};
+    expect(rereadLog(before, fresh)).toStrictEqual({...fresh, id: 'old'});
   });
 });

@@ -1,14 +1,14 @@
 /**
  * Reads again every log Flightdown has from its backed-up CSV (SEED_LOGS_DIR), so what Flightdown learned to read since
- * it was added reaches it: the switches and the 6-position button, today. Each log keeps its id, its sortie and its
- * place; its samples and figures are replaced, in the Upstash Redis store of .env.local. `npm run reread`, or
+ * it was added reaches it: the switches and the 6-position button, today. Each log keeps its id, its sortie, its place
+ * and what was typed on it; its samples and figures are replaced, in the Upstash Redis store of .env.local. `npm run reread`, or
  * `npm run reread -- --dry-run` to only print what it would change.
  */
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {loadEnv} from 'vite';
 import type {Sortie} from '../src/types';
-import {readTelemetry} from '../src/model/telemetry';
+import {readTelemetry, rereadLog} from '../src/model/telemetry';
 import {parseCsv} from '../src/model/csv';
 
 const dryRun = process.argv.includes('--dry-run');
@@ -38,8 +38,7 @@ for (const sortie of doc.sorties) {
     console.log(
       `  ~ ${log.name}: ${channels} sensors${fresh.log.packButton ? `, button ${fresh.log.packButton}` : ''}`,
     );
-    // The pack button kept as it was: some were set by hand (the K110S logs, by their order in the day, 25 Nov 2026).
-    telemetry.push({...fresh.log, id: log.id, ...(log.packButton !== undefined && {packButton: log.packButton})});
+    telemetry.push(rereadLog(log, fresh.log));
     if (!dryRun) await putSeries({...fresh.series, id: log.id});
     read += 1;
   }

@@ -2,6 +2,9 @@
 
 A flight log for RC helicopters: every sortie, nice stats, the fleet, and what keeps it flying.
 
+[How it works](docs/how-it-works.md): the parts, from the radio's logs to a sortie, how the sim replays a pack, what
+happens when something is missing, and where to look when something looks wrong.
+
 ## What it does
 
 It looks like a small machine in the spirit of Teenage Engineering's: a near-black case, keys with an orange light,
@@ -177,6 +180,6 @@ a rotor).
 
 ## Stack
 
-Vite, React, TypeScript, Recharts and Leaflet; six Vercel functions in `api/`; Upstash Redis. Satellite tiles from
+Vite, React, TypeScript, Recharts and Leaflet; eight Vercel functions in `api/`; Upstash Redis. Satellite tiles from
 Esri, the street map from CARTO and OpenStreetMap. `npm test` runs the Vitest
 tests, `npm run format` runs Prettier.
